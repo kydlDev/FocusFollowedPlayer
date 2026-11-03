@@ -1,5 +1,5 @@
 using BepInEx.Configuration;
-using Kydl.Common;
+using KydlCore.Common;
 using FocusFollowedPlayer.Bootstrap;
 using FocusFollowedPlayer.Presentation.Hub.ViewModels;
 
@@ -21,19 +21,19 @@ namespace FocusFollowedPlayer.Presentation.Hub.Registration
         /// <summary>True while the hub is open on this mod's Alerts tab: the notification HUD then draws an example so the player sees what they set.</summary>
         internal static bool AlertsPreview
         {
-            get { return global::KydlCore.KyHub.IsOpen && _shownMod == Plugin.ModGuid && _shownTab == AlertsId; }
+            get { return global::KydlCore.Features.Hub.Contracts.KyHub.IsOpen && _shownMod == Plugin.ModGuid && _shownTab == AlertsId; }
         }
 
         /// Once from ModInstaller.Install: the mod's title and its config tabs. Expected outcome: all four config tabs are registered.
         internal static bool RegisterModPage(ConfigFile config)
         {
-            global::KydlCore.KyHub.SetModTitle(Plugin.ModGuid, Plugin.ModName);
-            global::KydlCore.KyHub.TabShown -= OnTabShown;
-            global::KydlCore.KyHub.TabShown += OnTabShown;
-            var options = global::KydlCore.KyHub.AddTab(Plugin.ModGuid, OptionsId, "Options", () => global::KydlCore.KyHub.ConfigEntries(config, "General", "Server", "DebugLog"), OptionsOrder);
-            var glow = global::KydlCore.KyHub.AddTab(Plugin.ModGuid, GlowId, "Glow", () => global::KydlCore.KyHub.ConfigEntries(config, "Glow"), GlowOrder);
-            var arrow = global::KydlCore.KyHub.AddTab(Plugin.ModGuid, ArrowId, "Arrow", () => global::KydlCore.KyHub.ConfigEntries(config, "Arrow"), ArrowOrder);
-            var alerts = global::KydlCore.KyHub.AddTab(Plugin.ModGuid, AlertsId, "Alerts", () => global::KydlCore.KyHub.ConfigEntries(config, "Notifications"), AlertsOrder);
+            global::KydlCore.Features.Hub.Contracts.KyHub.SetModTitle(Plugin.ModGuid, Plugin.ModName);
+            global::KydlCore.Features.Hub.Contracts.KyHub.TabShown -= OnTabShown;
+            global::KydlCore.Features.Hub.Contracts.KyHub.TabShown += OnTabShown;
+            var options = global::KydlCore.Features.Hub.Contracts.KyHub.AddTab(Plugin.ModGuid, OptionsId, "Options", () => global::KydlCore.Features.Hub.Contracts.KyHub.ConfigEntries(config, "General", "Server", "DebugLog"), OptionsOrder);
+            var glow = global::KydlCore.Features.Hub.Contracts.KyHub.AddTab(Plugin.ModGuid, GlowId, "Glow", () => global::KydlCore.Features.Hub.Contracts.KyHub.ConfigEntries(config, "Glow"), GlowOrder);
+            var arrow = global::KydlCore.Features.Hub.Contracts.KyHub.AddTab(Plugin.ModGuid, ArrowId, "Arrow", () => global::KydlCore.Features.Hub.Contracts.KyHub.ConfigEntries(config, "Arrow"), ArrowOrder);
+            var alerts = global::KydlCore.Features.Hub.Contracts.KyHub.AddTab(Plugin.ModGuid, AlertsId, "Alerts", () => global::KydlCore.Features.Hub.Contracts.KyHub.ConfigEntries(config, "Notifications"), AlertsOrder);
             bool ok = options != null && glow != null && arrow != null && alerts != null;
             ModLog.Verbose("HubTabs: title + config tabs " + (ok ? "registered" : "FAILED"));
             return ok;
@@ -44,7 +44,7 @@ namespace FocusFollowedPlayer.Presentation.Hub.Registration
         /// The Follow feature's Players tab (its Start). The page is rebuilt by KydlCore every few seconds. Expected outcome: the tab is registered.
         internal static bool AddPlayersTab()
         {
-            var tab = global::KydlCore.KyHub.AddPage(Plugin.ModGuid, PlayersId, "Players", PlayersPage.Build, PlayersOrder, 2);
+            var tab = global::KydlCore.Features.Hub.Contracts.KyHub.AddPage(Plugin.ModGuid, PlayersId, "Players", PlayersPage.Build, PlayersOrder, 2);
             ModLog.Verbose("HubTabs: players tab " + (tab != null ? "registered" : "FAILED"));
             return tab != null;
         }
@@ -55,7 +55,7 @@ namespace FocusFollowedPlayer.Presentation.Hub.Registration
         /// Mod unload: every tab of this mod is removed. Expected outcome: no tab of this mod is left.
         internal static bool UnregisterModPage()
         {
-            global::KydlCore.KyHub.TabShown -= OnTabShown;
+            global::KydlCore.Features.Hub.Contracts.KyHub.TabShown -= OnTabShown;
             bool gone = RemoveTab(OptionsId);
             gone &= RemoveTab(GlowId);
             gone &= RemoveTab(ArrowId);
@@ -65,8 +65,8 @@ namespace FocusFollowedPlayer.Presentation.Hub.Registration
 
         static bool RemoveTab(string id)
         {
-            bool removed = global::KydlCore.KyHub.RemoveTab(Plugin.ModGuid, id);
-            bool gone = !global::KydlCore.KyHub.HasTab(Plugin.ModGuid, id);
+            bool removed = global::KydlCore.Features.Hub.Contracts.KyHub.RemoveTab(Plugin.ModGuid, id);
+            bool gone = !global::KydlCore.Features.Hub.Contracts.KyHub.HasTab(Plugin.ModGuid, id);
             ModLog.Verbose("HubTabs: tab '" + id + "' " + (removed ? "removed" : "was not registered") + (gone ? "" : " - STILL THERE"));
             return gone;
         }

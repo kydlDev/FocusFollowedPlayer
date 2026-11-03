@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using FocusFollowedPlayer.Configuration;
 using FocusFollowedPlayer.Portals;
 using KydlCore;
+using KydlCore.Features.Hub.Contracts;
 
 namespace FocusFollowedPlayer.Presentation.Hub.ViewModels
 {

@@ -1,4 +1,4 @@
-using Kydl.Common;
+using KydlCore.Common;
 using FocusFollowedPlayer.Bootstrap;
 using FocusFollowedPlayer.Configuration;
 
@@ -34,9 +34,9 @@ namespace FocusFollowedPlayer.Testing
         /// KydlCore (hard dependency, T-070) is loaded: it owns the KY hub (F6) with this mod's tabs.
         static string Startup_CoreLoaded()
         {
-            bool loaded = BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey(KydlCore.Plugin.ModGuid);
+            bool loaded = BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey(KydlCore.Bootstrap.Plugin.ModGuid);
             ModLog.Verbose("InGameTests: Startup_CoreLoaded " + loaded);
-            return loaded ? "PASS: " + KydlCore.Plugin.ModGuid + " is loaded" : "FAIL: " + KydlCore.Plugin.ModGuid + " is not loaded (this mod requires it)";
+            return loaded ? "PASS: " + KydlCore.Bootstrap.Plugin.ModGuid + " is loaded" : "FAIL: " + KydlCore.Bootstrap.Plugin.ModGuid + " is not loaded (this mod requires it)";
         }
 
         /// The local player exists once a world is loaded (example of a World_ test; replace with the mod's own checks).
