@@ -1,38 +1,41 @@
+using System;
 using System.IO;
 using System.Reflection;
 using BepInEx;
 using BepInEx.Configuration;
-using HarmonyLib;
 using Jotunn.Utils;
 using Kydl.Common;
-using UnityEngine;
+using FocusFollowedPlayer.Arrow;
 using FocusFollowedPlayer.Configuration;
+using FocusFollowedPlayer.Glow;
+using FocusFollowedPlayer.Gui;
+using FocusFollowedPlayer.Patches;
+using FocusFollowedPlayer.Portals;
 
 namespace FocusFollowedPlayer.Bootstrap
 {
     /// <summary>
-    /// FocusFollowedPlayer: Follow one player: hide other players' health bars, focus glow and arrow on the followed player, portal notifications
-    /// Entry point. Order in Awake matters: log first, then the config (player settings), then text, then everything that uses them.
+    /// FocusFollowedPlayer: follow one player: hide other players' health bars, focus glow and arrow on the followed player, portal notifications.
+    /// Entry point. Order in Awake matters: log first, then the config (player settings), then everything that uses them.
     /// </summary>
     [BepInPlugin(ModGuid, ModName, ModVersion)]
     [BepInDependency(Jotunn.Main.ModGuid)]
-    // HARD dependency on KydlCore (T-070): BepInEx loads KydlCore first and refuses to load this mod without it (or with an older one).
-    // The version here = the KydlCore version in manifest.json (a test checks it). Raise both together when the mod needs a newer KydlCore.
+    // HARD dependency on KydlCore: BepInEx loads KydlCore first and refuses to load this mod without it (or with an older one).
+    // The version here = the KydlCore version in manifest.json (a test checks it).
     [BepInDependency(KydlCore.Plugin.ModGuid, "0.1.0")]
-    // MIGRATION_DECISIONS "Network compatibility": exact versions (Patch). A mod that changes shared world state = EveryoneMustHaveMod;
-    // a client-only mod (camera / view) = VersionCheckOnly (joins servers without it; same version when the server has it). Reason in docs\Dependencies.md.
+    // Following changes what other players see (health bars, map position, follow requests): everybody needs the same version (MIGRATION_DECISIONS "Network compatibility").
     [NetworkCompatibility(CompatibilityLevel.EveryoneMustHaveMod, VersionStrictness.Patch)]
     public class Plugin : BaseUnityPlugin
     {
-        // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG heading (tests check it).
+        /// <summary>Never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG heading (tests check it).</summary>
         public const string ModGuid = "com.kydldev.FocusFollowedPlayer";
         public const string ModName = "FocusFollowedPlayer";
-        public const string ModVersion = "0.1.0";
-        public const string BundleName = "focusfollowedplayer";
+        public const string ModVersion = "2.0.0";
 
-        internal static Plugin Instance;
-        /// This mod's AssetBundle (null while the mod has none yet: Unity has not built one).
-        internal static AssetBundle Bundle;
+        /// <summary>Name prefix for every GameObject / Material / Mesh this mod creates (so we never touch our own clones).</summary>
+        public const string ObjPrefix = "FFP_";
+
+        internal static Plugin Instance { get; private set; }
         ConfigReloader _cfgWatcher;
         ModInstaller _installer;
 
@@ -45,59 +48,72 @@ namespace FocusFollowedPlayer.Bootstrap
             // the UI kit, its log, the input lock and the F6 hub belong to KydlCore: this mod sets no log sink / owner / lock and has no menu key
             ModSettings.Bind(Config);
             _cfgWatcher = new ConfigReloader(Config);
-            Loc.Register(Ui.UiText.En);       // Ui. = FocusFollowedPlayer.Ui (the Unity project's views and texts, linked into the mod)
 
-            Bundle = LoadBundle();
-            // Harmony patches live in src/Integrations/Harmony (MIGRATION_DECISIONS A5); each one asks the FeatureRegistry whether its feature runs
-            new Harmony(ModGuid).PatchAll(Assembly.GetExecutingAssembly());
+            gameObject.AddComponent<GlowManager>();
+            gameObject.AddComponent<ArrowManager>();
+            gameObject.AddComponent<NotificationHud>();
+
+            // Harmony patches live in src/Integrations/Harmony; each one asks the ModSettings whether its feature runs
+            PatchInstaller.Apply(ModGuid, Assembly.GetExecutingAssembly());
             _installer = new ModInstaller(Config);
-            bool installed = _installer.Install();          // features + the mod's KY hub page (F6), started per their Enable switches
-            Config.SettingChanged += OnSettingChanged;      // a player's config change switches features at once (PROJECT_RULES 17)
+            bool installed = _installer.Install();          // features + the mod's KY hub tabs (F6), started per their Enable switches
+            Config.SettingChanged += OnSettingChanged;      // a player's config change switches features at once
             ModLog.Verbose("Plugin: Awake finished (architecture " + Core.Architecture.Tag + ", Harmony patches applied, installer " + (installed ? "ok" : "had failures") + ")");
         }
 
         void OnSettingChanged(object sender, SettingChangedEventArgs e)
         {
-            ModLog.Verbose("Plugin: config [" + e.ChangedSetting.Definition.Section + "] " + e.ChangedSetting.Definition.Key + " changed - refreshing the features");
+            var s = e.ChangedSetting;
+            FFLog.Debounced("cfg:" + s.Definition.Section + "/" + s.Definition.Key, "Setting changed: [" + s.Definition.Section + "] " + s.Definition.Key + " = " + s.BoxedValue);
             if (_installer != null) _installer.Refresh();
-        }
-
-        // 1) embedded in the DLL (Kydl.Mod.targets embeds Assets\<bundle>; read fully into memory: LoadFromStream breaks once the stream
-        //    is disposed), 2) the file next to the DLL (the Gale test profile gets both). No bundle at all is normal for a new mod.
-        static AssetBundle LoadBundle()
-        {
-            var asm = Assembly.GetExecutingAssembly();
-            foreach (var res in asm.GetManifestResourceNames())
-            {
-                if (res != BundleName && !res.EndsWith("." + BundleName)) continue;
-                using (var stream = asm.GetManifestResourceStream(res))
-                using (var ms = new MemoryStream())
-                {
-                    if (stream != null) stream.CopyTo(ms);
-                    var b = AssetBundle.LoadFromMemory(ms.ToArray());
-                    if (b != null) { ModLog.Verbose("Plugin: bundle '" + BundleName + "' loaded from the DLL (" + b.GetAllAssetNames().Length + " asset(s))"); return b; }
-                    ModLog.Warn("Plugin: the embedded bundle '" + res + "' could not be loaded");
-                }
-            }
-            var path = Path.Combine(Path.GetDirectoryName(asm.Location) ?? "", BundleName);
-            if (!File.Exists(path)) { ModLog.Verbose("Plugin: no bundle '" + BundleName + "' (not embedded, not at " + path + ") - fine until the mod has assets"); return null; }
-            var fromFile = AssetBundle.LoadFromFile(path);
-            if (fromFile == null) ModLog.Warn("Plugin: bundle file " + path + " could not be loaded");
-            else ModLog.Verbose("Plugin: bundle loaded from " + path);
-            return fromFile;
         }
 
         void Update()
         {
             if (_cfgWatcher != null) _cfgWatcher.Tick();
+            try
+            {
+                FFLog.Flush();
+                PublicPositionSync.Tick();
+                PublicPositionSync.TickFollowed();
+
+                // m_localPlayer is also null between death and respawn. The remembered portals are only forgotten when the world is left.
+                if (ZNet.instance == null) PortalTracker.Clear();
+                if (Player.m_localPlayer == null) return;
+                if (global::KydlCore.KyHub.IsOpen || IsTyping()) return;
+
+                if (ModSettings.ToggleKey.Value.IsDown())
+                {
+                    ModSettings.Enabled.Value = !ModSettings.Enabled.Value;
+                    ModLog.Verbose("Plugin: toggle key pressed -> EnableAll=" + ModSettings.Enabled.Value);
+                    ModSettings.SaveAll();
+                    FollowManager.Notify(ModSettings.Enabled.Value ? "FocusFollowedPlayer: ON" : "FocusFollowedPlayer: OFF");
+                }
+            }
+            catch (InvalidOperationException ex) { FFLog.ErrorThrottled("Plugin.Update", "Update failed", ex); }
+            catch (NullReferenceException ex) { FFLog.ErrorThrottled("Plugin.Update", "Update failed", ex); }
+        }
+
+        static bool IsTyping()
+        {
+            return (Chat.instance != null && Chat.instance.HasFocus())
+                || Console.IsVisible()
+                || TextInput.IsVisible()
+                || Menu.IsVisible();
         }
 
         void OnDestroy()
         {
             Config.SettingChanged -= OnSettingChanged;
+            ModLog.Verbose("Plugin: unpatching and unloading the bundle");
+            try
+            {
+                PatchInstaller.Remove(ModGuid);
+                ShaderProvider.Unload();
+            }
+            catch (InvalidOperationException ex) { FFLog.Error("Plugin: OnDestroy failed", ex); }
             if (_installer != null) { _installer.Uninstall(); _installer = null; }
             if (_cfgWatcher != null) { _cfgWatcher.Dispose(); _cfgWatcher = null; }
-            ModLog.Verbose("Plugin: destroyed");
         }
     }
 }

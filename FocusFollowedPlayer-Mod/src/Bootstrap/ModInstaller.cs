@@ -2,7 +2,10 @@ using BepInEx.Configuration;
 using Kydl.Common;
 using Kydl.Core.Features;
 using Kydl.Core.Results;
-using FocusFollowedPlayer.Features.Example.Infrastructure;
+using FocusFollowedPlayer.Features.Arrow.Infrastructure;
+using FocusFollowedPlayer.Features.Follow.Infrastructure;
+using FocusFollowedPlayer.Features.Glow.Infrastructure;
+using FocusFollowedPlayer.Features.Notifications.Infrastructure;
 using FocusFollowedPlayer.Presentation.Hub.Registration;
 
 namespace FocusFollowedPlayer.Bootstrap
@@ -33,7 +36,10 @@ namespace FocusFollowedPlayer.Bootstrap
         {
             Current = this;
             bool page = HubTabs.RegisterModPage(_config);
-            Add(new ExampleFeature(Deps));
+            Add(new FollowFeature());
+            Add(new GlowFeature());
+            Add(new ArrowFeature());
+            Add(new NotificationsFeature());
             bool started = Refresh();
             ModLog.Verbose("ModInstaller: installed " + Features.Count + " feature(s), hub page " + page + ", started " + started);
             return page && started;

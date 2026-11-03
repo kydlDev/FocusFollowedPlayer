@@ -1,45 +1,67 @@
-using System;
 using BepInEx.Configuration;
 using Kydl.Common;
 using FocusFollowedPlayer.Bootstrap;
-using FocusFollowedPlayer.Ui;
+using FocusFollowedPlayer.Presentation.Hub.ViewModels;
 
 namespace FocusFollowedPlayer.Presentation.Hub.Registration
 {
     /// <summary>
-    /// What this mod puts into the KY hub of KydlCore (F6) - the mod DECLARES its page here, KydlCore draws it (MIGRATION_DECISIONS B11).
-    /// There is NO menu key, window or input lock in this mod: KydlCore owns them. Row 1 of the hub shows this mod (SetModTitle), row 2 its tabs.
-    /// The settings tab is always there; a feature's own tab is added by its Start and removed by its Stop (FeatureRegistry), so a feature that is
-    /// switched off leaves no stale tab behind. What a tab DRAWS is a view in the Unity project (FocusFollowedPlayer-Unity/Assets/FocusFollowedPlayer_UI/Runtime);
-    /// what it SHOWS (values, callbacks) comes from src/Presentation/Hub/ViewModels.
+    /// What this mod puts into the KY hub of KydlCore (F6) - the mod DECLARES its tabs here, KydlCore draws them. There is NO menu key, window or input
+    /// lock in this mod: KydlCore owns them. Row 1 of the hub shows this mod (SetModTitle), row 2 its tabs: Players (the Follow feature's own tab, added by
+    /// its Start and removed by its Stop), Options, Glow, Arrow and Alerts (the config sections, always there). Every config tab writes through to the
+    /// config at once, so what a player changes is live (the Alerts tab also shows an example notification on the screen while it is open).
     /// </summary>
     internal static class HubTabs
     {
-        internal const string ExampleId = "example", SettingsId = "settings";
-        const int ExampleOrder = 0, SettingsOrder = 100;
+        internal const string PlayersId = "players", OptionsId = "options", GlowId = "glow", ArrowId = "arrow", AlertsId = "alerts";
+        const int PlayersOrder = 0, OptionsOrder = 10, GlowOrder = 20, ArrowOrder = 30, AlertsOrder = 40;
 
-        /// Once from ModInstaller.Install: the mod's title and its settings tab. Expected outcome: the settings tab is registered.
+        static string _shownMod = "", _shownTab = "";
+
+        /// <summary>True while the hub is open on this mod's Alerts tab: the notification HUD then draws an example so the player sees what they set.</summary>
+        internal static bool AlertsPreview
+        {
+            get { return global::KydlCore.KyHub.IsOpen && _shownMod == Plugin.ModGuid && _shownTab == AlertsId; }
+        }
+
+        /// Once from ModInstaller.Install: the mod's title and its config tabs. Expected outcome: all four config tabs are registered.
         internal static bool RegisterModPage(ConfigFile config)
         {
             global::KydlCore.KyHub.SetModTitle(Plugin.ModGuid, Plugin.ModName);
-            var settings = global::KydlCore.KyHub.AddTab(Plugin.ModGuid, SettingsId, Loc.T("focusfollowedplayer_tab_settings"), () => global::KydlCore.KyHub.ConfigEntries(config), SettingsOrder);
-            ModLog.Verbose("HubTabs: title + settings tab " + (settings != null ? "registered" : "FAILED"));
-            return settings != null;
+            global::KydlCore.KyHub.TabShown -= OnTabShown;
+            global::KydlCore.KyHub.TabShown += OnTabShown;
+            var options = global::KydlCore.KyHub.AddTab(Plugin.ModGuid, OptionsId, "Options", () => global::KydlCore.KyHub.ConfigEntries(config, "General", "Server", "DebugLog"), OptionsOrder);
+            var glow = global::KydlCore.KyHub.AddTab(Plugin.ModGuid, GlowId, "Glow", () => global::KydlCore.KyHub.ConfigEntries(config, "Glow"), GlowOrder);
+            var arrow = global::KydlCore.KyHub.AddTab(Plugin.ModGuid, ArrowId, "Arrow", () => global::KydlCore.KyHub.ConfigEntries(config, "Arrow"), ArrowOrder);
+            var alerts = global::KydlCore.KyHub.AddTab(Plugin.ModGuid, AlertsId, "Alerts", () => global::KydlCore.KyHub.ConfigEntries(config, "Notifications"), AlertsOrder);
+            bool ok = options != null && glow != null && arrow != null && alerts != null;
+            ModLog.Verbose("HubTabs: title + config tabs " + (ok ? "registered" : "FAILED"));
+            return ok;
         }
 
-        /// The example feature's tab (its Start). `page` builds the view model each time the tab is opened. Expected outcome: the tab is registered.
-        internal static bool AddExampleTab(Func<ExamplePage> page)
+        static void OnTabShown(string modGuid, string tabId) { _shownMod = modGuid ?? ""; _shownTab = tabId ?? ""; }
+
+        /// The Follow feature's Players tab (its Start). The page is rebuilt by KydlCore every few seconds. Expected outcome: the tab is registered.
+        internal static bool AddPlayersTab()
         {
-            var tab = global::KydlCore.KyHub.AddTab(Plugin.ModGuid, ExampleId, Loc.T("focusfollowedplayer_tab_example"), () => ExampleTabView.Build(k => Loc.T(k), page()), ExampleOrder);
-            ModLog.Verbose("HubTabs: example tab " + (tab != null ? "registered" : "FAILED"));
+            var tab = global::KydlCore.KyHub.AddPage(Plugin.ModGuid, PlayersId, "Players", PlayersPage.Build, PlayersOrder, 2);
+            ModLog.Verbose("HubTabs: players tab " + (tab != null ? "registered" : "FAILED"));
             return tab != null;
         }
 
-        /// The example feature's Stop. Expected outcome: the tab is gone (true also when it was never there).
-        internal static bool RemoveExampleTab() { return RemoveTab(ExampleId); }
+        /// The Follow feature's Stop. Expected outcome: the tab is gone (true also when it was never there).
+        internal static bool RemovePlayersTab() { return RemoveTab(PlayersId); }
 
-        /// Mod unload: every tab of this mod is removed. Expected outcome: the settings tab is gone.
-        internal static bool UnregisterModPage() { return RemoveTab(SettingsId); }
+        /// Mod unload: every tab of this mod is removed. Expected outcome: no tab of this mod is left.
+        internal static bool UnregisterModPage()
+        {
+            global::KydlCore.KyHub.TabShown -= OnTabShown;
+            bool gone = RemoveTab(OptionsId);
+            gone &= RemoveTab(GlowId);
+            gone &= RemoveTab(ArrowId);
+            gone &= RemoveTab(AlertsId);
+            return gone;
+        }
 
         static bool RemoveTab(string id)
         {
