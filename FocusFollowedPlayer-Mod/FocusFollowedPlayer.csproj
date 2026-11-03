@@ -28,10 +28,6 @@
     <EmbeddedResource Remove="tests\**;docs\**;release\**" />
   </ItemGroup>
 
-  <ItemGroup>
-    <!-- the mod's menu views live in the Unity project (previewed there) and are compiled into the mod from there -->
-    <Compile Include="..\FocusFollowedPlayer-Unity\Assets\FocusFollowedPlayer_UI\Runtime\*.cs" Link="UiViews\%(Filename)%(Extension)" />
-  </ItemGroup>
 
   <Import Project="..\..\Claude\shared\Kydl.Mod.targets" />
 </Project>

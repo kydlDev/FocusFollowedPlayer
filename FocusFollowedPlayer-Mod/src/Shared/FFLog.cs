@@ -1,0 +1,83 @@
+using System;
+using System.Collections.Generic;
+using Kydl.Common;
+using UnityEngine;
+
+namespace FocusFollowedPlayer
+{
+    /// <summary>
+    /// The mod's logging entry point: the shared ModLog (BepInEx prefixes every line with the mod name; Verbose lines only when [DebugLog] Enable is on)
+    /// plus the per-frame helpers ModLog does not have: throttled (once per N seconds per key) and debounced (written after a value stops changing) lines.
+    /// </summary>
+    public static class FFLog
+    {
+        static readonly Dictionary<string, float> NextAllowed = new Dictionary<string, float>();
+
+        sealed class Pending { public string Msg; public float At; }
+        static readonly Dictionary<string, Pending> PendingLines = new Dictionary<string, Pending>();
+        static readonly List<string> FlushKeys = new List<string>();
+
+        const float DebounceSeconds = 0.4f;
+
+        /// <summary>True when [DebugLog] Enable is on.</summary>
+        public static bool IsVerbose { get { return ModLog.DebugOn; } }
+
+        public static void Warn(string msg) { ModLog.Warn(msg); }
+
+        public static void Error(string msg) { ModLog.Error(msg); }
+
+        public static void Error(string msg, Exception ex) { ModLog.Error(msg + " | " + ex); }
+
+        /// <summary>Error with exception, at most once per <paramref name="seconds"/> per key (for per-frame code).</summary>
+        public static void ErrorThrottled(string key, string msg, Exception ex, float seconds = 10f)
+        {
+            if (Allowed("E:" + key, seconds)) Error(msg, ex);
+        }
+
+        public static void WarnThrottled(string key, string msg, float seconds = 30f)
+        {
+            if (Allowed("W:" + key, seconds)) Warn(msg);
+        }
+
+        public static void Verbose(string msg) { ModLog.Verbose(msg); }
+
+        /// <summary>Verbose, but at most once per <paramref name="seconds"/> per key (for per-frame code).</summary>
+        public static void Every(string key, float seconds, string msg)
+        {
+            if (IsVerbose && Allowed("V:" + key, seconds)) Verbose(msg);
+        }
+
+        /// <summary>Verbose, written only after the value stops changing for a moment (slider drags would produce hundreds of lines). Call Flush() every frame.</summary>
+        public static void Debounced(string key, string msg)
+        {
+            if (!IsVerbose) return;
+            Pending p;
+            if (!PendingLines.TryGetValue(key, out p)) { p = new Pending(); PendingLines[key] = p; }
+            p.Msg = msg;
+            p.At = Time.realtimeSinceStartup;
+        }
+
+        public static void Flush()
+        {
+            if (PendingLines.Count == 0) return;
+            float now = Time.realtimeSinceStartup;
+            FlushKeys.Clear();
+            foreach (var kv in PendingLines)
+                if (now - kv.Value.At >= DebounceSeconds) FlushKeys.Add(kv.Key);
+            for (int i = 0; i < FlushKeys.Count; i++)
+            {
+                Verbose(PendingLines[FlushKeys[i]].Msg);
+                PendingLines.Remove(FlushKeys[i]);
+            }
+        }
+
+        static bool Allowed(string key, float seconds)
+        {
+            float now = Time.realtimeSinceStartup;
+            float next;
+            if (NextAllowed.TryGetValue(key, out next) && now < next) return false;
+            NextAllowed[key] = now + seconds;
+            return true;
+        }
+    }
+}

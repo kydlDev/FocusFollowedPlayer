@@ -16,7 +16,7 @@ namespace FocusFollowedPlayer.Testing
         /// The player config is bound and the mod is switched on.
         static string Startup_ConfigBound()
         {
-            if (ModSettings.EnableAll == null) return "FAIL: ModSettings.Bind did not run (EnableAll is null)";
+            if (ModSettings.Enabled == null) return "FAIL: ModSettings.Bind did not run (Enabled is null)";
             return ModSettings.On ? "PASS: EnableAll on" : "SKIP: EnableAll is off in the config";
         }
 

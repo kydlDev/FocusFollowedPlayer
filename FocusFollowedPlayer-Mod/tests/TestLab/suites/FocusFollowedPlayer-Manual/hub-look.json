@@ -1,28 +1,16 @@
 {
   "name": "hub-look",
-  "description": "The mod's hub page looks right in the shared KydlCore theme (fonts, gold accents, nothing cut off) and F6 / Esc open and close it with real keys",
+  "description": "The mod's hub tabs look right in the shared KydlCore theme, the Alerts tab shows an example notification, and F6 / Esc open and close the hub with real keys",
   "manualOnly": true,
   "timeout": 300,
   "steps": [
-    {
-      "do": "hook",
-      "name": "FocusFollowedPlayer.arena",
-      "contains": "arena at",
-      "label": "start on the arena spot"
-    },
-    {
-      "do": "checkpoint",
-      "message": "Press F6, pick FocusFollowedPlayer. Does the page use the shared look (dark panel, gold accents, readable text, nothing cut off)?"
-    },
-    {
-      "do": "checkpoint",
-      "message": "Press Esc. Is the hub closed and can you move / look around again (input released)?"
-    }
+    { "do": "hook", "name": "FocusFollowedPlayer.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "checkpoint", "message": "Press F6, pick FocusFollowedPlayer. Do the Players, Options, Glow, Arrow and Alerts tabs use the shared look (dark panel, gold accents, readable text, nothing cut off)?" },
+    { "do": "checkpoint", "message": "Open the Alerts tab. Is an example portal notification drawn on the right side of the screen, and does it move / resize when you change the distance, height or text size?" },
+    { "do": "checkpoint", "message": "Open the Glow tab and change the colour and intensity. Does it apply at once (no restart, no revert button needed)?" },
+    { "do": "checkpoint", "message": "Press Esc. Is the hub closed, the example notification gone, and can you move / look around again (input released)?" }
   ],
   "asserts": [
-    {
-      "check": "noErrors",
-      "source": "FocusFollowedPlayer"
-    }
+    { "check": "noErrors", "source": "FocusFollowedPlayer" }
   ]
 }

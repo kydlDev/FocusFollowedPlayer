@@ -1,91 +1,38 @@
 {
   "name": "feature-toggle",
-  "description": "EnableAll off stops every feature and removes its hub tab (no stale UI registration); on starts them again (PROJECT_RULES 11, spec 4)",
-  "timeout": 60,
+  "description": "EnableAll off stops every feature and removes the Players tab (no stale UI registration); each feature's own Enable switch stops only that feature; on starts them again (spec 4)",
+  "timeout": 90,
   "steps": [
-    {
-      "do": "hook",
-      "name": "FocusFollowedPlayer.arena",
-      "contains": "arena at",
-      "label": "start on the arena spot"
-    },
-    {
-      "do": "hook",
-      "name": "FocusFollowedPlayer.featureRunning",
-      "args": {
-        "id": "example"
-      },
-      "expect": true,
-      "label": "running at start"
-    },
-    {
-      "do": "hook",
-      "name": "FocusFollowedPlayer.exampleTab",
-      "expect": true,
-      "label": "tab registered"
-    },
-    {
-      "do": "setConfig",
-      "values": {
-        "General/EnableAll": false
-      }
-    },
-    {
-      "do": "wait",
-      "until": {
-        "check": "hook",
-        "name": "FocusFollowedPlayer.featureRunning",
-        "args": {
-          "id": "example"
-        },
-        "expect": false
-      },
-      "timeout": 5
-    },
-    {
-      "do": "hook",
-      "name": "FocusFollowedPlayer.exampleTab",
-      "expect": false,
-      "label": "tab removed while off"
-    },
-    {
-      "do": "hook",
-      "name": "kc.hubTabs",
-      "args": {
-        "mod": "com.kydldev.FocusFollowedPlayer"
-      },
-      "notContains": "example",
-      "label": "hub lists no example tab"
-    },
-    {
-      "do": "setConfig",
-      "values": {
-        "General/EnableAll": true
-      }
-    },
-    {
-      "do": "wait",
-      "until": {
-        "check": "hook",
-        "name": "FocusFollowedPlayer.featureRunning",
-        "args": {
-          "id": "example"
-        },
-        "expect": true
-      },
-      "timeout": 5
-    },
-    {
-      "do": "hook",
-      "name": "FocusFollowedPlayer.exampleTab",
-      "expect": true,
-      "label": "tab back"
-    }
+    { "do": "hook", "name": "FocusFollowedPlayer.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "hook", "name": "FocusFollowedPlayer.featureRunning", "args": { "id": "follow" }, "expect": true, "label": "follow running at start" },
+    { "do": "hook", "name": "FocusFollowedPlayer.featureRunning", "args": { "id": "glow" }, "expect": true, "label": "glow running at start" },
+    { "do": "hook", "name": "FocusFollowedPlayer.featureRunning", "args": { "id": "arrow" }, "expect": true, "label": "arrow running at start" },
+    { "do": "hook", "name": "FocusFollowedPlayer.featureRunning", "args": { "id": "notifications" }, "expect": true, "label": "notifications running at start" },
+    { "do": "hook", "name": "FocusFollowedPlayer.tabRegistered", "args": { "id": "players" }, "expect": true, "label": "players tab registered" },
+    { "do": "setConfig", "values": { "General/EnableAll": false } },
+    { "do": "wait", "until": { "check": "hook", "name": "FocusFollowedPlayer.featureRunning", "args": { "id": "follow" }, "expect": false }, "timeout": 5 },
+    { "do": "hook", "name": "FocusFollowedPlayer.featureRunning", "args": { "id": "glow" }, "expect": false, "label": "glow stopped by EnableAll" },
+    { "do": "hook", "name": "FocusFollowedPlayer.featureRunning", "args": { "id": "arrow" }, "expect": false, "label": "arrow stopped by EnableAll" },
+    { "do": "hook", "name": "FocusFollowedPlayer.featureRunning", "args": { "id": "notifications" }, "expect": false, "label": "notifications stopped by EnableAll" },
+    { "do": "hook", "name": "FocusFollowedPlayer.tabRegistered", "args": { "id": "players" }, "expect": false, "label": "players tab removed while off" },
+    { "do": "setConfig", "values": { "General/EnableAll": true } },
+    { "do": "wait", "until": { "check": "hook", "name": "FocusFollowedPlayer.featureRunning", "args": { "id": "follow" }, "expect": true }, "timeout": 5 },
+    { "do": "hook", "name": "FocusFollowedPlayer.tabRegistered", "args": { "id": "players" }, "expect": true, "label": "players tab back" },
+    { "do": "setConfig", "values": { "Glow/Enable": false } },
+    { "do": "wait", "until": { "check": "hook", "name": "FocusFollowedPlayer.featureRunning", "args": { "id": "glow" }, "expect": false }, "timeout": 5 },
+    { "do": "hook", "name": "FocusFollowedPlayer.featureRunning", "args": { "id": "arrow" }, "expect": true, "label": "arrow unaffected by Glow/Enable" },
+    { "do": "setConfig", "values": { "Glow/Enable": true } },
+    { "do": "wait", "until": { "check": "hook", "name": "FocusFollowedPlayer.featureRunning", "args": { "id": "glow" }, "expect": true }, "timeout": 5 },
+    { "do": "setConfig", "values": { "Arrow/Enable": false } },
+    { "do": "wait", "until": { "check": "hook", "name": "FocusFollowedPlayer.featureRunning", "args": { "id": "arrow" }, "expect": false }, "timeout": 5 },
+    { "do": "setConfig", "values": { "Arrow/Enable": true } },
+    { "do": "wait", "until": { "check": "hook", "name": "FocusFollowedPlayer.featureRunning", "args": { "id": "arrow" }, "expect": true }, "timeout": 5 },
+    { "do": "setConfig", "values": { "Notifications/Enable": false } },
+    { "do": "wait", "until": { "check": "hook", "name": "FocusFollowedPlayer.featureRunning", "args": { "id": "notifications" }, "expect": false }, "timeout": 5 },
+    { "do": "setConfig", "values": { "Notifications/Enable": true } },
+    { "do": "wait", "until": { "check": "hook", "name": "FocusFollowedPlayer.featureRunning", "args": { "id": "notifications" }, "expect": true }, "timeout": 5 }
   ],
   "asserts": [
-    {
-      "check": "noErrors",
-      "source": "FocusFollowedPlayer"
-    }
+    { "check": "noErrors", "source": "FocusFollowedPlayer" }
   ]
 }

@@ -1,4 +1,26 @@
 # Changelog
 
-## 0.1.0
-- First version (project created 2026-11-03). Not tested in game.
+## 2.0.0
+
+- Internal port to the KydlDev spec (new folder layout, four features - Follow, Glow, Arrow, Notifications - in the KydlCore FeatureRegistry, TestLab suite). Following, glow, arrow and portal alerts work as before. Not tested in game yet: only the TestLab suite and the unit / integration tests have run.
+- **Requires KydlCore.** The window look, the input lock and the KY hub come from the KydlCore mod, which has to be installed (the mod manager adds it).
+- **Menu moved to the KY hub (F6)**: tabs *Players*, *Options*, *Glow*, *Arrow* and *Alerts* in the KY hub. The mod has no menu key or window of its own any more. Changes are applied and saved at once (live); the old *Revert changes* button is gone. The *Alerts* tab still shows an example notification while it is open.
+- **New settings file** `com.kydldev.FocusFollowedPlayer.cfg`: your values from `kydldev.FocusFollowedPlayer.cfg` are taken over on the first start.
+- **One switch per part**: `[General] Enabled` is now `[General] EnableAll`; new `[Glow] Enable`, `[Arrow] Enable` and `[Notifications] Enable` (the old `Enabled` / `PortalEnabled` keys keep their value). A part works only while EnableAll and its own switch are on. `[Server] ModEnabled` is now `[Server] Enable`, `[Logging] Verbose` is now `[DebugLog] Enable`, `[Hotkeys] Toggle` is now `[General] ToggleKey`, and `[Privacy] AllowFollowAndShare`, `[Arrow] ForcePublicPosition` moved to `[General]`; `[Range] SyncActivationPoint` is now `[Glow] SyncWithArrow`. The menu key setting is gone (F6 is the KY hub).
+- Everybody still needs the mod, now with the exact same version (`EveryoneMustHaveMod`, Patch level; was Minor).
+
+## 1.0.0
+
+Initial release.
+
+- Follow one player from the in-game menu (F6).
+- Other players' health bars are hidden while you follow someone.
+- Glowing outline on the followed player.
+- Direction arrow when the followed player is far away.
+- Shared glow/arrow distance option.
+- Portal notifications for the followed player.
+- Map position sharing request for the followed player.
+- Privacy switch and server admin switch.
+- Menu with live preview and revert. The window is 70 % of the screen height; the mouse wheel scrolls the menu and does not zoom the game while it is open.
+- Map position sharing that a follow request turned on is turned off again when nobody follows any more.
+- Config file options and optional verbose logging.

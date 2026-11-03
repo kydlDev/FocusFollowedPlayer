@@ -7,11 +7,16 @@ Update this file with every feature and every new test.
 | Feature / requirement | Unit | Integration | TestLab | Manual | Status |
 |---|---|---|---|---|---|
 | Loads with its exact KydlCore, no errors | - | ManifestTests, ArchitectureRulesTests | startup-clean | - | Automated |
-| KY hub page (F6): registered, tabs, opens / closes | - | - | hub-page | hub-look (theme, real keys) | Automated + Manual |
-| Feature switches live (EnableAll / Enable), no stale tabs | Kydl.Core FeatureRegistry | - | feature-toggle | - | Automated |
-| Player config layout (EnableAll, DebugLog, ranges) | - | SettingsTests | (configOverrides) | - | Automated |
+| KY hub tabs (F6): Players, Options, Glow, Arrow, Alerts registered, open / close | - | - | hub-page | hub-look (theme, real keys) | Automated + Manual |
+| Feature switches live (EnableAll, each Enable), no stale Players tab | Kydl.Core FeatureRegistry | - | feature-toggle | - | Automated |
+| Player config layout (EnableAll, Enable per section, DebugLog) | - | SettingsTests | (configOverrides) | - | Automated |
 | Harmony patch targets still exist in the game | - | PatchTargetsTests | - | - | Automated |
-| EXAMPLE value: clamp + owner gate | ExampleRulesTests | ExampleCommandFlowTests | example-command | - | Automated (replace) |
-| Persistence (relog) | | | | | Gap |
+| Alerts tab shows an example notification | - | - | - | hub-look | Manual |
+| Health bars of others hidden while following | | | | real 2-player test | Gap |
+| Glow outline on the followed player (range, colour, walls) | | | | real 2-player test | Gap |
+| Arrow to the followed player (range, size, see-through) | | | | real 2-player test | Gap |
+| Follow ping / map position sharing / AllowFollowAndShare | | | | real 2-player test | Gap |
+| Portal alert + Players tab portal info | | | | real 2-player test | Gap |
+| Old settings file import (`kydldev.FocusFollowedPlayer.cfg`) | | | | | Gap |
+| Persistence (relog): FollowedPlayer kept | | | | | Gap |
 | Multiplayer (virtual player `peerJoin`) | | | | real 2-player smoke test | Gap |
-| KY-Items contributions | | | | | Gap |
