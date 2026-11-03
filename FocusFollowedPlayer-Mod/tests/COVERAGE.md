@@ -8,7 +8,7 @@ Update this file with every feature and every new test.
 |---|---|---|---|---|---|
 | Loads with its exact KydlCore, no errors | - | ManifestTests, ArchitectureRulesTests | startup-clean | - | Automated |
 | KY hub tabs (F6): Players, Options, Glow, Arrow, Alerts registered, open / close | - | - | hub-page | hub-look (theme, real keys) | Automated + Manual |
-| Feature switches live (EnableAll, each Enable), no stale Players tab | Kydl.Core FeatureRegistry | - | feature-toggle | - | Automated |
+| Feature switches live (EnableAll, each Enable), no stale Players tab | KydlCore.Core FeatureRegistry | - | feature-toggle | - | Automated |
 | Player config layout (EnableAll, Enable per section, DebugLog) | - | SettingsTests | (configOverrides) | - | Automated |
 | Harmony patch targets still exist in the game | - | PatchTargetsTests | - | - | Automated |
 | Alerts tab shows an example notification | - | - | - | hub-look | Manual |
