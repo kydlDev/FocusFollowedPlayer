@@ -4,7 +4,7 @@ using BepInEx;
 using BepInEx.Configuration;
 using Jotunn.Managers;
 using Jotunn.Utils;
-using Kydl.Common;
+using KydlCore.Common;
 using UnityEngine;
 
 namespace FocusFollowedPlayer.Configuration

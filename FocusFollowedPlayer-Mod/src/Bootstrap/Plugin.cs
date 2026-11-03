@@ -4,7 +4,7 @@ using System.Reflection;
 using BepInEx;
 using BepInEx.Configuration;
 using Jotunn.Utils;
-using Kydl.Common;
+using KydlCore.Common;
 using FocusFollowedPlayer.Arrow;
 using FocusFollowedPlayer.Configuration;
 using FocusFollowedPlayer.Glow;
@@ -22,7 +22,7 @@ namespace FocusFollowedPlayer.Bootstrap
     [BepInDependency(Jotunn.Main.ModGuid)]
     // HARD dependency on KydlCore: BepInEx loads KydlCore first and refuses to load this mod without it (or with an older one).
     // The version here = the KydlCore version in manifest.json (a test checks it).
-    [BepInDependency(KydlCore.Plugin.ModGuid, "0.1.0")]
+    [BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "0.1.0")]
     // Following changes what other players see (health bars, map position, follow requests): everybody needs the same version (MIGRATION_DECISIONS "Network compatibility").
     [NetworkCompatibility(CompatibilityLevel.EveryoneMustHaveMod, VersionStrictness.Patch)]
     public class Plugin : BaseUnityPlugin
@@ -80,7 +80,7 @@ namespace FocusFollowedPlayer.Bootstrap
                 // m_localPlayer is also null between death and respawn. The remembered portals are only forgotten when the world is left.
                 if (ZNet.instance == null) PortalTracker.Clear();
                 if (Player.m_localPlayer == null) return;
-                if (global::KydlCore.KyHub.IsOpen || IsTyping()) return;
+                if (global::KydlCore.Features.Hub.Contracts.KyHub.IsOpen || IsTyping()) return;
 
                 if (ModSettings.ToggleKey.Value.IsDown())
                 {

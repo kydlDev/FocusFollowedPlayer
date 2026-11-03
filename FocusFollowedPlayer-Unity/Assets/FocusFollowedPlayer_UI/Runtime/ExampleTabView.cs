@@ -1,11 +1,11 @@
 using System;
-using Kydl.Ui;
+using KydlCore.Ui;
 using UnityEngine.UIElements;
 
 namespace FocusFollowedPlayer.Ui
 {
     /// <summary>
-    /// WHAT a tab of the mod shows in the KY hub (UI Toolkit, shared Kydl.Ui look). Compiled into the mod AND shown by the Unity preview
+    /// WHAT a tab of the mod shows in the KY hub (UI Toolkit, shared KydlCore.Ui look). Compiled into the mod AND shown by the Unity preview
     /// (Assets/FocusFollowedPlayer_UI/Preview/MenuPreview.cs: enter Play mode in the Preview scene / any scene with that component).
     /// It returns only the PAGE CONTENT: the hub (KydlCore) draws the window, title, mod and tab rows and the close button, so no window here.
     /// Keep game types (Player, ZNet, ...) OUT of this folder: the Unity project does not have them. The game side (which tab, game data)

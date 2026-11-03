@@ -1,4 +1,4 @@
-using Kydl.Common;
+using KydlCore.Common;
 using FocusFollowedPlayer.Bootstrap;
 using FocusFollowedPlayer.Configuration;
 using FocusFollowedPlayer.Presentation.Hub.Registration;
@@ -8,7 +8,7 @@ namespace FocusFollowedPlayer.Testing.TestHooks
     /// <summary>
     /// DrakesTestLab hooks (spec 8.7) for the suite in tests/TestLab/suites/FocusFollowedPlayer. A hook is a static method with [TestHook("name")];
     /// DrakesTestLab finds it by the attribute's NAME (the mod has no reference to DrakesTestLab; TestHookAttribute is compiled in from
-    /// Claude\shared\Kydl.Common\TestLabSupport.cs). Names start with "FocusFollowedPlayer." so two mods never clash.
+    /// Claude\shared\KydlCore.Common\TestLabSupport.cs). Names start with "FocusFollowedPlayer." so two mods never clash.
     /// Hooks call the REAL code paths (the feature registry, the hub), never a copy of a rule. Reads return short values a suite compares with expect / contains / min / max.
     /// </summary>
     internal static class ModTestHooks
@@ -27,7 +27,7 @@ namespace FocusFollowedPlayer.Testing.TestHooks
 
         /// Is this tab (players, options, glow, arrow, alerts) registered in the KY hub right now (no stale tab after a feature stops)?
         [TestHook("FocusFollowedPlayer.tabRegistered")]
-        static bool TabRegistered(string id) { return global::KydlCore.KyHub.HasTab(Plugin.ModGuid, id); }
+        static bool TabRegistered(string id) { return global::KydlCore.Features.Hub.Contracts.KyHub.HasTab(Plugin.ModGuid, id); }
 
         /// The followed player's name ("" = nobody).
         [TestHook("FocusFollowedPlayer.followed")]
