@@ -3,7 +3,7 @@
   "description": "FocusFollowedPlayer: loads with its exact KydlCore, registers its KY hub tabs, every feature switches live (MIGRATION_DECISIONS C14-C21)",
   "requireMods": [
     { "guid": "com.kydldev.FocusFollowedPlayer", "minVersion": "2.0.0" },
-    { "guid": "com.kydldev.KydlCore", "minVersion": "0.1.0" }
+    { "guid": "com.kydldev.KydlCore", "minVersion": "1.0.0" }
   ],
   "configOverrides": [
     { "guid": "com.kydldev.FocusFollowedPlayer", "section": "General", "key": "EnableAll", "value": "true" },

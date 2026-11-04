@@ -22,7 +22,7 @@ namespace FocusFollowedPlayer.Bootstrap;
 [BepInDependency(Jotunn.Main.ModGuid)]
 // HARD dependency on KydlCore: BepInEx loads KydlCore first and refuses to load this mod without it (or with an older one).
 // The version here = the KydlCore version in manifest.json (a test checks it).
-[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "0.1.0")]
+[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.0.0")]
 // Following changes what other players see (health bars, map position, follow requests): everybody needs the same version (MIGRATION_DECISIONS "Network compatibility").
 [NetworkCompatibility(CompatibilityLevel.EveryoneMustHaveMod, VersionStrictness.Patch)]
 public class Plugin : BaseUnityPlugin
