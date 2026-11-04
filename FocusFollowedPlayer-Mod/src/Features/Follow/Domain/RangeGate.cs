@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using System;
 
 namespace FocusFollowedPlayer;
 
@@ -31,7 +31,7 @@ public struct RangeGate
             return _inside;
         }
 
-        float margin = Mathf.Clamp(range * 0.05f, 1f, 5f);
+        float margin = Math.Min(5f, Math.Max(1f, range * 0.05f));
         if (_inside)
         {
             if (distance > range + margin) _inside = false;
