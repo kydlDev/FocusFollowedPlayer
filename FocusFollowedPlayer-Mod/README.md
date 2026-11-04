@@ -8,7 +8,7 @@ Valheim BepInEx mod: follow one player, hide the other players' health bars, sho
 
 * BepInExPack_Valheim 5.4.2351
 * Jotunn 2.30.2
-* **KydlCore 0.1.0** (the KY hub with the menu, the shared UI look and the input lock; the mod manager installs it for you)
+* **KydlCore 1.0.0** (the KY hub with the menu, the shared UI look and the input lock; the mod manager installs it for you)
 * **Everybody needs the mod** (server and every client, exactly the same version): `[NetworkCompatibility(EveryoneMustHaveMod, Patch)]`. Following changes what other players see (health bars, map position, follow requests), so a player without the mod is refused when joining.
 
 ## In-game menu (KY hub, F6)
