@@ -1,5 +1,3 @@
-using FocusFollowedPlayer.Bootstrap;
-using FocusFollowedPlayer.Configuration;
 using UnityEngine;
 
 namespace FocusFollowedPlayer;
