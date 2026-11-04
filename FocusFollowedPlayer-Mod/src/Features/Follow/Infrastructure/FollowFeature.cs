@@ -1,18 +1,17 @@
-using KydlCore.Common;
-using KydlCore.Core;
 using FocusFollowedPlayer.Configuration;
 using FocusFollowedPlayer.Presentation.Hub.Registration;
+using KydlCore.Common;
+using KydlCore.Core;
 
-namespace FocusFollowedPlayer.Features.Follow.Infrastructure
+namespace FocusFollowedPlayer.Features.Follow.Infrastructure;
+
+/// <summary>Following a player: health bar hiding, follow requests, map position sharing, the hub Players tab. Gate: ModSettings.On</summary>
+internal sealed class FollowFeature : IFeature
 {
-    /// <summary>Following a player: health bar hiding, follow requests, map position sharing, the hub Players tab. Gate: ModSettings.On</summary>
-    internal sealed class FollowFeature : IFeature
-    {
-        internal const string FeatureId = "follow";
-        internal static bool Running { get; private set; }
-        public string Id { get { return FeatureId; } }
-        public bool IsEnabled() { return ModSettings.On; }
-        public bool Start() { Running = true; HubTabs.AddPlayersTab(); ModLog.Verbose("FollowFeature: started"); return Running; }
-        public bool Stop() { HubTabs.RemovePlayersTab(); Running = false; ModLog.Verbose("FollowFeature: stopped"); return !Running; }
-    }
+    internal const string FeatureId = "follow";
+    internal static bool Running { get; private set; }
+    public string Id { get { return FeatureId; } }
+    public bool IsEnabled() { return ModSettings.On; }
+    public bool Start() { Running = true; HubTabs.AddPlayersTab(); ModLog.Verbose("FollowFeature: started"); return Running; }
+    public bool Stop() { HubTabs.RemovePlayersTab(); Running = false; ModLog.Verbose("FollowFeature: stopped"); return !Running; }
 }
