@@ -7,234 +7,233 @@ using Jotunn.Utils;
 using KydlCore.Common;
 using UnityEngine;
 
-namespace FocusFollowedPlayer.Configuration
+namespace FocusFollowedPlayer.Configuration;
+
+/// <summary>
+/// All settings in one place (user rule, every mod). PLAYER CONFIG = the BepInEx entries below, bound once from Plugin.Awake; every functionality has its
+/// own [Section] Enable, [General] EnableAll switches the whole mod, [DebugLog] Enable the detail log. There is no menu key: the menu is a set of tabs in
+/// the KY hub (F6, KydlCore). Descriptions never mention older versions.
+/// </summary>
+internal static class ModSettings
 {
-    /// <summary>
-    /// All settings in one place (user rule, every mod). PLAYER CONFIG = the BepInEx entries below, bound once from Plugin.Awake; every functionality has its
-    /// own [Section] Enable, [General] EnableAll switches the whole mod, [DebugLog] Enable the detail log. There is no menu key: the menu is a set of tabs in
-    /// the KY hub (F6, KydlCore). Descriptions never mention older versions.
-    /// </summary>
-    internal static class ModSettings
+    /// <summary>Glow intensity (HDR multiplier) hard limits. Default is 0.5.</summary>
+    public const float GlowIntensityMin = 0.1f;
+    public const float GlowIntensityMax = 1f;
+    public const float GlowIntensityDefault = 0.5f;
+
+    /// <summary>Glow / arrow activation distance limits (m), default 100.</summary>
+    public const float RangeMin = 25f;
+    public const float RangeMax = 200f;
+    public const float RangeDefault = 100f;
+
+    // [General]
+    public static ConfigEntry<bool> Enabled;                 // [General] EnableAll: the master switch of the mod for THIS player
+    public static ConfigEntry<bool> ShowHealthOfAllPlayers;  // OFF (default): only the followed player keeps a health bar
+    public static ConfigEntry<string> FollowedPlayer;        // an action, not a setting: hidden in the hub
+    public static ConfigEntry<KeyboardShortcut> ToggleKey;
+    public static ConfigEntry<bool> ForcePublicPosition;     // ask the followed player to share their map position
+    public static ConfigEntry<bool> AllowFollowAndShare;     // let others follow me / force my map position on
+    // [Server]
+    public static ConfigEntry<bool> ModEnabled;              // [Server] Enable: server admin, whole mod on/off for everybody (admin only, synced)
+    // [Glow]
+    public static ConfigEntry<bool> GlowEnabled;
+    public static ConfigEntry<UnityEngine.Color> GlowColor;
+    public static ConfigEntry<float> GlowIntensity;
+    public static ConfigEntry<float> GlowWidth;
+    public static ConfigEntry<bool> GlowThroughWalls;
+    public static ConfigEntry<bool> AllowGlowAtAnyDistance;
+    public static ConfigEntry<float> GlowMaxDistance;
+    public static ConfigEntry<bool> SyncRanges;              // [Glow] SyncWithArrow: the glow stops where the arrow starts
+    // [Arrow]
+    public static ConfigEntry<bool> ArrowEnabled;
+    public static ConfigEntry<bool> ArrowFollowGlowColor;
+    public static ConfigEntry<UnityEngine.Color> ArrowColor;
+    public static ConfigEntry<float> ArrowMinDistance;
+    public static ConfigEntry<float> ArrowHeight;
+    public static ConfigEntry<float> ArrowSize;
+    public static ConfigEntry<bool> ArrowSeeThrough;
+    public static ConfigEntry<float> ArrowOffset;
+    public static ConfigEntry<bool> ArrowFollowVertical;
+    // [Notifications] (right side of the screen)
+    public static ConfigEntry<bool> NotifyPortals;
+    public static ConfigEntry<float> NotifyOffsetX;          // px from the right screen edge
+    public static ConfigEntry<float> NotifyOffsetY;          // % of the screen height from the top
+    public static ConfigEntry<float> NotifyFontSize;
+    public static ConfigEntry<float> NotifyDuration;
+    // [DebugLog]
+    public static ConfigEntry<bool> DebugLog;
+
+    /// Is the mod switched on ([General] EnableAll)? Off = inert: no effects.
+    public static bool On { get { return Enabled == null || Enabled.Value; } }
+
+    /// The gate of one feature (IFeature.IsEnabled): EnableAll AND its own [<Feature>] Enable. Read at call time, never cached.
+    public static bool FeatureOn(ConfigEntry<bool> ownEnable) { return On && (ownEnable == null || ownEnable.Value); }
+
+    /// <summary>False when the server admin switched the mod off.</summary>
+    public static bool ModActive { get { return ModEnabled == null || ModEnabled.Value; } }
+
+    /// <summary>True when the mod works for THIS player: the server admin has not switched it off AND the player's own EnableAll is on.</summary>
+    public static bool Active { get { return ModActive && On; } }
+
+    /// <summary>True for single-player / host / server admins (can change the server setting).</summary>
+    public static bool IsAdmin
     {
-        /// <summary>Glow intensity (HDR multiplier) hard limits. Default is 0.5.</summary>
-        public const float GlowIntensityMin = 0.1f;
-        public const float GlowIntensityMax = 1f;
-        public const float GlowIntensityDefault = 0.5f;
-
-        /// <summary>Glow / arrow activation distance limits (m), default 100.</summary>
-        public const float RangeMin = 25f;
-        public const float RangeMax = 200f;
-        public const float RangeDefault = 100f;
-
-        // [General]
-        public static ConfigEntry<bool> Enabled;                 // [General] EnableAll: the master switch of the mod for THIS player
-        public static ConfigEntry<bool> ShowHealthOfAllPlayers;  // OFF (default): only the followed player keeps a health bar
-        public static ConfigEntry<string> FollowedPlayer;        // an action, not a setting: hidden in the hub
-        public static ConfigEntry<KeyboardShortcut> ToggleKey;
-        public static ConfigEntry<bool> ForcePublicPosition;     // ask the followed player to share their map position
-        public static ConfigEntry<bool> AllowFollowAndShare;     // let others follow me / force my map position on
-        // [Server]
-        public static ConfigEntry<bool> ModEnabled;              // [Server] Enable: server admin, whole mod on/off for everybody (admin only, synced)
-        // [Glow]
-        public static ConfigEntry<bool> GlowEnabled;
-        public static ConfigEntry<UnityEngine.Color> GlowColor;
-        public static ConfigEntry<float> GlowIntensity;
-        public static ConfigEntry<float> GlowWidth;
-        public static ConfigEntry<bool> GlowThroughWalls;
-        public static ConfigEntry<bool> AllowGlowAtAnyDistance;
-        public static ConfigEntry<float> GlowMaxDistance;
-        public static ConfigEntry<bool> SyncRanges;              // [Glow] SyncWithArrow: the glow stops where the arrow starts
-        // [Arrow]
-        public static ConfigEntry<bool> ArrowEnabled;
-        public static ConfigEntry<bool> ArrowFollowGlowColor;
-        public static ConfigEntry<UnityEngine.Color> ArrowColor;
-        public static ConfigEntry<float> ArrowMinDistance;
-        public static ConfigEntry<float> ArrowHeight;
-        public static ConfigEntry<float> ArrowSize;
-        public static ConfigEntry<bool> ArrowSeeThrough;
-        public static ConfigEntry<float> ArrowOffset;
-        public static ConfigEntry<bool> ArrowFollowVertical;
-        // [Notifications] (right side of the screen)
-        public static ConfigEntry<bool> NotifyPortals;
-        public static ConfigEntry<float> NotifyOffsetX;          // px from the right screen edge
-        public static ConfigEntry<float> NotifyOffsetY;          // % of the screen height from the top
-        public static ConfigEntry<float> NotifyFontSize;
-        public static ConfigEntry<float> NotifyDuration;
-        // [DebugLog]
-        public static ConfigEntry<bool> DebugLog;
-
-        /// Is the mod switched on ([General] EnableAll)? Off = inert: no effects.
-        public static bool On { get { return Enabled == null || Enabled.Value; } }
-
-        /// The gate of one feature (IFeature.IsEnabled): EnableAll AND its own [<Feature>] Enable. Read at call time, never cached.
-        public static bool FeatureOn(ConfigEntry<bool> ownEnable) { return On && (ownEnable == null || ownEnable.Value); }
-
-        /// <summary>False when the server admin switched the mod off.</summary>
-        public static bool ModActive { get { return ModEnabled == null || ModEnabled.Value; } }
-
-        /// <summary>True when the mod works for THIS player: the server admin has not switched it off AND the player's own EnableAll is on.</summary>
-        public static bool Active { get { return ModActive && On; } }
-
-        /// <summary>True for single-player / host / server admins (can change the server setting).</summary>
-        public static bool IsAdmin
+        get
         {
-            get
-            {
-                var m = SynchronizationManager.Instance;
-                return m == null || m.PlayerIsAdmin;
-            }
+            var m = SynchronizationManager.Instance;
+            return m == null || m.PlayerIsAdmin;
         }
+    }
 
-        /// <summary>
-        /// True when this game is the authority for server-only settings: a dedicated server, the host / a single-player world, or the main menu.
-        /// False on a client connected to somebody else's server: its value comes from that server and must not be saved here.
-        /// </summary>
-        public static bool OwnsServerSettings
+    /// <summary>
+    /// True when this game is the authority for server-only settings: a dedicated server, the host / a single-player world, or the main menu.
+    /// False on a client connected to somebody else's server: its value comes from that server and must not be saved here.
+    /// </summary>
+    public static bool OwnsServerSettings
+    {
+        get
         {
-            get
-            {
-                var z = ZNet.instance;
-                return z == null || z.IsServer();
-            }
+            var z = ZNet.instance;
+            return z == null || z.IsServer();
         }
+    }
 
-        // ---- ranges (glow stops / arrow starts) ----
+    // ---- ranges (glow stops / arrow starts) ----
 
-        public static float GlowRange() { return Mathf.Clamp(GlowMaxDistance.Value, RangeMin, RangeMax); }
+    public static float GlowRange() { return Mathf.Clamp(GlowMaxDistance.Value, RangeMin, RangeMax); }
 
-        public static float ArrowRange()
+    public static float ArrowRange()
+    {
+        if (SyncRanges.Value) return GlowRange();
+        return Mathf.Clamp(ArrowMinDistance.Value, RangeMin, RangeMax);
+    }
+
+    /// <summary>With sync on both values are written, so switching sync off later keeps them equal.</summary>
+    public static void SetGlowRange(float v)
+    {
+        v = Mathf.Round(Mathf.Clamp(v, RangeMin, RangeMax));
+        GlowMaxDistance.Value = v;
+        if (SyncRanges.Value) ArrowMinDistance.Value = v;
+    }
+
+    public static void SetArrowRange(float v)
+    {
+        v = Mathf.Round(Mathf.Clamp(v, RangeMin, RangeMax));
+        ArrowMinDistance.Value = v;
+        if (SyncRanges.Value) GlowMaxDistance.Value = v;
+    }
+
+    /// <summary>Glow intensity, always clamped to [GlowIntensityMin, GlowIntensityMax].</summary>
+    public static float GetGlowIntensity() { return Mathf.Clamp(GlowIntensity.Value, GlowIntensityMin, GlowIntensityMax); }
+
+    /// <summary>Writes the config to disk now (the hub writes on every change; this is for code paths that set values themselves).</summary>
+    public static void SaveAll()
+    {
+        try { Bootstrap.Plugin.Instance.Config.Save(); ModLog.Verbose("ModSettings: config saved"); }
+        catch (IOException e) { ModLog.Error("ModSettings: saving the config failed: " + e.Message); }
+    }
+
+    /// <summary>Kept for the callers that saved "unless the menu is open"; the hub applies and saves live, so this is a plain save.</summary>
+    public static void SaveIfMenuClosed() { SaveAll(); }
+
+    static void SyncArrowRangeToGlow()
+    {
+        if (SyncRanges == null || ArrowMinDistance == null || GlowMaxDistance == null || !SyncRanges.Value) return;
+        ArrowMinDistance.Value = Mathf.Round(Mathf.Clamp(GlowMaxDistance.Value, RangeMin, RangeMax));
+    }
+
+    /// <summary>Takes over the settings file of the earlier mod id (kydldev.FocusFollowedPlayer.cfg) when this mod has none yet. Expected outcome: true when it was copied.</summary>
+    static bool ImportOldFile(ConfigFile c)
+    {
+        try
         {
-            if (SyncRanges.Value) return GlowRange();
-            return Mathf.Clamp(ArrowMinDistance.Value, RangeMin, RangeMax);
+            string old = Path.Combine(BepInEx.Paths.ConfigPath, "kydldev.FocusFollowedPlayer.cfg");
+            if (File.Exists(c.ConfigFilePath) || !File.Exists(old)) return false;
+            File.Copy(old, c.ConfigFilePath);
+            c.Reload();
+            ModLog.Info("Config: the settings of kydldev.FocusFollowedPlayer.cfg were taken over");
+            return true;
         }
+        catch (IOException e) { ModLog.Warn("Config: taking over the old settings file failed: " + e.Message); return false; }
+    }
 
-        /// <summary>With sync on both values are written, so switching sync off later keeps them equal.</summary>
-        public static void SetGlowRange(float v)
-        {
-            v = Mathf.Round(Mathf.Clamp(v, RangeMin, RangeMax));
-            GlowMaxDistance.Value = v;
-            if (SyncRanges.Value) ArrowMinDistance.Value = v;
-        }
+    static ConfigDescription Range(string text, float min, float max) { return new ConfigDescription(text, new AcceptableValueRange<float>(min, max)); }
 
-        public static void SetArrowRange(float v)
-        {
-            v = Mathf.Round(Mathf.Clamp(v, RangeMin, RangeMax));
-            ArrowMinDistance.Value = v;
-            if (SyncRanges.Value) GlowMaxDistance.Value = v;
-        }
+    /// Expected outcome: every player entry is bound (returns that check).
+    public static bool Bind(ConfigFile c)
+    {
+        ImportOldFile(c);
+        var savedLines = ConfigTools.Capture(c);     // before the first Bind: every Bind saves the file with what BepInEx parsed
 
-        /// <summary>Glow intensity, always clamped to [GlowIntensityMin, GlowIntensityMax].</summary>
-        public static float GetGlowIntensity() { return Mathf.Clamp(GlowIntensity.Value, GlowIntensityMin, GlowIntensityMax); }
+        Enabled = c.Bind("General", "EnableAll", true,
+            "Turns the whole mod on/off for you: no health bar hiding, no glow, no arrow, you cannot follow anybody and nobody can follow you (follow requests are answered with 'does not allow being followed').");
+        ShowHealthOfAllPlayers = c.Bind("General", "ShowHealthOfAllPlayers", false,
+            "OFF (default): while you follow somebody, the health bars of all OTHER players are hidden. ON: the health bars of all players are shown as usual.");
+        FollowedPlayer = c.Bind("General", "FollowedPlayer", "",
+            new ConfigDescription("Name of the followed player. Empty = nobody followed, nothing hidden. Set it with the Players tab of the KY hub.", null, new ConfigurationManagerAttributes { Browsable = false }));
+        ToggleKey = c.Bind("General", "ToggleKey", new KeyboardShortcut(KeyCode.F8),
+            "Turn the mod on/off for you (same as EnableAll).");
+        ForcePublicPosition = c.Bind("General", "ForcePublicPosition", true,
+            "Ask the followed player (must have this mod) to turn their map position sharing ON.");
+        AllowFollowAndShare = c.Bind("General", "AllowFollowAndShare", true,
+            "ON: other players can follow you and turn ON your map position sharing. OFF: nobody can follow you, your map position is never forced.");
 
-        /// <summary>Writes the config to disk now (the hub writes on every change; this is for code paths that set values themselves).</summary>
-        public static void SaveAll()
-        {
-            try { Bootstrap.Plugin.Instance.Config.Save(); ModLog.Verbose("ModSettings: config saved"); }
-            catch (IOException e) { ModLog.Error("ModSettings: saving the config failed: " + e.Message); }
-        }
+        ModEnabled = c.Bind("Server", "Enable", true,
+            new ConfigDescription("Server admin setting: turns the whole mod off/on for every player on the server. Only admins can change it; it is only saved on the server. [Synced with Server]",
+                null, new ConfigurationManagerAttributes { IsAdminOnly = true }));
 
-        /// <summary>Kept for the callers that saved "unless the menu is open"; the hub applies and saves live, so this is a plain save.</summary>
-        public static void SaveIfMenuClosed() { SaveAll(); }
+        GlowEnabled = c.Bind("Glow", "Enable", true, "Glowing outline around the followed player.");
+        GlowColor = c.Bind("Glow", "Color", new UnityEngine.Color(0f, 1f, 1f, 1f), "Outline color (any). Format: RGBA hex, e.g. #00FFFFFF.");
+        GlowIntensity = c.Bind("Glow", "Intensity", GlowIntensityDefault, Range("Brightness multiplier of the glow and arrow (0.1 - 1, default 0.5).", GlowIntensityMin, GlowIntensityMax));
+        GlowWidth = c.Bind("Glow", "WidthPixels", 2f, Range("Outline thickness in screen pixels.", 0.5f, 12f));
+        GlowThroughWalls = c.Bind("Glow", "ThroughWalls", true, "Visible through terrain and objects.");
+        AllowGlowAtAnyDistance = c.Bind("Glow", "AllowGlowAtAnyDistance", false,
+            "ON: the followed player glows at any distance (ignores MaxDistance and the sync setting). The arrow still uses its own distance. The glow can only be drawn while the player is loaded in your game.");
+        GlowMaxDistance = c.Bind("Glow", "MaxDistance", RangeDefault, Range("The glow is only shown up to this distance (m). Further away the arrow takes over. 25 - 200.", RangeMin, RangeMax));
+        SyncRanges = c.Bind("Glow", "SyncWithArrow", true,
+            "ON: the glow stops exactly where the arrow starts (one shared distance). OFF: glow and arrow each use their own distance.");
 
-        static void SyncArrowRangeToGlow()
-        {
-            if (SyncRanges == null || ArrowMinDistance == null || GlowMaxDistance == null || !SyncRanges.Value) return;
-            ArrowMinDistance.Value = Mathf.Round(Mathf.Clamp(GlowMaxDistance.Value, RangeMin, RangeMax));
-        }
+        ArrowEnabled = c.Bind("Arrow", "Enable", true, "Arrow pointing to the followed player when far away.");
+        ArrowFollowGlowColor = c.Bind("Arrow", "UseGlowColor", true,
+            "ON: the arrow uses the glow color. OFF: it uses Arrow > Color. The glow Intensity setting is applied to the arrow in both cases.");
+        ArrowColor = c.Bind("Arrow", "Color", new UnityEngine.Color(1f, 0.5f, 0f, 1f), "Arrow color when UseGlowColor is false. RGBA hex.");
+        ArrowMinDistance = c.Bind("Arrow", "MinDistance", RangeDefault, Range("Arrow only shows beyond this distance (m). 25 - 200.", RangeMin, RangeMax));
+        ArrowSize = c.Bind("Arrow", "Size", 1f, Range("Arrow size. 1 = full (default) size, 0.5 = half size.", 0.5f, 1f));
+        ArrowSeeThrough = c.Bind("Arrow", "ArrowSeeThrough", false, "ON: only a thin border of the arrow is drawn, the inside is see-through. Color and intensity are unchanged.");
+        ArrowHeight = c.Bind("Arrow", "HeightAboveGround", 3f, Range("Hover height above ground (m).", 0f, 30f));
+        ArrowFollowVertical = c.Bind("Arrow", "FollowVertical", true, "Tilt the arrow up/down toward the target (e.g. target high in the air or far below).");
+        ArrowOffset = c.Bind("Arrow", "DistanceFromPlayer", 5f, Range("How far from you, toward the target (m).", 0f, 50f));
 
-        /// <summary>Takes over the settings file of the earlier mod id (kydldev.FocusFollowedPlayer.cfg) when this mod has none yet. Expected outcome: true when it was copied.</summary>
-        static bool ImportOldFile(ConfigFile c)
-        {
-            try
-            {
-                string old = Path.Combine(BepInEx.Paths.ConfigPath, "kydldev.FocusFollowedPlayer.cfg");
-                if (File.Exists(c.ConfigFilePath) || !File.Exists(old)) return false;
-                File.Copy(old, c.ConfigFilePath);
-                c.Reload();
-                ModLog.Info("Config: the settings of kydldev.FocusFollowedPlayer.cfg were taken over");
-                return true;
-            }
-            catch (IOException e) { ModLog.Warn("Config: taking over the old settings file failed: " + e.Message); return false; }
-        }
+        NotifyPortals = c.Bind("Notifications", "Enable", true,
+            "Show a text on the right side of the screen when the followed player takes a portal (needs this mod on their side).");
+        NotifyOffsetX = c.Bind("Notifications", "DistanceFromRightEdge", 30f, Range("Distance of the notification text from the right screen edge, in pixels.", 0f, 800f));
+        NotifyOffsetY = c.Bind("Notifications", "HeightOnScreen", 30f, Range("Vertical position of the notification text, in % of the screen height from the top.", 0f, 100f));
+        NotifyFontSize = c.Bind("Notifications", "TextSize", 20f, Range("Notification text size.", 12f, 40f));
+        NotifyDuration = c.Bind("Notifications", "ShowSeconds", 10f, Range("How long a notification stays on screen (seconds).", 3f, 30f));
 
-        static ConfigDescription Range(string text, float min, float max) { return new ConfigDescription(text, new AcceptableValueRange<float>(min, max)); }
+        DebugLog = c.Bind("DebugLog", "Enable", false,
+            "Writes detailed lines about everything the mod does to the BepInEx log (for bug reports). Leave off while playing normally.");
 
-        /// Expected outcome: every player entry is bound (returns that check).
-        public static bool Bind(ConfigFile c)
-        {
-            ImportOldFile(c);
-            var savedLines = ConfigTools.Capture(c);     // before the first Bind: every Bind saves the file with what BepInEx parsed
+        // values of the earlier mod id's file that moved to another section / key
+        ConfigMigration.Move(c, "General", "Enabled", Enabled);
+        ConfigMigration.Move(c, "Server", "ModEnabled", ModEnabled);
+        ConfigMigration.Move(c, "Hotkeys", "Toggle", ToggleKey);
+        ConfigMigration.Move(c, "Arrow", "ForcePublicPosition", ForcePublicPosition);
+        ConfigMigration.Move(c, "Privacy", "AllowFollowAndShare", AllowFollowAndShare);
+        ConfigMigration.Move(c, "Glow", "Enabled", GlowEnabled);
+        ConfigMigration.Move(c, "Range", "SyncActivationPoint", SyncRanges);
+        ConfigMigration.Move(c, "Arrow", "Enabled", ArrowEnabled);
+        ConfigMigration.Move(c, "Notifications", "PortalEnabled", NotifyPortals);
+        ConfigMigration.Move(c, "Logging", "Verbose", DebugLog);
 
-            Enabled = c.Bind("General", "EnableAll", true,
-                "Turns the whole mod on/off for you: no health bar hiding, no glow, no arrow, you cannot follow anybody and nobody can follow you (follow requests are answered with 'does not allow being followed').");
-            ShowHealthOfAllPlayers = c.Bind("General", "ShowHealthOfAllPlayers", false,
-                "OFF (default): while you follow somebody, the health bars of all OTHER players are hidden. ON: the health bars of all players are shown as usual.");
-            FollowedPlayer = c.Bind("General", "FollowedPlayer", "",
-                new ConfigDescription("Name of the followed player. Empty = nobody followed, nothing hidden. Set it with the Players tab of the KY hub.", null, new ConfigurationManagerAttributes { Browsable = false }));
-            ToggleKey = c.Bind("General", "ToggleKey", new KeyboardShortcut(KeyCode.F8),
-                "Turn the mod on/off for you (same as EnableAll).");
-            ForcePublicPosition = c.Bind("General", "ForcePublicPosition", true,
-                "Ask the followed player (must have this mod) to turn their map position sharing ON.");
-            AllowFollowAndShare = c.Bind("General", "AllowFollowAndShare", true,
-                "ON: other players can follow you and turn ON your map position sharing. OFF: nobody can follow you, your map position is never forced.");
+        ConfigTools.ApplyCommaFix(c, savedLines);    // after every Bind: "3,5" typed by hand means 3.5, not 35
+        ConfigTools.DropRemoved(c);
 
-            ModEnabled = c.Bind("Server", "Enable", true,
-                new ConfigDescription("Server admin setting: turns the whole mod off/on for every player on the server. Only admins can change it; it is only saved on the server. [Synced with Server]",
-                    null, new ConfigurationManagerAttributes { IsAdminOnly = true }));
-
-            GlowEnabled = c.Bind("Glow", "Enable", true, "Glowing outline around the followed player.");
-            GlowColor = c.Bind("Glow", "Color", new UnityEngine.Color(0f, 1f, 1f, 1f), "Outline color (any). Format: RGBA hex, e.g. #00FFFFFF.");
-            GlowIntensity = c.Bind("Glow", "Intensity", GlowIntensityDefault, Range("Brightness multiplier of the glow and arrow (0.1 - 1, default 0.5).", GlowIntensityMin, GlowIntensityMax));
-            GlowWidth = c.Bind("Glow", "WidthPixels", 2f, Range("Outline thickness in screen pixels.", 0.5f, 12f));
-            GlowThroughWalls = c.Bind("Glow", "ThroughWalls", true, "Visible through terrain and objects.");
-            AllowGlowAtAnyDistance = c.Bind("Glow", "AllowGlowAtAnyDistance", false,
-                "ON: the followed player glows at any distance (ignores MaxDistance and the sync setting). The arrow still uses its own distance. The glow can only be drawn while the player is loaded in your game.");
-            GlowMaxDistance = c.Bind("Glow", "MaxDistance", RangeDefault, Range("The glow is only shown up to this distance (m). Further away the arrow takes over. 25 - 200.", RangeMin, RangeMax));
-            SyncRanges = c.Bind("Glow", "SyncWithArrow", true,
-                "ON: the glow stops exactly where the arrow starts (one shared distance). OFF: glow and arrow each use their own distance.");
-
-            ArrowEnabled = c.Bind("Arrow", "Enable", true, "Arrow pointing to the followed player when far away.");
-            ArrowFollowGlowColor = c.Bind("Arrow", "UseGlowColor", true,
-                "ON: the arrow uses the glow color. OFF: it uses Arrow > Color. The glow Intensity setting is applied to the arrow in both cases.");
-            ArrowColor = c.Bind("Arrow", "Color", new UnityEngine.Color(1f, 0.5f, 0f, 1f), "Arrow color when UseGlowColor is false. RGBA hex.");
-            ArrowMinDistance = c.Bind("Arrow", "MinDistance", RangeDefault, Range("Arrow only shows beyond this distance (m). 25 - 200.", RangeMin, RangeMax));
-            ArrowSize = c.Bind("Arrow", "Size", 1f, Range("Arrow size. 1 = full (default) size, 0.5 = half size.", 0.5f, 1f));
-            ArrowSeeThrough = c.Bind("Arrow", "ArrowSeeThrough", false, "ON: only a thin border of the arrow is drawn, the inside is see-through. Color and intensity are unchanged.");
-            ArrowHeight = c.Bind("Arrow", "HeightAboveGround", 3f, Range("Hover height above ground (m).", 0f, 30f));
-            ArrowFollowVertical = c.Bind("Arrow", "FollowVertical", true, "Tilt the arrow up/down toward the target (e.g. target high in the air or far below).");
-            ArrowOffset = c.Bind("Arrow", "DistanceFromPlayer", 5f, Range("How far from you, toward the target (m).", 0f, 50f));
-
-            NotifyPortals = c.Bind("Notifications", "Enable", true,
-                "Show a text on the right side of the screen when the followed player takes a portal (needs this mod on their side).");
-            NotifyOffsetX = c.Bind("Notifications", "DistanceFromRightEdge", 30f, Range("Distance of the notification text from the right screen edge, in pixels.", 0f, 800f));
-            NotifyOffsetY = c.Bind("Notifications", "HeightOnScreen", 30f, Range("Vertical position of the notification text, in % of the screen height from the top.", 0f, 100f));
-            NotifyFontSize = c.Bind("Notifications", "TextSize", 20f, Range("Notification text size.", 12f, 40f));
-            NotifyDuration = c.Bind("Notifications", "ShowSeconds", 10f, Range("How long a notification stays on screen (seconds).", 3f, 30f));
-
-            DebugLog = c.Bind("DebugLog", "Enable", false,
-                "Writes detailed lines about everything the mod does to the BepInEx log (for bug reports). Leave off while playing normally.");
-
-            // values of the earlier mod id's file that moved to another section / key
-            ConfigMigration.Move(c, "General", "Enabled", Enabled);
-            ConfigMigration.Move(c, "Server", "ModEnabled", ModEnabled);
-            ConfigMigration.Move(c, "Hotkeys", "Toggle", ToggleKey);
-            ConfigMigration.Move(c, "Arrow", "ForcePublicPosition", ForcePublicPosition);
-            ConfigMigration.Move(c, "Privacy", "AllowFollowAndShare", AllowFollowAndShare);
-            ConfigMigration.Move(c, "Glow", "Enabled", GlowEnabled);
-            ConfigMigration.Move(c, "Range", "SyncActivationPoint", SyncRanges);
-            ConfigMigration.Move(c, "Arrow", "Enabled", ArrowEnabled);
-            ConfigMigration.Move(c, "Notifications", "PortalEnabled", NotifyPortals);
-            ConfigMigration.Move(c, "Logging", "Verbose", DebugLog);
-
-            ConfigTools.ApplyCommaFix(c, savedLines);    // after every Bind: "3,5" typed by hand means 3.5, not 35
-            ConfigTools.DropRemoved(c);
-
-            // While sync is ON the arrow range is the glow range; the stored arrow value follows it, so switching sync OFF later does not bring back an old distance.
-            SyncRanges.SettingChanged += (o, e) => SyncArrowRangeToGlow();
-            GlowMaxDistance.SettingChanged += (o, e) => SyncArrowRangeToGlow();
-            Enabled.SettingChanged += (s, e) => ModLog.Info("Config: EnableAll = " + Enabled.Value + (Enabled.Value ? ", the mod is on" : ", the mod is inert (no effects)"));
-            ModLog.Verbose("Config: bound (EnableAll " + Enabled.Value + ", debug log " + DebugLog.Value + ")");
-            return Enabled != null && DebugLog != null;
-        }
+        // While sync is ON the arrow range is the glow range; the stored arrow value follows it, so switching sync OFF later does not bring back an old distance.
+        SyncRanges.SettingChanged += (o, e) => SyncArrowRangeToGlow();
+        GlowMaxDistance.SettingChanged += (o, e) => SyncArrowRangeToGlow();
+        Enabled.SettingChanged += (s, e) => ModLog.Info("Config: EnableAll = " + Enabled.Value + (Enabled.Value ? ", the mod is on" : ", the mod is inert (no effects)"));
+        ModLog.Verbose("Config: bound (EnableAll " + Enabled.Value + ", debug log " + DebugLog.Value + ")");
+        return Enabled != null && DebugLog != null;
     }
 }
