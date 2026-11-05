@@ -2,6 +2,7 @@
 
 ## 2.0.0
 
+- Tested in game with the full TestLab suite (3 tests): 3 green runs in a row on 2026-11-05, plus the ecosystem run with all 12 KydlDev mods loaded together.
 - Internal port to the KydlDev spec (new folder layout, four features - Follow, Glow, Arrow, Notifications - in the KydlCore FeatureRegistry, TestLab suite). Following, glow, arrow and portal alerts work as before. Checked in game on 2026-11-04 (clean start and quit with all mods loaded, no errors from this mod).
 - **Requires KydlCore.** The window look, the input lock and the KY hub come from the KydlCore mod, which has to be installed (the mod manager adds it).
 - **Menu moved to the KY hub (F6)**: tabs *Players*, *Options*, *Glow*, *Arrow* and *Alerts* in the KY hub. The mod has no menu key or window of its own any more. Changes are applied and saved at once (live); the old *Revert changes* button is gone. The *Alerts* tab still shows an example notification while it is open.
