@@ -7,6 +7,14 @@
 - Changed: the server admin switch `[Server] Enable` is now `[Server] Active for everyone` (the value is taken over).
 - New: in the F1 menu the `Glow` and `Arrow` colours show a colour box, a hex box (`#RRGGBB`) and Red / Green / Blue sliders that follow each other.
 
+### Testing
+- Unit tests: 36 passed. Integration tests: 38 passed.
+- Property-based tests (FsCheck, included in the unit tests above): 4 property checks with generated inputs.
+- Coverage of the testable code: 100%. Mutation testing (Stryker): 100% of the mutants are caught by the tests.
+- Performance benchmarks (BenchmarkDotNet): 3.
+- Static analysis (SonarQube): no Medium or High issues.
+- In game with DrakesTestLab: the full suite of 3 tests per run, run 3 times in a row on the release build, all green (the release requirement).
+
 ## 2.0.0
 
 - Tested in game with the full TestLab suite (3 tests): 3 green runs in a row on 2026-11-05, plus the ecosystem run with all 12 KydlDev mods loaded together.
