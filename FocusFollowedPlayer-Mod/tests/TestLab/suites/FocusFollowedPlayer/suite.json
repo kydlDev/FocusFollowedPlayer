@@ -1,19 +1,19 @@
-{
+﻿{
   "name": "FocusFollowedPlayer",
   "description": "FocusFollowedPlayer: loads with its exact KydlCore, registers its KY hub tabs, every feature switches live (MIGRATION_DECISIONS C14-C21)",
   "requireMods": [
-    { "guid": "com.kydldev.FocusFollowedPlayer", "minVersion": "2.0.0" },
-    { "guid": "com.kydldev.KydlCore", "minVersion": "1.0.0" }
+    { "guid": "com.kydldev.FocusFollowedPlayer", "minVersion": "2.0.1" },
+    { "guid": "com.kydldev.KydlCore", "minVersion": "1.1.1" }
   ],
   "configOverrides": [
-    { "guid": "com.kydldev.FocusFollowedPlayer", "section": "General", "key": "EnableAll", "value": "true" },
+    { "guid": "com.kydldev.FocusFollowedPlayer", "section": "General", "key": "Enable mod", "value": "true" },
     { "guid": "com.kydldev.FocusFollowedPlayer", "section": "General", "key": "ShowHealthOfAllPlayers", "value": "false" },
     { "guid": "com.kydldev.FocusFollowedPlayer", "section": "General", "key": "FollowedPlayer", "value": "" },
     { "guid": "com.kydldev.FocusFollowedPlayer", "section": "General", "key": "ToggleKey", "value": "F8" },
     { "guid": "com.kydldev.FocusFollowedPlayer", "section": "General", "key": "ForcePublicPosition", "value": "true" },
     { "guid": "com.kydldev.FocusFollowedPlayer", "section": "General", "key": "AllowFollowAndShare", "value": "true" },
-    { "guid": "com.kydldev.FocusFollowedPlayer", "section": "Server", "key": "Enable", "value": "true" },
-    { "guid": "com.kydldev.FocusFollowedPlayer", "section": "Glow", "key": "Enable", "value": "true" },
+    { "guid": "com.kydldev.FocusFollowedPlayer", "section": "Server", "key": "Active for everyone", "value": "true" },
+    { "guid": "com.kydldev.FocusFollowedPlayer", "section": "General", "key": "Enable Glow", "value": "true" },
     { "guid": "com.kydldev.FocusFollowedPlayer", "section": "Glow", "key": "Color", "value": "#00FFFFFF" },
     { "guid": "com.kydldev.FocusFollowedPlayer", "section": "Glow", "key": "Intensity", "value": "0.5" },
     { "guid": "com.kydldev.FocusFollowedPlayer", "section": "Glow", "key": "WidthPixels", "value": "2" },
@@ -21,7 +21,7 @@
     { "guid": "com.kydldev.FocusFollowedPlayer", "section": "Glow", "key": "AllowGlowAtAnyDistance", "value": "false" },
     { "guid": "com.kydldev.FocusFollowedPlayer", "section": "Glow", "key": "MaxDistance", "value": "100" },
     { "guid": "com.kydldev.FocusFollowedPlayer", "section": "Glow", "key": "SyncWithArrow", "value": "true" },
-    { "guid": "com.kydldev.FocusFollowedPlayer", "section": "Arrow", "key": "Enable", "value": "true" },
+    { "guid": "com.kydldev.FocusFollowedPlayer", "section": "General", "key": "Enable Arrow", "value": "true" },
     { "guid": "com.kydldev.FocusFollowedPlayer", "section": "Arrow", "key": "UseGlowColor", "value": "true" },
     { "guid": "com.kydldev.FocusFollowedPlayer", "section": "Arrow", "key": "Color", "value": "#FF8000FF" },
     { "guid": "com.kydldev.FocusFollowedPlayer", "section": "Arrow", "key": "MinDistance", "value": "100" },
@@ -30,7 +30,7 @@
     { "guid": "com.kydldev.FocusFollowedPlayer", "section": "Arrow", "key": "HeightAboveGround", "value": "3" },
     { "guid": "com.kydldev.FocusFollowedPlayer", "section": "Arrow", "key": "FollowVertical", "value": "true" },
     { "guid": "com.kydldev.FocusFollowedPlayer", "section": "Arrow", "key": "DistanceFromPlayer", "value": "5" },
-    { "guid": "com.kydldev.FocusFollowedPlayer", "section": "Notifications", "key": "Enable", "value": "true" },
+    { "guid": "com.kydldev.FocusFollowedPlayer", "section": "General", "key": "Enable Notifications", "value": "true" },
     { "guid": "com.kydldev.FocusFollowedPlayer", "section": "Notifications", "key": "DistanceFromRightEdge", "value": "30" },
     { "guid": "com.kydldev.FocusFollowedPlayer", "section": "Notifications", "key": "HeightOnScreen", "value": "30" },
     { "guid": "com.kydldev.FocusFollowedPlayer", "section": "Notifications", "key": "TextSize", "value": "20" },
