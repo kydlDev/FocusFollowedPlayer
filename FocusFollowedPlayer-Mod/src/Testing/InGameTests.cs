@@ -17,7 +17,7 @@ internal static class InGameTests
     static string Startup_ConfigBound()
     {
         if (ModSettings.Enabled == null) return "FAIL: ModSettings.Bind did not run (Enabled is null)";
-        return ModSettings.On ? "PASS: EnableAll on" : "SKIP: EnableAll is off in the config";
+        return ModSettings.On ? "PASS: EnableMod on" : "SKIP: EnableMod is off in the config";
     }
 
     /// The installer ran and the feature registry holds the mod's features (each started per its Enable switch).

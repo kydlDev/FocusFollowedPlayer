@@ -22,7 +22,7 @@ namespace FocusFollowedPlayer.Bootstrap;
 [BepInDependency(Jotunn.Main.ModGuid)]
 // HARD dependency on KydlCore: BepInEx loads KydlCore first and refuses to load this mod without it (or with an older one).
 // The version here = the KydlCore version in manifest.json (a test checks it).
-[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.0.0")]
+[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.1.1")]
 // Following changes what other players see (health bars, map position, follow requests): everybody needs the same version (MIGRATION_DECISIONS "Network compatibility").
 [NetworkCompatibility(CompatibilityLevel.EveryoneMustHaveMod, VersionStrictness.Patch)]
 public class Plugin : BaseUnityPlugin
@@ -30,7 +30,7 @@ public class Plugin : BaseUnityPlugin
     /// <summary>Never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG heading (tests check it).</summary>
     public const string ModGuid = "com.kydldev.FocusFollowedPlayer";
     public const string ModName = "FocusFollowedPlayer";
-    public const string ModVersion = "2.0.0";
+    public const string ModVersion = "2.0.1";
 
     /// <summary>Name prefix for every GameObject / Material / Mesh this mod creates (so we never touch our own clones).</summary>
     public const string ObjPrefix = "FFP_";
@@ -85,7 +85,7 @@ public class Plugin : BaseUnityPlugin
             if (ModSettings.ToggleKey.Value.IsDown())
             {
                 ModSettings.Enabled.Value = !ModSettings.Enabled.Value;
-                ModLog.Verbose("Plugin: toggle key pressed -> EnableAll=" + ModSettings.Enabled.Value);
+                ModLog.Verbose("Plugin: toggle key pressed -> EnableMod=" + ModSettings.Enabled.Value);
                 ModSettings.SaveAll();
                 FollowManager.Notify(ModSettings.Enabled.Value ? "FocusFollowedPlayer: ON" : "FocusFollowedPlayer: OFF");
             }
