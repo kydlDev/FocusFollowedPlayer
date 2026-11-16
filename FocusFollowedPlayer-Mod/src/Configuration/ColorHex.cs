@@ -41,7 +41,9 @@ internal static class ColorHex
             return false;
         }
 
+        // Stryker disable once Bitwise : the & 0xFF mask makes >> and >>> give the same byte (equivalent mutant)
         r = (v >> 16) & 0xFF;
+        // Stryker disable once Bitwise : the & 0xFF mask makes >> and >>> give the same byte (equivalent mutant)
         g = (v >> 8) & 0xFF;
         b = v & 0xFF;
         return true;
@@ -49,6 +51,7 @@ internal static class ColorHex
 
     private static int Clamp(int v)
     {
+        // Stryker disable once Equality : at exactly 0 and exactly 255 both branches return the same number (equivalent mutant)
         return v < 0 ? 0 : (v > 255 ? 255 : v);
     }
 }
