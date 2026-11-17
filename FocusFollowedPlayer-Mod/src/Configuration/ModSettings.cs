@@ -185,8 +185,8 @@ internal static class ModSettings
         ImportOldFile(c);
         var savedLines = ConfigTools.Capture(c);     // before the first Bind: every Bind saves the file with what BepInEx parsed
 
-        Enabled = c.Bind("General", "Enable mod", Old(c, "General", "EnableAll"),
-            "Turns the whole mod on/off for you: no health bar hiding, no glow, no arrow, you cannot follow anybody and nobody can follow you (follow requests are answered with 'does not allow being followed').");
+        Enabled = c.Bind("General", "Enable Mod", Old(c, "General", "Enable mod", "General", "EnableAll"),
+            ConfigOrder.First("Turns the whole mod on/off for you: no health bar hiding, no glow, no arrow, you cannot follow anybody and nobody can follow you (follow requests are answered with 'does not allow being followed')."));
         ShowHealthOfAllPlayers = c.Bind("General", "ShowHealthOfAllPlayers", false,
             "OFF (default): while you follow somebody, the health bars of all OTHER players are hidden. ON: the health bars of all players are shown as usual.");
         FollowedPlayer = c.Bind("General", "FollowedPlayer", "",
