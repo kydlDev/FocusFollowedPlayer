@@ -108,21 +108,6 @@ internal static class ModSettings
         return Mathf.Clamp(ArrowMinDistance.Value, RangeMin, RangeMax);
     }
 
-    /// <summary>With sync on both values are written, so switching sync off later keeps them equal.</summary>
-    public static void SetGlowRange(float v)
-    {
-        v = Mathf.Round(Mathf.Clamp(v, RangeMin, RangeMax));
-        GlowMaxDistance.Value = v;
-        if (SyncRanges.Value) ArrowMinDistance.Value = v;
-    }
-
-    public static void SetArrowRange(float v)
-    {
-        v = Mathf.Round(Mathf.Clamp(v, RangeMin, RangeMax));
-        ArrowMinDistance.Value = v;
-        if (SyncRanges.Value) GlowMaxDistance.Value = v;
-    }
-
     /// <summary>Glow intensity, always clamped to [GlowIntensityMin, GlowIntensityMax].</summary>
     public static float GetGlowIntensity() { return Mathf.Clamp(GlowIntensity.Value, GlowIntensityMin, GlowIntensityMax); }
 
