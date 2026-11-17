@@ -6,7 +6,7 @@
     { "guid": "com.kydldev.KydlCore", "minVersion": "1.1.1" }
   ],
   "configOverrides": [
-    { "guid": "com.kydldev.FocusFollowedPlayer", "section": "General", "key": "Enable mod", "value": "true" },
+    { "guid": "com.kydldev.FocusFollowedPlayer", "section": "General", "key": "Enable Mod", "value": "true" },
     { "guid": "com.kydldev.FocusFollowedPlayer", "section": "General", "key": "ShowHealthOfAllPlayers", "value": "false" },
     { "guid": "com.kydldev.FocusFollowedPlayer", "section": "General", "key": "FollowedPlayer", "value": "" },
     { "guid": "com.kydldev.FocusFollowedPlayer", "section": "General", "key": "ToggleKey", "value": "F8" },
