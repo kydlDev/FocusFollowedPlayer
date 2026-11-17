@@ -92,3 +92,11 @@ The outline uses three clones per renderer (stencil bit 64): **Clear** (queue 30
 
 * Version 2.0.0 is a port to the KydlDev spec (new folder layout, features switched live, menu in the KY hub). Checked in game on 2026-11-04 (clean start and quit with all mods loaded, no errors from this mod).
 * The 1.0.0 menu had a *Revert changes* button (changes were a preview that was saved when the menu closed). The KY hub applies and saves every change at once, so that button is gone.
+
+---
+
+![KydlDev](https://raw.githubusercontent.com/kydlDev/.github/main/branding/KydlDev-banner-960x240.png)
+
+## Get help and stay in touch
+Questions, bug reports, ideas or mod requests? Come say hi in the **KydlDev Discord**: **https://discord.gg/tX2CcTNC4W**
+Everyone is welcome, and it is the quickest way to reach me. Source code and issues: https://github.com/kydlDev
