@@ -34,11 +34,6 @@ public static class FFLog
         if (Allowed("E:" + key, seconds)) Error(msg, ex);
     }
 
-    public static void WarnThrottled(string key, string msg, float seconds = 30f)
-    {
-        if (Allowed("W:" + key, seconds)) Warn(msg);
-    }
-
     public static void Verbose(string msg) { ModLog.Verbose(msg); }
 
     /// <summary>Verbose, but at most once per <paramref name="seconds"/> per key (for per-frame code).</summary>
