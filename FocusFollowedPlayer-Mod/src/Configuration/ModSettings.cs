@@ -6,6 +6,7 @@ using Jotunn.Managers;
 using Jotunn.Utils;
 using KydlCore.Common;
 using UnityEngine;
+using FocusFollowedPlayer.Core;
 
 namespace FocusFollowedPlayer.Configuration;
 
@@ -104,8 +105,8 @@ internal static class ModSettings
 
     public static float ArrowRange()
     {
-        if (SyncRanges.Value) return GlowRange();
-        return Mathf.Clamp(ArrowMinDistance.Value, RangeMin, RangeMax);
+        if (SyncRanges.Value) { var returnedAt109 = GlowRange(); if (RuleLog.IsOn()) ModLog.Every("ModSettings.ArrowRange:109", 2d, $"ModSettings.ArrowRange: returns {returnedAt109} (line 109) - when SyncRanges.Value: SyncRanges.Value={SyncRanges.Value}"); return returnedAt109; }
+        { var returnedAt110 = Mathf.Clamp(ArrowMinDistance.Value, RangeMin, RangeMax); if (RuleLog.IsOn()) ModLog.Every("ModSettings.ArrowRange:110", 2d, $"ModSettings.ArrowRange: returns {returnedAt110} (line 110)"); return returnedAt110; }
     }
 
     /// <summary>Glow intensity, always clamped to [GlowIntensityMin, GlowIntensityMax].</summary>
@@ -123,7 +124,8 @@ internal static class ModSettings
 
     static void SyncArrowRangeToGlow()
     {
-        if (SyncRanges == null || ArrowMinDistance == null || GlowMaxDistance == null || !SyncRanges.Value) return;
+        if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.SyncArrowRangeToGlow()");
+        if (SyncRanges == null || ArrowMinDistance == null || GlowMaxDistance == null || !SyncRanges.Value) { if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.SyncArrowRangeToGlow: returns (line 129) - when SyncRanges == null || ArrowMinDistance == null || GlowMaxDistance == null || !Sy: SyncRanges={(SyncRanges)}, ArrowMinDistance={(ArrowMinDistance)}, GlowMaxDistance={(GlowMaxDistance)}"); return; }
         ArrowMinDistance.Value = Mathf.Round(Mathf.Clamp(GlowMaxDistance.Value, RangeMin, RangeMax));
     }
 
@@ -133,7 +135,7 @@ internal static class ModSettings
         try
         {
             string old = Path.Combine(BepInEx.Paths.ConfigPath, "kydldev.FocusFollowedPlayer.cfg");
-            if (File.Exists(c.ConfigFilePath) || !File.Exists(old)) return false;
+            if (File.Exists(c.ConfigFilePath) || !File.Exists(old)) { if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.ImportOldFile: returns false (line 139) - inputs (c={c})"); return false; }
             File.Copy(old, c.ConfigFilePath);
             c.Reload();
             ModLog.Info("Config: the settings of kydldev.FocusFollowedPlayer.cfg were taken over");
@@ -148,6 +150,7 @@ internal static class ModSettings
     /// given (section, key, section, key, ...) pairs that holds a bool; true when there is none.
     private static bool Old(ConfigFile c, params string[] sectionAndKey)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Old(c={c})");
         // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same way)
         System.Reflection.PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
         var dict = orphans != null ? orphans.GetValue(c, null) as System.Collections.IDictionary : null;
@@ -157,11 +160,11 @@ internal static class ModSettings
             bool b;
             if (dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out b))
             {
-                return b;
+                { var returnedAt164 = b; if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Old: returns {returnedAt164} (line 164)"); return returnedAt164; }
             }
         }
 
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Old: returns true (line 168) - inputs (c={c})"); return true; }
     }
 
     /// Expected outcome: every player entry is bound (returns that check).

@@ -6,12 +6,13 @@ using FocusFollowedPlayer.Features.Notifications.Infrastructure;
 using FocusFollowedPlayer.Presentation.Hub.Registration;
 using KydlCore.Common;
 using KydlCore.Core;
+using FocusFollowedPlayer.Core;
 
 namespace FocusFollowedPlayer.Bootstrap;
 
 /// <summary>
 /// The composition root (spec "Bootstrap"): builds the shared services (<see cref="DependencyRegistry"/>), the mod's KY hub page and every
-/// feature, and hands the features to the <see cref="FeatureRegistry"/> (MIGRATION_DECISIONS A4), which starts / stops each one live by
+/// feature, and hands the features to the <see cref="FeatureRegistry"/> (MIGRATION_PLAN A4), which starts / stops each one live by
 /// its Enable switch. A new feature = one <c>Add(new XFeature(...))</c> line here.
 /// </summary>
 internal sealed class ModInstaller
@@ -25,6 +26,7 @@ internal sealed class ModInstaller
 
     internal ModInstaller(ConfigFile config)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ModInstaller.ModInstaller(config={config})");
         _config = config;
         Deps = new DependencyRegistry();
         Features = new FeatureRegistry(Deps.Trace);
@@ -60,7 +62,7 @@ internal sealed class ModInstaller
         if (!r.IsSuccess) ModLog.Warn("ModInstaller: " + r.Reason);
         bool gone = HubTabs.UnregisterModPage();
         if (Current == this) Current = null;
-        return r.IsSuccess && gone;
+        { var returnedAt65 = r.IsSuccess && gone; if (RuleLog.IsOn()) ModLog.Verbose($"ModInstaller.Uninstall: returns {returnedAt65} (line 65)"); return returnedAt65; }
     }
 
     void Add(IFeature feature)

@@ -1,4 +1,6 @@
-﻿using BepInEx.Configuration;
+using BepInEx.Configuration;
+using FocusFollowedPlayer.Core;
+using KydlCore.Common;
 
 namespace FocusFollowedPlayer.Configuration;
 
@@ -9,11 +11,13 @@ internal static class ConfigOrder
 
     public static ConfigDescription First(string description)
     {
-        return new ConfigDescription(description, null, new ConfigurationManagerAttributes { Order = FirstOrder });
+        if (RuleLog.IsOn()) ModLog.Verbose($"ConfigOrder.First(description={description})");
+        { var returnedAt15 = new ConfigDescription(description, null, new ConfigurationManagerAttributes { Order = FirstOrder }); if (RuleLog.IsOn()) ModLog.Verbose($"ConfigOrder.First: returns {returnedAt15} (line 15)"); return returnedAt15; }
     }
 
     public static ConfigDescription Last(string description)
     {
-        return new ConfigDescription(description, null, new ConfigurationManagerAttributes { Order = LastOrder });
+        if (RuleLog.IsOn()) ModLog.Verbose($"ConfigOrder.Last(description={description})");
+        { var returnedAt21 = new ConfigDescription(description, null, new ConfigurationManagerAttributes { Order = LastOrder }); if (RuleLog.IsOn()) ModLog.Verbose($"ConfigOrder.Last: returns {returnedAt21} (line 21)"); return returnedAt21; }
     }
 }

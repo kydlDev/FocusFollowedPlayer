@@ -1,5 +1,7 @@
 using System;
 using HarmonyLib;
+using FocusFollowedPlayer.Core;
+using KydlCore.Common;
 
 namespace FocusFollowedPlayer.Patches;
 
@@ -9,6 +11,7 @@ internal static class ZNetScene_Awake_Patch
 {
     private static void Postfix()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ZNetScene_Awake_Patch.Postfix", 2d, $"ZNetScene_Awake_Patch.Postfix()");
         try
         {
             if (ZRoutedRpc.instance != null)

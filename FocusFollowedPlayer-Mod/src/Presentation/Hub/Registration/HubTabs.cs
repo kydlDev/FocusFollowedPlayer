@@ -2,6 +2,7 @@ using BepInEx.Configuration;
 using FocusFollowedPlayer.Bootstrap;
 using FocusFollowedPlayer.Presentation.Hub.ViewModels;
 using KydlCore.Common;
+using FocusFollowedPlayer.Core;
 
 namespace FocusFollowedPlayer.Presentation.Hub.Registration;
 
@@ -60,7 +61,7 @@ internal static class HubTabs
         gone &= RemoveTab(GlowId);
         gone &= RemoveTab(ArrowId);
         gone &= RemoveTab(AlertsId);
-        return gone;
+        { var returnedAt65 = gone; if (RuleLog.IsOn()) ModLog.Verbose($"HubTabs.UnregisterModPage: returns {returnedAt65} (line 65)"); return returnedAt65; }
     }
 
     static bool RemoveTab(string id)

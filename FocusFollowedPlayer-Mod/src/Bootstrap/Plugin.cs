@@ -11,6 +11,7 @@ using FocusFollowedPlayer.Patches;
 using FocusFollowedPlayer.Portals;
 using Jotunn.Utils;
 using KydlCore.Common;
+using FocusFollowedPlayer.Core;
 
 namespace FocusFollowedPlayer.Bootstrap;
 
@@ -22,15 +23,15 @@ namespace FocusFollowedPlayer.Bootstrap;
 [BepInDependency(Jotunn.Main.ModGuid)]
 // HARD dependency on KydlCore: BepInEx loads KydlCore first and refuses to load this mod without it (or with an older one).
 // The version here = the KydlCore version in manifest.json (a test checks it).
-[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.1.1")]
-// Following changes what other players see (health bars, map position, follow requests): everybody needs the same version (MIGRATION_DECISIONS "Network compatibility").
+[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.1.3")]
+// Following changes what other players see (health bars, map position, follow requests): everybody needs the same version (MIGRATION_PLAN "Network compatibility").
 [NetworkCompatibility(CompatibilityLevel.EveryoneMustHaveMod, VersionStrictness.Patch)]
 public class Plugin : BaseUnityPlugin
 {
     /// <summary>Never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG heading (tests check it).</summary>
     public const string ModGuid = "com.kydldev.FocusFollowedPlayer";
     public const string ModName = "FocusFollowedPlayer";
-    public const string ModVersion = "2.0.1";
+    public const string ModVersion = "2.0.2";
 
     /// <summary>Name prefix for every GameObject / Material / Mesh this mod creates (so we never touch our own clones).</summary>
     public const string ObjPrefix = "FFP_";
@@ -47,6 +48,8 @@ public class Plugin : BaseUnityPlugin
 
         // the UI kit, its log, the input lock and the F6 hub belong to KydlCore: this mod sets no log sink / owner / lock and has no menu key
         ModSettings.Bind(Config);
+        FocusFollowedPlayer.Core.RuleLog.Sink = ModLog.Verbose;   // the pure code logs through ModLog (PROJECT_RULES 8, KydlCore D-103)
+        FocusFollowedPlayer.Core.RuleLog.DebugOn = () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value;
         _cfgWatcher = new ConfigReloader(Config);
 
         gameObject.AddComponent<GlowManager>();
@@ -63,6 +66,7 @@ public class Plugin : BaseUnityPlugin
 
     void OnSettingChanged(object sender, SettingChangedEventArgs e)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"Plugin.OnSettingChanged(sender={sender}, e={e})");
         var s = e.ChangedSetting;
         FFLog.Debounced("cfg:" + s.Definition.Section + "/" + s.Definition.Key, "Setting changed: [" + s.Definition.Section + "] " + s.Definition.Key + " = " + s.BoxedValue);
         if (_installer != null) _installer.Refresh();
@@ -79,8 +83,8 @@ public class Plugin : BaseUnityPlugin
 
             // m_localPlayer is also null between death and respawn. The remembered portals are only forgotten when the world is left.
             if (ZNet.instance == null) PortalTracker.Clear();
-            if (Player.m_localPlayer == null) return;
-            if (global::KydlCore.Features.Hub.Contracts.KyHub.IsOpen || IsTyping()) return;
+            if (Player.m_localPlayer == null) { if (RuleLog.IsOn()) ModLog.Every("Plugin.Update:86", 2d, $"Plugin.Update: returns (line 86) - when Player.m_localPlayer == null: Player.m_localPlayer={(Player.m_localPlayer)}"); return; }
+            if (global::KydlCore.Features.Hub.Contracts.KyHub.IsOpen || IsTyping()) { if (RuleLog.IsOn()) ModLog.Every("Plugin.Update:87", 2d, $"Plugin.Update: returns (line 87) - when global::KydlCore.Features.Hub.Contracts.KyHub.IsOpen || IsTyping(): KydlCore.Features.Hub.Contracts.KyHub.IsOpen={(global::KydlCore.Features.Hub.Contracts.KyHub.IsOpen)}"); return; }
 
             if (ModSettings.ToggleKey.Value.IsDown())
             {
@@ -96,6 +100,7 @@ public class Plugin : BaseUnityPlugin
 
     static bool IsTyping()
     {
+        if (RuleLog.IsOn()) ModLog.Every("Plugin.IsTyping", 2d, $"Plugin.IsTyping()");
         return (Chat.instance != null && Chat.instance.HasFocus())
             || Console.IsVisible()
             || TextInput.IsVisible()

@@ -16,7 +16,7 @@
     <BundleName>focusfollowedplayer</BundleName>
     <!-- every KydlDev mod requires KydlCore (T-070): the shared UI kit and the KY hub come from KydlCore.dll, nothing is compiled in twice.
          Build KydlCore first (the reference is its assets folder, see KydlCoreDll in Kydl.Mod.props). -->
-    <!-- spec layout (MIGRATION_DECISIONS A8): the DLL goes to assets\ only, no build\ folder -->
+    <!-- spec layout (MIGRATION_PLAN A8): the DLL goes to assets\ only, no build\ folder -->
     <KydlBuildFolder>false</KydlBuildFolder>
   </PropertyGroup>
 

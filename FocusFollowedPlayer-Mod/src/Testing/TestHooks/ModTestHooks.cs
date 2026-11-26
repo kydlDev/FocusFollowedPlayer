@@ -13,7 +13,7 @@ namespace FocusFollowedPlayer.Testing.TestHooks;
 /// </summary>
 internal static class ModTestHooks
 {
-    /// Every test starts here (MIGRATION_DECISIONS C26, lessons TESTLAB_PLAYBOOK): the player on the open arena spot 70 m from the lab start, facing +z, god mode on.
+    /// Every test starts here (MIGRATION_PLAN C26, lessons TESTLAB_PLAYBOOK): the player on the open arena spot 70 m from the lab start, facing +z, god mode on.
     [TestHook("FocusFollowedPlayer.arena")]
     static string Arena() { return TestArena.MovePlayer(); }
 

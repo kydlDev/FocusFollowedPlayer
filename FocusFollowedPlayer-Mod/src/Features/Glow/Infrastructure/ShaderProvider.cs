@@ -4,6 +4,8 @@ using System.Reflection;
 using FocusFollowedPlayer.Bootstrap;
 using FocusFollowedPlayer.Configuration;
 using UnityEngine;
+using FocusFollowedPlayer.Core;
+using KydlCore.Common;
 
 namespace FocusFollowedPlayer.Glow;
 
@@ -24,7 +26,7 @@ public static class ShaderProvider
 
     public static AssetBundle EnsureBundle()
     {
-        if (_bundle != null || _bundleTried) return _bundle;
+        if (_bundle != null || _bundleTried) { var returnedAt30 = _bundle; if (RuleLog.IsOn()) ModLog.Every("ShaderProvider.EnsureBundle:30", 2d, $"ShaderProvider.EnsureBundle: returns {returnedAt30} (line 30) - when _bundle != null || _bundleTried: _bundle={_bundle}, _bundleTried={_bundleTried}"); return returnedAt30; }
         _bundleTried = true;
 
         try
@@ -85,7 +87,7 @@ public static class ShaderProvider
         {
             FFLog.Error("ShaderProvider.EnsureBundle failed", ex);
         }
-        return _bundle;
+        { var returnedAt91 = _bundle; if (RuleLog.IsOn()) ModLog.Every("ShaderProvider.EnsureBundle:91", 2d, $"ShaderProvider.EnsureBundle: returns {returnedAt91} (line 91)"); return returnedAt91; }
     }
 
     /// <summary>
@@ -94,11 +96,12 @@ public static class ShaderProvider
     /// </summary>
     private static string ResolvePath(AssetBundle b, string expected)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ShaderProvider.ResolvePath", 2d, $"ShaderProvider.ResolvePath(b={b}, expected={expected})");
         var names = b.GetAllAssetNames();
         var want = expected.Replace('\\', '/').ToLowerInvariant();
 
         foreach (var n in names)
-            if (n.ToLowerInvariant() == want) return n;
+            if (n.ToLowerInvariant() == want) { var returnedAt105 = n; if (RuleLog.IsOn()) ModLog.Every("ShaderProvider.ResolvePath:105", 2d, $"ShaderProvider.ResolvePath: returns {returnedAt105} (line 105) - when n.ToLowerInvariant() == want: want={want}"); return returnedAt105; }
 
         var file = Path.GetFileName(want);
         foreach (var n in names)
@@ -106,41 +109,42 @@ public static class ShaderProvider
             {
                 FFLog.Warn("ShaderProvider: asset '" + expected + "' not at expected path, using '" + n +
                     "'. Rename/move it in the Unity project (see README) and rebuild the bundle.");
-                return n;
+                { var returnedAt113 = n; if (RuleLog.IsOn()) ModLog.Every("ShaderProvider.ResolvePath:113", 2d, $"ShaderProvider.ResolvePath: returns {returnedAt113} (line 113)"); return returnedAt113; }
             }
-        return null;
+        { if (RuleLog.IsOn()) ModLog.Every("ShaderProvider.ResolvePath:115", 2d, $"ShaderProvider.ResolvePath: returns null (line 115) - inputs (b={b}, expected={expected})"); return null; }
     }
 
     /// <summary>Optional asset from the bundle (null if missing).</summary>
     public static T LoadOptional<T>(string path) where T : UnityEngine.Object
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ShaderProvider.LoadOptional(path={path})");
         try
         {
             var b = EnsureBundle();
-            if (b == null) return null;
+            if (b == null) { if (RuleLog.IsOn()) ModLog.Verbose($"ShaderProvider.LoadOptional: returns null (line 125) - inputs (path={path})"); return null; }
 
             var real = ResolvePath(b, path);
             if (real == null)
             {
                 FFLog.Verbose("ShaderProvider: optional asset '" + path + "' (" + typeof(T).Name + ") is not in the bundle");
-                return null;
+                { if (RuleLog.IsOn()) ModLog.Verbose($"ShaderProvider.LoadOptional: returns null (line 131) - inputs (path={path})"); return null; }
             }
 
             var asset = b.LoadAsset<T>(real);
             FFLog.Verbose("ShaderProvider: optional asset '" + real + "' (" + typeof(T).Name + ") -> " + (asset != null ? "loaded" : "FAILED to load"));
-            return asset;
+            { var returnedAt136 = asset; if (RuleLog.IsOn()) ModLog.Verbose($"ShaderProvider.LoadOptional: returns {returnedAt136} (line 136)"); return returnedAt136; }
         }
         catch (Exception ex)
         {
             FFLog.Error("ShaderProvider.LoadOptional('" + path + "') failed", ex);
-            return null;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"ShaderProvider.LoadOptional: returns null (line 141) - inputs (path={path})"); return null; }
         }
     }
 
     public static Shader Get()
     {
-        if (_shader != null) return _shader;
-        if (_shaderTried) return null;
+        if (_shader != null) { var returnedAt148 = _shader; if (RuleLog.IsOn()) ModLog.Every("ShaderProvider.Get:148", 2d, $"ShaderProvider.Get: returns {returnedAt148} (line 148) - when _shader != null: _shader={_shader}"); return returnedAt148; }
+        if (_shaderTried) { if (RuleLog.IsOn()) ModLog.Every("ShaderProvider.Get:149", 2d, $"ShaderProvider.Get: returns null (line 149) - when _shaderTried: _shaderTried={(_shaderTried)}"); return null; }
         _shaderTried = true;
 
         try
@@ -168,11 +172,12 @@ public static class ShaderProvider
         {
             FFLog.Error("ShaderProvider.Get failed", ex);
         }
-        return _shader;
+        { var returnedAt177 = _shader; if (RuleLog.IsOn()) ModLog.Every("ShaderProvider.Get:177", 2d, $"ShaderProvider.Get: returns {returnedAt177} (line 177)"); return returnedAt177; }
     }
 
     public static void Unload()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ShaderProvider.Unload()");
         FFLog.Verbose("ShaderProvider: unloading bundle");
         if (_bundle != null) _bundle.Unload(false);
         _bundle = null;

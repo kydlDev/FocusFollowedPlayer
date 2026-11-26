@@ -5,6 +5,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.TextCore.Text;
 using UnityEngine.UIElements;
+using FocusFollowedPlayer.Core;
+using KydlCore.Common;
 
 namespace FocusFollowedPlayer.Gui;
 
@@ -32,12 +34,14 @@ public static class Theme
     // ---------- style helpers ----------
     public static void Radius(VisualElement e, float r)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Theme.Radius", 2d, $"Theme.Radius(e={e}, r={r})");
         e.style.borderTopLeftRadius = r; e.style.borderTopRightRadius = r;
         e.style.borderBottomLeftRadius = r; e.style.borderBottomRightRadius = r;
     }
 
     public static void Borders(VisualElement e, float w, Color c)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Theme.Borders", 2d, $"Theme.Borders(e={e}, w={w}, c={c})");
         e.style.borderTopWidth = w; e.style.borderRightWidth = w;
         e.style.borderBottomWidth = w; e.style.borderLeftWidth = w;
         e.style.borderTopColor = c; e.style.borderRightColor = c;
@@ -46,17 +50,20 @@ public static class Theme
 
     public static void Padding(VisualElement e, float v, float h)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Theme.Padding", 2d, $"Theme.Padding(e={e}, v={v}, h={h})");
         e.style.paddingTop = v; e.style.paddingBottom = v;
         e.style.paddingLeft = h; e.style.paddingRight = h;
     }
 
     public static void Margin(VisualElement e, float top, float bottom)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"Theme.Margin(e={e}, top={top}, bottom={bottom})");
         e.style.marginTop = top; e.style.marginBottom = bottom;
     }
 
     public static void Fade(VisualElement e, params string[] props)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"Theme.Fade(e={e})");
         var names = new System.Collections.Generic.List<StylePropertyName>();
         foreach (var p in props) names.Add(new StylePropertyName(p));
         e.style.transitionProperty = names;
@@ -65,18 +72,20 @@ public static class Theme
 
     public static Label MakeLabel(string text, float size, Color color, bool title = false)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Theme.MakeLabel", 2d, $"Theme.MakeLabel(text={text}, size={size}, color={color}, title={title})");
         var l = new Label(text);
         l.pickingMode = PickingMode.Ignore;
         l.style.fontSize = size;
         l.style.color = color;
         l.style.whiteSpace = WhiteSpace.NoWrap;
         if (title) SetFont(l, true);
-        return l;
+        { var returnedAt82 = l; if (RuleLog.IsOn()) ModLog.Every("Theme.MakeLabel:82", 2d, $"Theme.MakeLabel: returns {returnedAt82} (line 82)"); return returnedAt82; }
     }
 
     // ---------- fonts ----------
     public static void SetFont(VisualElement e, bool bold)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Theme.SetFont", 2d, $"Theme.SetFont(e={e}, bold={bold})");
         EnsureFonts();
         var f = bold ? (_bold ?? _regular) : _regular;
         if (f != null) e.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromSDFFont(f));
@@ -84,7 +93,8 @@ public static class Theme
 
     private static void EnsureFonts()
     {
-        if (_fontsTried) return;
+        if (RuleLog.IsOn()) ModLog.Every("Theme.EnsureFonts", 2d, $"Theme.EnsureFonts()");
+        if (_fontsTried) { if (RuleLog.IsOn()) ModLog.Every("Theme.EnsureFonts:97", 2d, $"Theme.EnsureFonts: returns (line 97) - when _fontsTried: _fontsTried={(_fontsTried)}"); return; }
         _fontsTried = true;
 
         var reg = ShaderProvider.LoadOptional<Font>(FontPath);
@@ -117,7 +127,7 @@ public static class Theme
         {
             FFLog.Warn("Norse font not found. Put Norse.otf / Norsebold.otf in " +
                 "Assets/FocusFollowedPlayer/Fonts in the Unity project and rebuild the bundle.");
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("Theme.EnsureFonts:130", 2d, "Theme.EnsureFonts: returns (line 130)"); return; }
         }
 
         if (reg != null) _regular = FontAsset.CreateFontAsset(reg);

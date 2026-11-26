@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using KydlCore.Common;
 using UnityEngine;
+using FocusFollowedPlayer.Core;
 
 namespace FocusFollowedPlayer;
 
@@ -31,6 +32,7 @@ public static class FFLog
     /// <summary>Error with exception, at most once per <paramref name="seconds"/> per key (for per-frame code).</summary>
     public static void ErrorThrottled(string key, string msg, Exception ex, float seconds = 10f)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Pending.ErrorThrottled", 2d, $"Pending.ErrorThrottled(key={key}, msg={msg}, ex={ex}, seconds={seconds})");
         if (Allowed("E:" + key, seconds)) Error(msg, ex);
     }
 
@@ -39,13 +41,15 @@ public static class FFLog
     /// <summary>Verbose, but at most once per <paramref name="seconds"/> per key (for per-frame code).</summary>
     public static void Every(string key, float seconds, string msg)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Pending.Every", 2d, $"Pending.Every(key={key}, seconds={seconds}, msg={msg})");
         if (IsVerbose && Allowed("V:" + key, seconds)) Verbose(msg);
     }
 
     /// <summary>Verbose, written only after the value stops changing for a moment (slider drags would produce hundreds of lines). Call Flush() every frame.</summary>
     public static void Debounced(string key, string msg)
     {
-        if (!IsVerbose) return;
+        if (RuleLog.IsOn()) ModLog.Verbose($"Pending.Debounced(key={key}, msg={msg})");
+        if (!IsVerbose) { if (RuleLog.IsOn()) ModLog.Verbose($"Pending.Debounced: returns (line 52) - inputs (key={key}, msg={msg})"); return; }
         Pending p;
         if (!PendingLines.TryGetValue(key, out p)) { p = new Pending(); PendingLines[key] = p; }
         p.Msg = msg;
@@ -54,7 +58,8 @@ public static class FFLog
 
     public static void Flush()
     {
-        if (PendingLines.Count == 0) return;
+        if (RuleLog.IsOn()) ModLog.Every("Pending.Flush", 2d, $"Pending.Flush()");
+        if (PendingLines.Count == 0) { if (RuleLog.IsOn()) ModLog.Every("Pending.Flush:62", 2d, $"Pending.Flush: returns (line 62) - when PendingLines.Count == 0: PendingLines.Count={(PendingLines.Count)}"); return; }
         float now = Time.realtimeSinceStartup;
         FlushKeys.Clear();
         foreach (var kv in PendingLines)
@@ -68,10 +73,11 @@ public static class FFLog
 
     static bool Allowed(string key, float seconds)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Pending.Allowed", 2d, $"Pending.Allowed(key={key}, seconds={seconds})");
         float now = Time.realtimeSinceStartup;
         float next;
-        if (NextAllowed.TryGetValue(key, out next) && now < next) return false;
+        if (NextAllowed.TryGetValue(key, out next) && now < next) { if (RuleLog.IsOn()) ModLog.Every("Pending.Allowed:79", 2d, $"Pending.Allowed: returns false (line 79) - inputs (key={key}, seconds={seconds})"); return false; }
         NextAllowed[key] = now + seconds;
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("Pending.Allowed:81", 2d, $"Pending.Allowed: returns true (line 81) - inputs (key={key}, seconds={seconds})"); return true; }
     }
 }
