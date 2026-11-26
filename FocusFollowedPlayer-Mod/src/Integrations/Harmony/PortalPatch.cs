@@ -15,17 +15,17 @@ internal static class TeleportWorld_Teleport_Patch
 {
     private static void Prefix(Player __0, out bool __state)
     {
-        if (RuleLog.IsOn()) ModLog.Every("TeleportWorld_Teleport_Patch.Prefix", 2d, $"TeleportWorld_Teleport_Patch.Prefix(__0={__0})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TeleportWorld_Teleport_Patch.Prefix", 2d)) ModLog.Every("TeleportWorld_Teleport_Patch.Prefix", 2d, $"TeleportWorld_Teleport_Patch.Prefix(__0={__0})");
         __state = __0 != null && __0.IsTeleporting();
     }
 
     private static void Postfix(TeleportWorld __instance, Player __0, bool __state)
     {
-        if (RuleLog.IsOn()) ModLog.Every("TeleportWorld_Teleport_Patch.Postfix", 2d, $"TeleportWorld_Teleport_Patch.Postfix(__instance={__instance}, __0={__0}, __state={__state})");
+        if (RuleLog.IsOn() && ModLog.IsDue("TeleportWorld_Teleport_Patch.Postfix", 2d)) ModLog.Every("TeleportWorld_Teleport_Patch.Postfix", 2d, $"TeleportWorld_Teleport_Patch.Postfix(__instance={__instance}, __0={__0}, __state={__state})");
         try
         {
-            if (__state || __0 == null || __0 != Player.m_localPlayer) { if (RuleLog.IsOn()) ModLog.Every("TeleportWorld_Teleport_Patch.Postfix:27", 2d, $"TeleportWorld_Teleport_Patch.Postfix: returns (line 27) - inputs (__instance={__instance}, __0={__0}, __state={__state})"); return; }
-            if (!__0.IsTeleporting()) { if (RuleLog.IsOn()) ModLog.Every("TeleportWorld_Teleport_Patch.Postfix:28", 2d, $"TeleportWorld_Teleport_Patch.Postfix: returns (line 28) - inputs (__instance={__instance}, __0={__0}, __state={__state})"); return; }
+            if (__state || __0 == null || __0 != Player.m_localPlayer) { if (RuleLog.IsOn() && ModLog.IsDue("TeleportWorld_Teleport_Patch.Postfix:27", 2d)) ModLog.Every("TeleportWorld_Teleport_Patch.Postfix:27", 2d, $"TeleportWorld_Teleport_Patch.Postfix: returns (line 27) - inputs (__instance={__instance}, __0={__0}, __state={__state})"); return; }
+            if (!__0.IsTeleporting()) { if (RuleLog.IsOn() && ModLog.IsDue("TeleportWorld_Teleport_Patch.Postfix:28", 2d)) ModLog.Every("TeleportWorld_Teleport_Patch.Postfix:28", 2d, $"TeleportWorld_Teleport_Patch.Postfix: returns (line 28) - inputs (__instance={__instance}, __0={__0}, __state={__state})"); return; }
 
             string tag = "";
             var nview = __instance.GetComponent<ZNetView>();   // TeleportWorld.m_nview is private
@@ -37,6 +37,7 @@ internal static class TeleportWorld_Teleport_Patch
         }
         catch (Exception ex)
         {
+            if (ModLog.IsDue("PortalPatch.catch:38", 5d)) ModLog.Every("PortalPatch.catch:38", 5d, $"PortalPatch: caught {ex.GetType().FullName}: {ex.Message} (line 38) - the step is skipped this time and tried again later");
             FFLog.ErrorThrottled("PortalPatch", "TeleportWorld.Teleport postfix failed", ex);
         }
     }

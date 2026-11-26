@@ -54,12 +54,12 @@ public class NotificationHud : MonoBehaviour
 
     private void Update()
     {
-        if (RuleLog.IsOn()) ModLog.Every("Msg.Update", 2d, $"Msg.Update()");
+        if (RuleLog.IsOn() && ModLog.IsDue("Msg.Update", 2d)) ModLog.Every("Msg.Update", 2d, $"Msg.Update() - messages={_msgs.Count}, box={(_box != null)}");
         try
         {
             bool preview = HubTabs.AlertsPreview;
-            if (_msgs.Count == 0 && !preview && _box == null) { if (RuleLog.IsOn()) ModLog.Every("Msg.Update:61", 2d, $"Msg.Update: returns (line 61) - when _msgs.Count == 0 && !preview && _box == null: _msgs.Count={(_msgs.Count)}, preview={(preview)}, _box={(_box)}"); return; }   // nothing to show, nothing built yet
-            if (!EnsureBuilt()) { if (RuleLog.IsOn()) ModLog.Every("Msg.Update:62", 2d, "Msg.Update: returns (line 62)"); return; }
+            if (_msgs.Count == 0 && !preview && _box == null) { if (RuleLog.IsOn() && ModLog.IsDue("Msg.Update:61", 2d)) ModLog.Every("Msg.Update:61", 2d, $"Msg.Update: returns (line 61) - when _msgs.Count == 0 && !preview && _box == null: _msgs.Count={(_msgs.Count)}, preview={(preview)}, _box={(_box)}"); return; }   // nothing to show, nothing built yet
+            if (!EnsureBuilt()) { if (RuleLog.IsOn() && ModLog.IsDue("Msg.Update:62", 2d)) ModLog.Every("Msg.Update:62", 2d, $"Msg.Update: returns (line 62) - UI not built yet, next try in {_nextBuildAttempt - Time.unscaledTime:0.0} s"); return; }
 
             float dur = ModSettings.NotifyDuration.Value;
             float size = ModSettings.NotifyFontSize.Value;
@@ -93,15 +93,16 @@ public class NotificationHud : MonoBehaviour
         }
         catch (System.Exception ex)
         {
+            if (ModLog.IsDue("NotificationHud.catch:94", 5d)) ModLog.Every("NotificationHud.catch:94", 5d, $"NotificationHud: caught {ex.GetType().FullName}: {ex.Message} (line 94) - the step is skipped this time and tried again later");
             FFLog.ErrorThrottled("NotificationHud.Update", "Notification update failed", ex);
         }
     }
 
     private bool EnsureBuilt()
     {
-        if (RuleLog.IsOn()) ModLog.Every("Msg.EnsureBuilt", 2d, $"Msg.EnsureBuilt()");
-        if (_box != null) { if (RuleLog.IsOn()) ModLog.Every("Msg.EnsureBuilt:103", 2d, $"Msg.EnsureBuilt: returns true (line 103) - when _box != null: _box={(_box)}"); return true; }
-        if (Time.unscaledTime < _nextBuildAttempt) { if (RuleLog.IsOn()) ModLog.Every("Msg.EnsureBuilt:104", 2d, $"Msg.EnsureBuilt: returns false (line 104) - when Time.unscaledTime < _nextBuildAttempt: Time.unscaledTime={(Time.unscaledTime)}, _nextBuildAttempt={(_nextBuildAttempt)}"); return false; }
+        if (RuleLog.IsOn() && ModLog.IsDue("Msg.EnsureBuilt", 2d)) ModLog.Every("Msg.EnsureBuilt", 2d, $"Msg.EnsureBuilt() - box={(_box != null)}, next attempt in {_nextBuildAttempt - Time.unscaledTime:0.0} s");
+        if (_box != null) { if (RuleLog.IsOn() && ModLog.IsDue("Msg.EnsureBuilt:103", 2d)) ModLog.Every("Msg.EnsureBuilt:103", 2d, $"Msg.EnsureBuilt: returns true (line 103) - when _box != null: _box={(_box)}"); return true; }
+        if (Time.unscaledTime < _nextBuildAttempt) { if (RuleLog.IsOn() && ModLog.IsDue("Msg.EnsureBuilt:104", 2d)) ModLog.Every("Msg.EnsureBuilt:104", 2d, $"Msg.EnsureBuilt: returns false (line 104) - when Time.unscaledTime < _nextBuildAttempt: Time.unscaledTime={(Time.unscaledTime)}, _nextBuildAttempt={(_nextBuildAttempt)}"); return false; }
 
         _panel = ScriptableObject.CreateInstance<PanelSettings>();
         _panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
@@ -131,7 +132,7 @@ public class NotificationHud : MonoBehaviour
             }
             Destroy(_go); _go = null;
             Destroy(_panel); _panel = null;
-            { if (RuleLog.IsOn()) ModLog.Every("Msg.EnsureBuilt:134", 2d, "Msg.EnsureBuilt: returns false (line 134)"); return false; }
+            { if (RuleLog.IsOn() && ModLog.IsDue("Msg.EnsureBuilt:134", 2d)) ModLog.Every("Msg.EnsureBuilt:134", 2d, $"Msg.EnsureBuilt: returns false (line 134) - UI Toolkit root missing, retry in {BuildRetrySeconds} s"); return false; }
         }
         _buildFailureLogged = false;
 
@@ -153,13 +154,13 @@ public class NotificationHud : MonoBehaviour
         _box.Add(_previewBox);
 
         FFLog.Verbose("NotificationHud: UI built");
-        { if (RuleLog.IsOn()) ModLog.Every("Msg.EnsureBuilt:156", 2d, "Msg.EnsureBuilt: returns true (line 156)"); return true; }
+        { if (RuleLog.IsOn() && ModLog.IsDue("Msg.EnsureBuilt:156", 2d)) ModLog.Every("Msg.EnsureBuilt:156", 2d, $"Msg.EnsureBuilt: returns true (line 156) - UI built, font size {ModSettings.NotifyFontSize.Value}"); return true; }
     }
 
     /// <summary>One notification: dark background + gold border, 10 px padding around the text.</summary>
     private static VisualElement MakeBox(string prefix, string bold, float size, out Label[] labels)
     {
-        if (RuleLog.IsOn()) ModLog.Every("Msg.MakeBox", 2d, $"Msg.MakeBox(prefix={prefix}, bold={bold}, size={size})");
+        if (RuleLog.IsOn() && ModLog.IsDue("Msg.MakeBox", 2d)) ModLog.Every("Msg.MakeBox", 2d, $"Msg.MakeBox(prefix={prefix}, bold={bold}, size={size})");
         var box = new VisualElement();
         box.pickingMode = PickingMode.Ignore;
         box.style.backgroundColor = BackgroundColor;
@@ -179,12 +180,12 @@ public class NotificationHud : MonoBehaviour
         row.Add(normal);
         row.Add(strong);
         labels = new[] { normal, strong };
-        { var returnedAt182 = box; if (RuleLog.IsOn()) ModLog.Every("Msg.MakeBox:182", 2d, $"Msg.MakeBox: returns {returnedAt182} (line 182)"); return returnedAt182; }
+        { var returnedAt182 = box; if (RuleLog.IsOn() && ModLog.IsDue("Msg.MakeBox:182", 2d)) ModLog.Every("Msg.MakeBox:182", 2d, $"Msg.MakeBox: returns {returnedAt182} (line 182)"); return returnedAt182; }
     }
 
     private void OnDestroy()
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"Msg.OnDestroy()");
+        if (RuleLog.IsOn()) ModLog.Verbose($"Msg.OnDestroy() - messages={_msgs.Count}, go={(_go != null)}, panel={(_panel != null)}");
         _msgs.Clear();
         if (_go != null) Destroy(_go);
         if (_panel != null) Destroy(_panel);

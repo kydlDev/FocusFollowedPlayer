@@ -80,7 +80,7 @@ internal static class ModSettings
         get
         {
             bool admin = ModSync.Sync == null || ModSync.Sync.IsAdmin;
-            if (RuleLog.IsOn()) ModLog.Every("ModSettings.IsAdmin", 5d, $"ModSettings.IsAdmin: sync={(ModSync.Sync != null)} -> {admin}");
+            if (RuleLog.IsOn() && ModLog.IsDue("ModSettings.IsAdmin", 5d)) ModLog.Every("ModSettings.IsAdmin", 5d, $"ModSettings.IsAdmin: sync={(ModSync.Sync != null)} -> {admin}");
             return admin;
         }
     }
@@ -104,8 +104,8 @@ internal static class ModSettings
 
     public static float ArrowRange()
     {
-        if (SyncRanges.Value) { var returnedAt109 = GlowRange(); if (RuleLog.IsOn()) ModLog.Every("ModSettings.ArrowRange:109", 2d, $"ModSettings.ArrowRange: returns {returnedAt109} (line 109) - when SyncRanges.Value: SyncRanges.Value={SyncRanges.Value}"); return returnedAt109; }
-        { var returnedAt110 = Mathf.Clamp(ArrowMinDistance.Value, RangeMin, RangeMax); if (RuleLog.IsOn()) ModLog.Every("ModSettings.ArrowRange:110", 2d, $"ModSettings.ArrowRange: returns {returnedAt110} (line 110)"); return returnedAt110; }
+        if (SyncRanges.Value) { var returnedAt109 = GlowRange(); if (RuleLog.IsOn() && ModLog.IsDue("ModSettings.ArrowRange:109", 2d)) ModLog.Every("ModSettings.ArrowRange:109", 2d, $"ModSettings.ArrowRange: returns {returnedAt109} (line 109) - when SyncRanges.Value: SyncRanges.Value={SyncRanges.Value}"); return returnedAt109; }
+        { var returnedAt110 = Mathf.Clamp(ArrowMinDistance.Value, RangeMin, RangeMax); if (RuleLog.IsOn() && ModLog.IsDue("ModSettings.ArrowRange:110", 2d)) ModLog.Every("ModSettings.ArrowRange:110", 2d, $"ModSettings.ArrowRange: returns {returnedAt110} (line 110)"); return returnedAt110; }
     }
 
     /// <summary>Glow intensity, always clamped to [GlowIntensityMin, GlowIntensityMax].</summary>
@@ -114,7 +114,7 @@ internal static class ModSettings
     /// <summary>Writes the config to disk now (the hub writes on every change; this is for code paths that set values themselves).</summary>
     public static void SaveAll()
     {
-        try { Bootstrap.Plugin.Instance.Config.Save(); ModLog.Verbose("ModSettings: config saved"); }
+        try { Bootstrap.Plugin.Instance.Config.Save(); ModLog.Verbose($"ModSettings: config saved to {Bootstrap.Plugin.Instance.Config.ConfigFilePath}"); }
         catch (IOException e) { ModLog.Error("ModSettings: saving the config failed: " + e.Message); }
     }
 
@@ -123,7 +123,7 @@ internal static class ModSettings
 
     static void SyncArrowRangeToGlow()
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.SyncArrowRangeToGlow()");
+        if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.SyncArrowRangeToGlow() - sync={(SyncRanges != null && SyncRanges.Value)}, glow={(GlowMaxDistance == null ? "<none>" : GlowMaxDistance.Value.ToString())} m");
         if (SyncRanges == null || ArrowMinDistance == null || GlowMaxDistance == null || !SyncRanges.Value) { if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.SyncArrowRangeToGlow: returns (line 129) - when SyncRanges == null || ArrowMinDistance == null || GlowMaxDistance == null || !Sy: SyncRanges={(SyncRanges)}, ArrowMinDistance={(ArrowMinDistance)}, GlowMaxDistance={(GlowMaxDistance)}"); return; }
         ArrowMinDistance.Value = Mathf.Round(Mathf.Clamp(GlowMaxDistance.Value, RangeMin, RangeMax));
     }
@@ -137,8 +137,9 @@ internal static class ModSettings
             if (File.Exists(c.ConfigFilePath) || !File.Exists(old)) { if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.ImportOldFile: returns false (line 139) - inputs (c={c})"); return false; }
             File.Copy(old, c.ConfigFilePath);
             c.Reload();
-            ModLog.Info("Config: the settings of kydldev.FocusFollowedPlayer.cfg were taken over");
-            return true;
+            bool copied = File.Exists(c.ConfigFilePath);
+            ModLog.Info($"Config: the settings of {old} were taken over into {c.ConfigFilePath} (copied={copied})");
+            return copied;
         }
         catch (IOException e) { ModLog.Warn("Config: taking over the old settings file failed: " + e.Message); return false; }
     }

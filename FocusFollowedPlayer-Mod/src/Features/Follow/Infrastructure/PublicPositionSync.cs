@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using FocusFollowedPlayer.Bootstrap;
 using FocusFollowedPlayer.Configuration;
 using HarmonyLib;
@@ -26,7 +26,7 @@ public static class PublicPositionSync
 
     public static void Register()
     {
-        if (RuleLog.IsOn()) ModLog.Every("PublicPositionSync.Register", 2d, $"PublicPositionSync.Register()");
+        if (RuleLog.IsOn() && ModLog.IsDue("PublicPositionSync.Register", 2d)) ModLog.Every("PublicPositionSync.Register", 2d, $"PublicPositionSync.Register() - rpc {RpcName} / {DeniedRpcName}, routed={(ZRoutedRpc.instance != null)}");
         ZRoutedRpc.instance.Register(RpcName, new Action<long, bool>(RPC_Follow));
         ZRoutedRpc.instance.Register(DeniedRpcName, new Action<long>(RPC_Denied));
         Portals.PortalTracker.Register();
@@ -78,6 +78,7 @@ public static class PublicPositionSync
         }
         catch (Exception ex)
         {
+            if (ModLog.IsDue("PublicPositionSync.catch:79", 5d)) ModLog.Every("PublicPositionSync.catch:79", 5d, $"PublicPositionSync: caught {ex.GetType().FullName}: {ex.Message} (line 79) - the step is skipped this time and tried again later");
             FFLog.Error("PublicPositionSync.RPC_Follow failed", ex);
         }
     }
@@ -100,6 +101,7 @@ public static class PublicPositionSync
         }
         catch (Exception ex)
         {
+            if (ModLog.IsDue("PublicPositionSync.catch:102", 5d)) ModLog.Every("PublicPositionSync.catch:102", 5d, $"PublicPositionSync: caught {ex.GetType().FullName}: {ex.Message} (line 102) - the step is skipped this time and tried again later");
             FFLog.Error("PublicPositionSync.RPC_Denied failed", ex);
         }
     }
@@ -107,17 +109,17 @@ public static class PublicPositionSync
     // runs on the FOLLOWED player's client (every frame, cheap): gives map sharing back once nobody follows
     public static void TickFollowed()
     {
-        if (RuleLog.IsOn()) ModLog.Every("PublicPositionSync.TickFollowed", 2d, $"PublicPositionSync.TickFollowed()");
-        if (!_weTurnedSharingOn) { if (RuleLog.IsOn()) ModLog.Every("PublicPositionSync.TickFollowed:111", 2d, $"PublicPositionSync.TickFollowed: returns (line 111) - when !_weTurnedSharingOn: _weTurnedSharingOn={(_weTurnedSharingOn)}"); return; }
+        if (RuleLog.IsOn() && ModLog.IsDue("PublicPositionSync.TickFollowed", 2d)) ModLog.Every("PublicPositionSync.TickFollowed", 2d, $"PublicPositionSync.TickFollowed() - we turned sharing on={_weTurnedSharingOn}, last follow ping {UnityEngine.Time.time - _lastFollowPing:0.0} s ago");
+        if (!_weTurnedSharingOn) { if (RuleLog.IsOn() && ModLog.IsDue("PublicPositionSync.TickFollowed:111", 2d)) ModLog.Every("PublicPositionSync.TickFollowed:111", 2d, $"PublicPositionSync.TickFollowed: returns (line 111) - when !_weTurnedSharingOn: _weTurnedSharingOn={(_weTurnedSharingOn)}"); return; }
         try
         {
             var znet = ZNet.instance;
-            if (znet == null) { _weTurnedSharingOn = false; { if (RuleLog.IsOn()) ModLog.Every("PublicPositionSync.TickFollowed:115", 2d, $"PublicPositionSync.TickFollowed: returns (line 115) - when znet == null: znet={(znet)}"); return; } }               // left the world
-            if (!znet.IsReferencePositionPublic()) { _weTurnedSharingOn = false; { if (RuleLog.IsOn()) ModLog.Every("PublicPositionSync.TickFollowed:116", 2d, "PublicPositionSync.TickFollowed: returns (line 116)"); return; } }   // the player switched it off themselves
+            if (znet == null) { _weTurnedSharingOn = false; { if (RuleLog.IsOn() && ModLog.IsDue("PublicPositionSync.TickFollowed:115", 2d)) ModLog.Every("PublicPositionSync.TickFollowed:115", 2d, $"PublicPositionSync.TickFollowed: returns (line 115) - when znet == null: znet={(znet)}"); return; } }               // left the world
+            if (!znet.IsReferencePositionPublic()) { _weTurnedSharingOn = false; { if (RuleLog.IsOn() && ModLog.IsDue("PublicPositionSync.TickFollowed:116", 2d)) ModLog.Every("PublicPositionSync.TickFollowed:116", 2d, $"PublicPositionSync.TickFollowed: returns (line 116) - the player already turned map sharing OFF himself (public={znet.IsReferencePositionPublic()})"); return; } }   // the player switched it off themselves
 
             // a follower that is gone, or a player who now refuses to be followed / switched the mod off
             bool allowed = ModSettings.Active && ModSettings.AllowFollowAndShare.Value;
-            if (allowed && UnityEngine.Time.time - _lastFollowPing <= RestoreAfter) { if (RuleLog.IsOn()) ModLog.Every("PublicPositionSync.TickFollowed:120", 2d, $"PublicPositionSync.TickFollowed: returns (line 120) - when allowed && UnityEngine.Time.time - _lastFollowPing <= RestoreAfter: allowed={(allowed)}, UnityEngine.Time.time={(UnityEngine.Time.time)}, _lastFollowPing={(_lastFollowPing)}, RestoreAfter={(RestoreAfter)}"); return; }
+            if (allowed && UnityEngine.Time.time - _lastFollowPing <= RestoreAfter) { if (RuleLog.IsOn() && ModLog.IsDue("PublicPositionSync.TickFollowed:120", 2d)) ModLog.Every("PublicPositionSync.TickFollowed:120", 2d, $"PublicPositionSync.TickFollowed: returns (line 120) - when allowed && UnityEngine.Time.time - _lastFollowPing <= RestoreAfter: allowed={(allowed)}, UnityEngine.Time.time={(UnityEngine.Time.time)}, _lastFollowPing={(_lastFollowPing)}, RestoreAfter={(RestoreAfter)}"); return; }
 
             _weTurnedSharingOn = false;
             znet.SetPublicReferencePosition(false);
@@ -126,6 +128,7 @@ public static class PublicPositionSync
         }
         catch (Exception ex)
         {
+            if (ModLog.IsDue("PublicPositionSync.catch:129", 5d)) ModLog.Every("PublicPositionSync.catch:129", 5d, $"PublicPositionSync: caught {ex.GetType().FullName}: {ex.Message} (line 129) - the step is skipped this time and tried again later");
             _weTurnedSharingOn = false;
             FFLog.ErrorThrottled("PublicPositionSync.TickFollowed", "PublicPositionSync.TickFollowed failed", ex);
         }
@@ -134,9 +137,9 @@ public static class PublicPositionSync
     // runs on the FOLLOWING player's client
     public static void Tick()
     {
-        if (RuleLog.IsOn()) ModLog.Every("PublicPositionSync.Tick", 2d, $"PublicPositionSync.Tick()");
-        if (!ModSettings.Active) { if (RuleLog.IsOn()) ModLog.Every("PublicPositionSync.Tick:138", 2d, $"PublicPositionSync.Tick: returns (line 138) - when !ModSettings.Active: ModSettings.Active={(ModSettings.Active)}"); return; }   // server switch OFF or General > Enabled OFF: no follow requests
-        if (UnityEngine.Time.time < _next) { if (RuleLog.IsOn()) ModLog.Every("PublicPositionSync.Tick:139", 2d, $"PublicPositionSync.Tick: returns (line 139) - when UnityEngine.Time.time < _next: UnityEngine.Time.time={(UnityEngine.Time.time)}, _next={(_next)}"); return; }
+        if (RuleLog.IsOn() && ModLog.IsDue("PublicPositionSync.Tick", 2d)) ModLog.Every("PublicPositionSync.Tick", 2d, $"PublicPositionSync.Tick() - active={ModSettings.Active}, next in {_next - UnityEngine.Time.time:0.0} s");
+        if (!ModSettings.Active) { if (RuleLog.IsOn() && ModLog.IsDue("PublicPositionSync.Tick:138", 2d)) ModLog.Every("PublicPositionSync.Tick:138", 2d, $"PublicPositionSync.Tick: returns (line 138) - when !ModSettings.Active: ModSettings.Active={(ModSettings.Active)}"); return; }   // server switch OFF or General > Enabled OFF: no follow requests
+        if (UnityEngine.Time.time < _next) { if (RuleLog.IsOn() && ModLog.IsDue("PublicPositionSync.Tick:139", 2d)) ModLog.Every("PublicPositionSync.Tick:139", 2d, $"PublicPositionSync.Tick: returns (line 139) - when UnityEngine.Time.time < _next: UnityEngine.Time.time={(UnityEngine.Time.time)}, _next={(_next)}"); return; }
         _next = UnityEngine.Time.time + Interval;
 
         var name = ModSettings.FollowedPlayer.Value;
@@ -146,7 +149,7 @@ public static class PublicPositionSync
         {
             FFLog.Every("pps-skip", 30f, "PublicPositionSync.Tick: skipped (followed='" + name + "', znet=" +
                 (znet != null) + ", rpc=" + (rpc != null) + ", localPlayer=" + (Player.m_localPlayer != null) + ")");
-            { if (RuleLog.IsOn()) ModLog.Every("PublicPositionSync.Tick:149", 2d, "PublicPositionSync.Tick: returns (line 149)"); return; }
+            { if (RuleLog.IsOn() && ModLog.IsDue("PublicPositionSync.Tick:149", 2d)) ModLog.Every("PublicPositionSync.Tick:149", 2d, $"PublicPositionSync.Tick: returns (line 149) - skipped: followed='{name}', znet={(znet != null)}, rpc={(rpc != null)}, localPlayer={(Player.m_localPlayer != null)}"); return; }
         }
 
         bool found = false;

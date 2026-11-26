@@ -12,6 +12,6 @@ internal sealed class FollowFeature : IFeature
     internal static bool Running { get; private set; }
     public string Id { get { return FeatureId; } }
     public bool IsEnabled() { return ModSettings.On; }
-    public bool Start() { Running = true; HubTabs.AddPlayersTab(); ModLog.Verbose("FollowFeature: started"); return Running; }
-    public bool Stop() { HubTabs.RemovePlayersTab(); Running = false; ModLog.Verbose("FollowFeature: stopped"); return !Running; }
+    public bool Start() { Running = true; HubTabs.AddPlayersTab(); ModLog.Verbose($"FollowFeature: started - running={Running}, Players tab added"); return Running; }
+    public bool Stop() { HubTabs.RemovePlayersTab(); Running = false; ModLog.Verbose($"FollowFeature: stopped - running={Running}, Players tab removed"); return !Running; }
 }
