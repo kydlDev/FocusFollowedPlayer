@@ -7,9 +7,8 @@ Valheim BepInEx mod: follow one player, hide the other players' health bars, sho
 ## Requirements
 
 * BepInExPack_Valheim 5.4.2351
-* Jotunn 2.30.2
-* **KydlCore 1.0.0** (the KY hub with the menu, the shared UI look and the input lock; the mod manager installs it for you)
-* **Everybody needs the mod** (server and every client, exactly the same version): `[NetworkCompatibility(EveryoneMustHaveMod, Patch)]`. Following changes what other players see (health bars, map position, follow requests), so a player without the mod is refused when joining.
+* **KydlCore 1.2.0** (the KY hub with the menu, the shared look, the network check; the mod manager installs it for you). No Jotunn needed.
+* **Everybody needs the mod** (server and every client, exactly the same version).
 
 ## In-game menu (KY hub, F6)
 
@@ -78,20 +77,9 @@ When a player takes a portal, their mod broadcasts the portal's name ("(unnamed 
 
 * **Enable** (default OFF) - writes detailed lines about everything the mod does (and the glow diagnostics every 10 seconds) to the BepInEx log, for bug reports. Can be switched at runtime.
 
-## Multiplayer
+## Questions
 
-* **EveryoneMustHaveMod, exact version.** The server and every client need FocusFollowedPlayer and the same version (and KydlCore). Players without it cannot join a server that has it, and the other way round.
-* Follow requests, map position sharing and portal alerts are sent between the mods through RPCs (`FocusFollowedPlayer_PortalUsed` for portals). A player who set AllowFollowAndShare to OFF or Enable Mod to OFF is never followed and sends nothing.
-* The server admin switch `[Server] Enable` turns the mod off for every player.
-
-## How the glow works
-
-The outline uses three clones per renderer (stencil bit 64): **Clear** (queue 3099, wipes the bit around the player), **Mask** (3100, writes it) and **Hull** (3101, draws only where the bit is not set). The Clear step is needed because anything that already set bit 64 on screen makes the hull fail everywhere.
-
-## Notes
-
-* Version 2.0.0 is a port to the KydlDev spec (new folder layout, features switched live, menu in the KY hub). Checked in game on 2026-11-04 (clean start and quit with all mods loaded, no errors from this mod).
-* The 1.0.0 menu had a *Revert changes* button (changes were a preview that was saved when the menu closed). The KY hub applies and saves every change at once, so that button is gone.
+Multiplayer, troubleshooting and "why" answers are in the FAQ files (`faq/`, shown on Hexium).
 
 ---
 

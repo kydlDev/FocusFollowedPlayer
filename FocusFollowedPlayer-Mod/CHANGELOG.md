@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.2
+
+- Changed: needs KydlCore 1.2.0 or newer and no longer needs Jotunn. The version check when joining a server and the server admin setting "Active for everyone" now go through KydlCore.
+- Changed: the debug log (`[DebugLog] Enable`) shows the values behind every step (target, distances, materials, messages), and every error names its exception; per-frame lines are throttled, so the log stays readable and the game does not slow down.
+- New: FAQ files (multiplayer, troubleshooting, how-to); the README is shorter.
+- Not tested in game.
+
 ## 2.0.1
 
 - Changed: the menus of this mod take their text sizes, text colours and font from KydlCore. Needs KydlCore 1.1.1 or newer.
