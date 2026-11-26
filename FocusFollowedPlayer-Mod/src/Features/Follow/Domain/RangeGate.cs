@@ -16,7 +16,7 @@ public struct RangeGate
     /// <summary>Forget the last answer (target changed, glow/arrow was off): the next call is a plain comparison.</summary>
     public void Reset()
     {
-        if (RuleLog.IsOn()) RuleLog.Every("RangeGate.Reset", 2d, $"RangeGate.Reset()");
+        if (RuleLog.IsOn()) RuleLog.Every("RangeGate.Reset", 2d, $"RangeGate.Reset() - was inside={_inside}");
         _hasState = false;
     }
 

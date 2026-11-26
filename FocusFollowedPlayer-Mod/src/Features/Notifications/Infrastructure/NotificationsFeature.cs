@@ -11,6 +11,6 @@ internal sealed class NotificationsFeature : IFeature
     internal static bool Running { get; private set; }
     public string Id { get { return FeatureId; } }
     public bool IsEnabled() { return ModSettings.FeatureOn(ModSettings.NotifyPortals); }
-    public bool Start() { Running = true;  ModLog.Verbose("NotificationsFeature: started"); return Running; }
-    public bool Stop() {  Running = false; ModLog.Verbose("NotificationsFeature: stopped"); return !Running; }
+    public bool Start() { Running = true;  ModLog.Verbose($"NotificationsFeature: started - running={Running}"); return Running; }
+    public bool Stop() {  Running = false; ModLog.Verbose($"NotificationsFeature: stopped - running={Running}"); return !Running; }
 }

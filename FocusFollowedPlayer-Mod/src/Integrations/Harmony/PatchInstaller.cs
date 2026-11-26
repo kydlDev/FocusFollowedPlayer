@@ -35,7 +35,7 @@ internal static class PatchInstaller
     /// <summary>Removes the patches again (mod unload). Expected outcome: true when they were removed.</summary>
     internal static bool Remove(string harmonyId)
     {
-        try { new Harmony(harmonyId).UnpatchSelf(); { if (RuleLog.IsOn()) ModLog.Every("PatchInstaller.Remove:38", 2d, $"PatchInstaller.Remove: returns true (line 38) - inputs (harmonyId={harmonyId})"); return true; } }
+        try { new Harmony(harmonyId).UnpatchSelf(); { if (RuleLog.IsOn() && ModLog.IsDue("PatchInstaller.Remove:38", 2d)) ModLog.Every("PatchInstaller.Remove:38", 2d, $"PatchInstaller.Remove: returns true (line 38) - inputs (harmonyId={harmonyId})"); return true; } }
         catch (HarmonyException e) { ModLog.Warn("PatchInstaller: unpatching failed: " + e.Message); return false; }
     }
 }

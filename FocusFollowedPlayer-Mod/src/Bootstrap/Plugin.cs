@@ -81,8 +81,8 @@ public class Plugin : BaseUnityPlugin
 
             // m_localPlayer is also null between death and respawn. The remembered portals are only forgotten when the world is left.
             if (ZNet.instance == null) PortalTracker.Clear();
-            if (Player.m_localPlayer == null) { if (RuleLog.IsOn()) ModLog.Every("Plugin.Update:86", 2d, $"Plugin.Update: returns (line 86) - when Player.m_localPlayer == null: Player.m_localPlayer={(Player.m_localPlayer)}"); return; }
-            if (global::KydlCore.Features.Hub.Contracts.KyHub.IsOpen || IsTyping()) { if (RuleLog.IsOn()) ModLog.Every("Plugin.Update:87", 2d, $"Plugin.Update: returns (line 87) - when global::KydlCore.Features.Hub.Contracts.KyHub.IsOpen || IsTyping(): KydlCore.Features.Hub.Contracts.KyHub.IsOpen={(global::KydlCore.Features.Hub.Contracts.KyHub.IsOpen)}"); return; }
+            if (Player.m_localPlayer == null) { if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Update:86", 2d)) ModLog.Every("Plugin.Update:86", 2d, $"Plugin.Update: returns (line 86) - when Player.m_localPlayer == null: Player.m_localPlayer={(Player.m_localPlayer)}"); return; }
+            if (global::KydlCore.Features.Hub.Contracts.KyHub.IsOpen || IsTyping()) { if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Update:87", 2d)) ModLog.Every("Plugin.Update:87", 2d, $"Plugin.Update: returns (line 87) - when global::KydlCore.Features.Hub.Contracts.KyHub.IsOpen || IsTyping(): KydlCore.Features.Hub.Contracts.KyHub.IsOpen={(global::KydlCore.Features.Hub.Contracts.KyHub.IsOpen)}"); return; }
 
             if (ModSettings.ToggleKey.Value.IsDown())
             {
@@ -92,13 +92,13 @@ public class Plugin : BaseUnityPlugin
                 FollowManager.Notify(ModSettings.Enabled.Value ? "FocusFollowedPlayer: ON" : "FocusFollowedPlayer: OFF");
             }
         }
-        catch (InvalidOperationException ex) { FFLog.ErrorThrottled("Plugin.Update", "Update failed", ex); }
-        catch (NullReferenceException ex) { FFLog.ErrorThrottled("Plugin.Update", "Update failed", ex); }
+        catch (InvalidOperationException ex) { FFLog.ErrorThrottled("Plugin.Update", "Update failed", ex); if (ModLog.IsDue("Plugin.Update:ioe", 5d)) ModLog.Every("Plugin.Update:ioe", 5d, $"Plugin.Update: caught {ex.GetType().FullName}: {ex.Message} - this frame's key check is skipped"); }
+        catch (NullReferenceException ex) { FFLog.ErrorThrottled("Plugin.Update", "Update failed", ex); if (ModLog.IsDue("Plugin.Update:nre", 5d)) ModLog.Every("Plugin.Update:nre", 5d, $"Plugin.Update: caught {ex.GetType().FullName}: {ex.Message} - this frame's key check is skipped"); }
     }
 
     static bool IsTyping()
     {
-        if (RuleLog.IsOn()) ModLog.Every("Plugin.IsTyping", 2d, $"Plugin.IsTyping()");
+        if (RuleLog.IsOn() && ModLog.IsDue("Plugin.IsTyping", 2d)) ModLog.Every("Plugin.IsTyping", 2d, $"Plugin.IsTyping() - chat={(Chat.instance != null && Chat.instance.HasFocus())}, console={Console.IsVisible()}, text={TextInput.IsVisible()}, menu={Menu.IsVisible()}");
         return (Chat.instance != null && Chat.instance.HasFocus())
             || Console.IsVisible()
             || TextInput.IsVisible()
@@ -108,13 +108,13 @@ public class Plugin : BaseUnityPlugin
     void OnDestroy()
     {
         Config.SettingChanged -= OnSettingChanged;
-        ModLog.Verbose("Plugin: unpatching and unloading the bundle");
+        ModLog.Verbose($"Plugin: unpatching ({ModGuid}) and unloading the bundle - instance={(Instance != null)}");
         try
         {
             PatchInstaller.Remove(ModGuid);
             ShaderProvider.Unload();
         }
-        catch (InvalidOperationException ex) { FFLog.Error("Plugin: OnDestroy failed", ex); }
+        catch (InvalidOperationException ex) { FFLog.Error("Plugin: OnDestroy failed", ex); ModLog.Verbose($"Plugin.OnDestroy: caught {ex.GetType().FullName}: {ex.Message} - the rest of the clean-up is skipped (the game is closing)"); }
         if (_installer != null) { _installer.Uninstall(); _installer = null; }
         if (_cfgWatcher != null) { _cfgWatcher.Dispose(); _cfgWatcher = null; }
     }
