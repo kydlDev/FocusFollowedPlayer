@@ -1,11 +1,11 @@
 {
   "name": "FocusFollowedPlayer",
-  "version_number": "2.0.1",
+  "version_number": "2.0.2",
   "website_url": "",
   "description": "Follow one player: hide other players' health bars, focus glow and arrow on the followed player, portal notifications",
   "dependencies": [
     "denikson-BepInExPack_Valheim-5.4.2351",
     "ValheimModding-Jotunn-2.30.2",
-    "KydlDev-KydlCore-1.1.1"
+    "KydlDev-KydlCore-1.1.3"
   ]
 }

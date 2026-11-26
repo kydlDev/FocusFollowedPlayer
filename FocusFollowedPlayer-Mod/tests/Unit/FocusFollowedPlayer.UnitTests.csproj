@@ -16,7 +16,7 @@
     <Compile Include="..\..\..\FocusFollowedPlayer-Unity\Assets\FocusFollowedPlayer_UI\Runtime\ViewerOrbit.cs" Link="Ui\ViewerOrbit.cs" />
   </ItemGroup>
   <ItemGroup>
-    <!-- the mod's pure layers (Domain / Application / Execution): everything linked must compile without Unity (MIGRATION_DECISIONS B10) -->
+    <!-- the mod's pure layers (Domain / Application / Execution): everything linked must compile without Unity (MIGRATION_PLAN B10) -->
     <Compile Include="..\..\src\Features\*\Domain\**\*.cs" Link="Mod\%(RecursiveDir)%(Filename)%(Extension)" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Features\*\Application\**\*.cs" Link="Mod\%(RecursiveDir)%(Filename)%(Extension)" Condition="'$(KydlQuality)' != 'true'" />
     <Compile Include="..\..\src\Features\*\Execution\**\*.cs" Link="Mod\%(RecursiveDir)%(Filename)%(Extension)" Condition="'$(KydlQuality)' != 'true'" />

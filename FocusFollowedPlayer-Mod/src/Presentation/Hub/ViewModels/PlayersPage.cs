@@ -3,6 +3,8 @@ using FocusFollowedPlayer.Configuration;
 using FocusFollowedPlayer.Portals;
 using KydlCore;
 using KydlCore.Features.Hub.Contracts;
+using FocusFollowedPlayer.Core;
+using KydlCore.Common;
 
 namespace FocusFollowedPlayer.Presentation.Hub.ViewModels;
 
@@ -54,6 +56,6 @@ internal static class PlayersPage
 
         // the page is rebuilt when this text changes (the status / portal cells update in place without it)
         page.State = followed + "|" + string.Join(",", names.ToArray());
-        return page;
+        { var returnedAt60 = page; if (RuleLog.IsOn()) ModLog.Verbose($"PlayersPage.Build: returns {returnedAt60} (line 60)"); return returnedAt60; }
     }
 }

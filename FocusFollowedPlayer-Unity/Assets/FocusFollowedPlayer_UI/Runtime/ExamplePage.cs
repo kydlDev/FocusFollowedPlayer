@@ -3,7 +3,7 @@ using System;
 namespace FocusFollowedPlayer.Ui
 {
     /// <summary>
-    /// The data contract of the example tab (MIGRATION_DECISIONS A6): what ExampleTabView draws. Filled by the mod's
+    /// The data contract of the example tab (MIGRATION_PLAN A6): what ExampleTabView draws. Filled by the mod's
     /// src/Presentation/Hub/ViewModels/ExamplePageModel (game) or by MenuPreview (Unity). Plain data + callbacks, no game types.
     /// </summary>
     internal sealed class ExamplePage

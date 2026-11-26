@@ -3,6 +3,8 @@ using FocusFollowedPlayer.Bootstrap;
 using FocusFollowedPlayer.Configuration;
 using FocusFollowedPlayer.Portals;
 using HarmonyLib;
+using FocusFollowedPlayer.Core;
+using KydlCore.Common;
 
 namespace FocusFollowedPlayer.Patches;
 
@@ -13,15 +15,17 @@ internal static class TeleportWorld_Teleport_Patch
 {
     private static void Prefix(Player __0, out bool __state)
     {
+        if (RuleLog.IsOn()) ModLog.Every("TeleportWorld_Teleport_Patch.Prefix", 2d, $"TeleportWorld_Teleport_Patch.Prefix(__0={__0})");
         __state = __0 != null && __0.IsTeleporting();
     }
 
     private static void Postfix(TeleportWorld __instance, Player __0, bool __state)
     {
+        if (RuleLog.IsOn()) ModLog.Every("TeleportWorld_Teleport_Patch.Postfix", 2d, $"TeleportWorld_Teleport_Patch.Postfix(__instance={__instance}, __0={__0}, __state={__state})");
         try
         {
-            if (__state || __0 == null || __0 != Player.m_localPlayer) return;
-            if (!__0.IsTeleporting()) return;
+            if (__state || __0 == null || __0 != Player.m_localPlayer) { if (RuleLog.IsOn()) ModLog.Every("TeleportWorld_Teleport_Patch.Postfix:27", 2d, $"TeleportWorld_Teleport_Patch.Postfix: returns (line 27) - inputs (__instance={__instance}, __0={__0}, __state={__state})"); return; }
+            if (!__0.IsTeleporting()) { if (RuleLog.IsOn()) ModLog.Every("TeleportWorld_Teleport_Patch.Postfix:28", 2d, $"TeleportWorld_Teleport_Patch.Postfix: returns (line 28) - inputs (__instance={__instance}, __0={__0}, __state={__state})"); return; }
 
             string tag = "";
             var nview = __instance.GetComponent<ZNetView>();   // TeleportWorld.m_nview is private

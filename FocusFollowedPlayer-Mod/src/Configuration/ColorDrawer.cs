@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using BepInEx.Configuration;
 using UnityEngine;
+using FocusFollowedPlayer.Core;
+using KydlCore.Common;
 
 namespace FocusFollowedPlayer;
 
@@ -16,10 +18,11 @@ internal static class ColorDrawer
     /// ConfigurationManagerAttributes.CustomDrawer of a ConfigEntry of Color.
     public static void Draw(ConfigEntryBase entryBase)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ColorDrawer.Draw(entryBase={entryBase})");
         var entry = entryBase as ConfigEntry<Color>;
         if (entry == null)
         {
-            return;
+            { if (RuleLog.IsOn()) ModLog.Verbose($"ColorDrawer.Draw: returns (line 25) - inputs (entryBase={entryBase})"); return; }
         }
 
         Color c = entry.Value;

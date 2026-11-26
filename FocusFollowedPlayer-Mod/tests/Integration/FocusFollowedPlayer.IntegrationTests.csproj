@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Integration tests (MIGRATION_DECISIONS C20), no game running:
+  <!-- Integration tests (MIGRATION_PLAN C20), no game running:
        * contracts of the built DLL and the package: Hexium rules, version = manifest = CHANGELOG, settings layout, Harmony patch targets, the TestLab suite;
        * the spec's: handlers + executors + dispatcher wired together (linked pure files, fake capabilities), architecture guard rules. -->
   <PropertyGroup>
@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\..\src\Features\*\Domain\**\*.cs" Link="Mod\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\Core\RuleLog.cs" Link="Mod\Core\RuleLog.cs" />
     <Compile Include="..\..\src\Features\*\Application\**\*.cs" Link="Mod\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="..\..\src\Features\*\Execution\**\*.cs" Link="Mod\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>

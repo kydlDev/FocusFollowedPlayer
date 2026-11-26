@@ -5,6 +5,8 @@ using FocusFollowedPlayer.Glow;
 using FocusFollowedPlayer.Presentation.Hub.Registration;
 using UnityEngine;
 using UnityEngine.UIElements;
+using FocusFollowedPlayer.Core;
+using KydlCore.Common;
 
 namespace FocusFollowedPlayer.Gui;
 
@@ -38,7 +40,8 @@ public class NotificationHud : MonoBehaviour
     /// <summary>Queue a line: normal text + a bold part (drawn with the bold font). Drawn from Update.</summary>
     public static void Show(string prefix, string bold)
     {
-        if (string.IsNullOrEmpty(prefix) && string.IsNullOrEmpty(bold)) return;
+        if (RuleLog.IsOn()) ModLog.Verbose($"Msg.Show(prefix={prefix}, bold={bold})");
+        if (string.IsNullOrEmpty(prefix) && string.IsNullOrEmpty(bold)) { if (RuleLog.IsOn()) ModLog.Verbose($"Msg.Show: returns (line 44) - inputs (prefix={prefix}, bold={bold})"); return; }
         _msgs.Add(new Msg { Prefix = prefix, Bold = bold, Start = Time.unscaledTime });
         if (_msgs.Count > MaxLines)
         {
@@ -51,11 +54,12 @@ public class NotificationHud : MonoBehaviour
 
     private void Update()
     {
+        if (RuleLog.IsOn()) ModLog.Every("Msg.Update", 2d, $"Msg.Update()");
         try
         {
             bool preview = HubTabs.AlertsPreview;
-            if (_msgs.Count == 0 && !preview && _box == null) return;   // nothing to show, nothing built yet
-            if (!EnsureBuilt()) return;
+            if (_msgs.Count == 0 && !preview && _box == null) { if (RuleLog.IsOn()) ModLog.Every("Msg.Update:61", 2d, $"Msg.Update: returns (line 61) - when _msgs.Count == 0 && !preview && _box == null: _msgs.Count={(_msgs.Count)}, preview={(preview)}, _box={(_box)}"); return; }   // nothing to show, nothing built yet
+            if (!EnsureBuilt()) { if (RuleLog.IsOn()) ModLog.Every("Msg.Update:62", 2d, "Msg.Update: returns (line 62)"); return; }
 
             float dur = ModSettings.NotifyDuration.Value;
             float size = ModSettings.NotifyFontSize.Value;
@@ -95,8 +99,9 @@ public class NotificationHud : MonoBehaviour
 
     private bool EnsureBuilt()
     {
-        if (_box != null) return true;
-        if (Time.unscaledTime < _nextBuildAttempt) return false;
+        if (RuleLog.IsOn()) ModLog.Every("Msg.EnsureBuilt", 2d, $"Msg.EnsureBuilt()");
+        if (_box != null) { if (RuleLog.IsOn()) ModLog.Every("Msg.EnsureBuilt:103", 2d, $"Msg.EnsureBuilt: returns true (line 103) - when _box != null: _box={(_box)}"); return true; }
+        if (Time.unscaledTime < _nextBuildAttempt) { if (RuleLog.IsOn()) ModLog.Every("Msg.EnsureBuilt:104", 2d, $"Msg.EnsureBuilt: returns false (line 104) - when Time.unscaledTime < _nextBuildAttempt: Time.unscaledTime={(Time.unscaledTime)}, _nextBuildAttempt={(_nextBuildAttempt)}"); return false; }
 
         _panel = ScriptableObject.CreateInstance<PanelSettings>();
         _panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
@@ -126,7 +131,7 @@ public class NotificationHud : MonoBehaviour
             }
             Destroy(_go); _go = null;
             Destroy(_panel); _panel = null;
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("Msg.EnsureBuilt:134", 2d, "Msg.EnsureBuilt: returns false (line 134)"); return false; }
         }
         _buildFailureLogged = false;
 
@@ -148,12 +153,13 @@ public class NotificationHud : MonoBehaviour
         _box.Add(_previewBox);
 
         FFLog.Verbose("NotificationHud: UI built");
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("Msg.EnsureBuilt:156", 2d, "Msg.EnsureBuilt: returns true (line 156)"); return true; }
     }
 
     /// <summary>One notification: dark background + gold border, 10 px padding around the text.</summary>
     private static VisualElement MakeBox(string prefix, string bold, float size, out Label[] labels)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Msg.MakeBox", 2d, $"Msg.MakeBox(prefix={prefix}, bold={bold}, size={size})");
         var box = new VisualElement();
         box.pickingMode = PickingMode.Ignore;
         box.style.backgroundColor = BackgroundColor;
@@ -173,11 +179,12 @@ public class NotificationHud : MonoBehaviour
         row.Add(normal);
         row.Add(strong);
         labels = new[] { normal, strong };
-        return box;
+        { var returnedAt182 = box; if (RuleLog.IsOn()) ModLog.Every("Msg.MakeBox:182", 2d, $"Msg.MakeBox: returns {returnedAt182} (line 182)"); return returnedAt182; }
     }
 
     private void OnDestroy()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"Msg.OnDestroy()");
         _msgs.Clear();
         if (_go != null) Destroy(_go);
         if (_panel != null) Destroy(_panel);

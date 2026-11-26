@@ -4,6 +4,8 @@ using FocusFollowedPlayer.Configuration;
 using FocusFollowedPlayer.Glow;
 using UnityEngine;
 using UnityEngine.Rendering;
+using FocusFollowedPlayer.Core;
+using KydlCore.Common;
 
 namespace FocusFollowedPlayer.Arrow;
 
@@ -43,7 +45,8 @@ public class ArrowManager : MonoBehaviour
 
     private void LateUpdate()
     {
-        if (_failed) return;
+        if (RuleLog.IsOn()) ModLog.Every("ArrowManager.LateUpdate", 2d, $"ArrowManager.LateUpdate()");
+        if (_failed) { if (RuleLog.IsOn()) ModLog.Every("ArrowManager.LateUpdate:49", 2d, $"ArrowManager.LateUpdate: returns (line 49) - when _failed: _failed={(_failed)}"); return; }
 
         try
         {
@@ -57,12 +60,13 @@ public class ArrowManager : MonoBehaviour
 
     private void Tick()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ArrowManager.Tick", 2d, $"ArrowManager.Tick()");
         if (!ModSettings.Active)
         {
             _hasSmoothed = false;
             _rangeGate.Reset();
             Hide(ModSettings.ModActive ? "mod switched off (General > Enabled)" : "mod disabled by the server");
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ArrowManager.Tick:69", 2d, "ArrowManager.Tick: returns (line 69)"); return; }
         }
 
         Vector3 targetPos;
@@ -72,12 +76,12 @@ public class ArrowManager : MonoBehaviour
             _hasSmoothed = false;   // stale smoothed position would make the arrow swing when a target comes back
             _rangeGate.Reset();
             Hide("no target position");
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ArrowManager.Tick:79", 2d, "ArrowManager.Tick: returns (line 79)"); return; }
         }
         if (Player.m_localPlayer == null)
         {
             Hide("no local player");
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ArrowManager.Tick:84", 2d, "ArrowManager.Tick: returns (line 84)"); return; }
         }
 
         var local = Player.m_localPlayer.transform.position;
@@ -100,7 +104,7 @@ public class ArrowManager : MonoBehaviour
         if (insideRange && _targetLoaded)
         {
             Hide("target within " + range.ToString("0") + " m (" + realDistance.ToString("0") + " m)");
-            return;
+            { if (RuleLog.IsOn()) ModLog.Every("ArrowManager.Tick:107", 2d, "ArrowManager.Tick: returns (line 107)"); return; }
         }
 
         Vector3 flat = new Vector3(delta.x, 0f, delta.z);   // horizontal direction, used to place the arrow
@@ -108,14 +112,14 @@ public class ArrowManager : MonoBehaviour
         {
             // target (almost) straight above/below: place the arrow in front of the player
             flat = PlayerForwardFlat();
-            if (distance < 1f) { Hide("target at player position"); return; }
+            if (distance < 1f) { Hide("target at player position"); { if (RuleLog.IsOn()) ModLog.Every("ArrowManager.Tick:115", 2d, $"ArrowManager.Tick: returns (line 115) - when distance < 1f: distance={(distance)}"); return; } }
         }
         else flat.Normalize();
 
         // full 3D direction, used to rotate the arrow
         Vector3 aim = ModSettings.ArrowFollowVertical.Value && distance > 0.01f ? delta / distance : flat;
 
-        if (!EnsureObject()) return;
+        if (!EnsureObject()) { if (RuleLog.IsOn()) ModLog.Every("ArrowManager.Tick:122", 2d, "ArrowManager.Tick: returns (line 122)"); return; }
 
         var pos = local + flat * ModSettings.ArrowOffset.Value;
         float baseY = local.y;
@@ -140,20 +144,21 @@ public class ArrowManager : MonoBehaviour
     {
         var f = Player.m_localPlayer.transform.forward;
         f.y = 0f;
-        return f.sqrMagnitude < 0.0001f ? Vector3.forward : f.normalized;
+        { var returnedAt148 = f.sqrMagnitude < 0.0001f ? Vector3.forward : f.normalized; if (RuleLog.IsOn()) ModLog.Every("ArrowManager.PlayerForwardFlat:148", 2d, $"ArrowManager.PlayerForwardFlat: returns {returnedAt148} (line 148)"); return returnedAt148; }
     }
 
     // ---- target ----
 
     private bool TryGetTarget(out Vector3 pos)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ArrowManager.TryGetTarget", 2d, $"ArrowManager.TryGetTarget()");
         pos = default;
 
-        if (!ModSettings.ArrowEnabled.Value) return false;
-        if (Player.m_localPlayer == null) return false;
+        if (!ModSettings.ArrowEnabled.Value) { if (RuleLog.IsOn()) ModLog.Every("ArrowManager.TryGetTarget:158", 2d, $"ArrowManager.TryGetTarget: returns false (line 158) - when !ModSettings.ArrowEnabled.Value: ModSettings.ArrowEnabled.Value={(ModSettings.ArrowEnabled.Value)}"); return false; }
+        if (Player.m_localPlayer == null) { if (RuleLog.IsOn()) ModLog.Every("ArrowManager.TryGetTarget:159", 2d, $"ArrowManager.TryGetTarget: returns false (line 159) - when Player.m_localPlayer == null: Player.m_localPlayer={(Player.m_localPlayer)}"); return false; }
 
         var name = ModSettings.FollowedPlayer.Value;
-        if (string.IsNullOrEmpty(name)) { _hasSmoothed = false; _srcKind = 0; _warnedFor = null; return false; }   // follow ended: warn again next time
+        if (string.IsNullOrEmpty(name)) { _hasSmoothed = false; _srcKind = 0; _warnedFor = null; { if (RuleLog.IsOn()) ModLog.Every("ArrowManager.TryGetTarget:162", 2d, $"ArrowManager.TryGetTarget: returns false (line 162) - when string.IsNullOrEmpty(name): name={(name)}"); return false; } }   // follow ended: warn again next time
 
         // exact position if the player is loaded locally
         foreach (var p in Player.GetAllPlayers())
@@ -165,7 +170,7 @@ public class ArrowManager : MonoBehaviour
                 SetSource(1, name);
                 _targetLoaded = true;
                 if (FFLog.IsVerbose) FFLog.Every("arrow-src", 10f, "Arrow: target '" + name + "' position from loaded player object");
-                return true;
+                { if (RuleLog.IsOn()) ModLog.Every("ArrowManager.TryGetTarget:174", 2d, "ArrowManager.TryGetTarget: returns true (line 174)"); return true; }
             }
         }
 
@@ -198,13 +203,14 @@ public class ArrowManager : MonoBehaviour
             }
         }
 
-        if (_netValid) { pos = _netPos; SetSource(1, name); _targetLoaded = false; return true; }
-        return false;
+        if (_netValid) { pos = _netPos; SetSource(1, name); _targetLoaded = false; { if (RuleLog.IsOn()) ModLog.Every("ArrowManager.TryGetTarget:207", 2d, $"ArrowManager.TryGetTarget: returns true (line 207) - when _netValid: _netValid={(_netValid)}"); return true; } }
+        { if (RuleLog.IsOn()) ModLog.Every("ArrowManager.TryGetTarget:208", 2d, "ArrowManager.TryGetTarget: returns false (line 208)"); return false; }
     }
 
     /// <summary>Forget the smoothed position when the target source changes (other player).</summary>
     private void SetSource(int kind, string name)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ArrowManager.SetSource", 2d, $"ArrowManager.SetSource(kind={kind}, name={name})");
         if (kind != _srcKind || !string.Equals(name, _srcName))
         {
             _srcKind = kind;
@@ -222,8 +228,9 @@ public class ArrowManager : MonoBehaviour
     /// </summary>
     private bool EnsureObject()
     {
-        if (_go != null) return true;
-        if (!EnsureAssets()) return false;
+        if (RuleLog.IsOn()) ModLog.Every("ArrowManager.EnsureObject", 2d, $"ArrowManager.EnsureObject()");
+        if (_go != null) { if (RuleLog.IsOn()) ModLog.Every("ArrowManager.EnsureObject:233", 2d, $"ArrowManager.EnsureObject: returns true (line 233) - when _go != null: _go={(_go)}"); return true; }
+        if (!EnsureAssets()) { if (RuleLog.IsOn()) ModLog.Every("ArrowManager.EnsureObject:234", 2d, "ArrowManager.EnsureObject: returns false (line 234)"); return false; }
 
         _go = new GameObject(Plugin.ObjPrefix + "Arrow");
         _filter = _go.AddComponent<MeshFilter>();
@@ -237,12 +244,13 @@ public class ArrowManager : MonoBehaviour
         r.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
         _go.SetActive(false);
         FFLog.Verbose("Arrow: object created");
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("ArrowManager.EnsureObject:248", 2d, "ArrowManager.EnsureObject: returns true (line 248)"); return true; }
     }
 
     private bool EnsureAssets()
     {
-        if (_mat != null && _mesh != null && _edgeMesh != null) return true;
+        if (RuleLog.IsOn()) ModLog.Every("ArrowManager.EnsureAssets", 2d, $"ArrowManager.EnsureAssets()");
+        if (_mat != null && _mesh != null && _edgeMesh != null) { if (RuleLog.IsOn()) ModLog.Every("ArrowManager.EnsureAssets:254", 2d, $"ArrowManager.EnsureAssets: returns true (line 254) - when _mat != null && _mesh != null && _edgeMesh != null: _mat={(_mat)}, _mesh={(_mesh)}, _edgeMesh={(_edgeMesh)}"); return true; }
 
         FreeAssets();   // a half-built or destroyed set must not be left behind when it is created again
 
@@ -251,7 +259,7 @@ public class ArrowManager : MonoBehaviour
         {
             _failed = true;
             FFLog.Error("Arrow: outline shader unavailable, arrow disabled until restart");
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("ArrowManager.EnsureAssets:263", 2d, "ArrowManager.EnsureAssets: returns false (line 263)"); return false; }
         }
 
         _mat = new Material(shader) { name = Plugin.ObjPrefix + "ArrowMat", renderQueue = 3102 };
@@ -265,11 +273,12 @@ public class ArrowManager : MonoBehaviour
         _mesh = BuildMesh();
         _edgeMesh = BuildEdgeMesh();
         FFLog.Verbose("Arrow: material + meshes created from shader '" + shader.name + "'");
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("ArrowManager.EnsureAssets:277", 2d, "ArrowManager.EnsureAssets: returns true (line 277)"); return true; }
     }
 
     private void FreeAssets()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ArrowManager.FreeAssets", 2d, $"ArrowManager.FreeAssets()");
         if (_mat != null) Destroy(_mat);
         if (_mesh != null) Destroy(_mesh);
         if (_edgeMesh != null) Destroy(_edgeMesh);
@@ -279,12 +288,14 @@ public class ArrowManager : MonoBehaviour
     /// <summary>ArrowSeeThrough: swap between the solid mesh and the edges-only mesh (same material, same color).</summary>
     private void ApplyShape()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ArrowManager.ApplyShape", 2d, $"ArrowManager.ApplyShape()");
         var want = ModSettings.ArrowSeeThrough.Value ? _edgeMesh : _mesh;
         if (_filter.sharedMesh != want) _filter.sharedMesh = want;
     }
 
     private void ApplyColor()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ArrowManager.ApplyColor", 2d, $"ArrowManager.ApplyColor()");
         var c = ModSettings.ArrowFollowGlowColor.Value ? ModSettings.GlowColor.Value : ModSettings.ArrowColor.Value;
         var i = ModSettings.GetGlowIntensity();
         _mat.SetColor(ColorId, new Color(c.r * i, c.g * i, c.b * i, 1f));
@@ -292,6 +303,7 @@ public class ArrowManager : MonoBehaviour
 
     private void Hide(string reason)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ArrowManager.Hide", 2d, $"ArrowManager.Hide(reason={reason})");
         if (_go != null && _go.activeSelf)
         {
             _go.SetActive(false);
@@ -304,6 +316,7 @@ public class ArrowManager : MonoBehaviour
     /// <summary>Arrow outline in XZ (tip first), shared by the solid and the edges-only mesh.</summary>
     private static Vector2[] Outline()
     {
+        if (RuleLog.IsOn()) ModLog.Every("ArrowManager.Outline", 2d, $"ArrowManager.Outline()");
         float hl = Length * 0.5f, hw = Width * 0.5f, hs = ShaftWidth * 0.5f;
         return new[]
         {
@@ -327,11 +340,12 @@ public class ArrowManager : MonoBehaviour
 
         void Tri(Vector3 a, Vector3 b, Vector3 c)
         {
+            if (RuleLog.IsOn()) ModLog.Every("ArrowManager.Tri", 2d, $"ArrowManager.Tri(a={a}, b={b}, c={c})");
             int i = v.Count;
             v.Add(a); v.Add(b); v.Add(c);
             t.Add(i); t.Add(i + 1); t.Add(i + 2);
         }
-        Vector3 P(int idx, float y) { return new Vector3(o[idx].x, y, o[idx].y); }
+        Vector3 P(int idx, float y) { { var returnedAt350 = new Vector3(o[idx].x, y, o[idx].y); if (RuleLog.IsOn()) ModLog.Every("ArrowManager.BuildMesh:350", 2d, $"ArrowManager.BuildMesh: returns {returnedAt350} (line 350)"); return returnedAt350; } }
 
         foreach (float y in new[] { hh, -hh })
         {
@@ -352,7 +366,7 @@ public class ArrowManager : MonoBehaviour
         m.SetTriangles(t, 0);
         m.RecalculateNormals();
         m.RecalculateBounds();
-        return m;
+        { var returnedAt371 = m; if (RuleLog.IsOn()) ModLog.Every("ArrowManager.BuildMesh:371", 2d, $"ArrowManager.BuildMesh: returns {returnedAt371} (line 371)"); return returnedAt371; }
     }
 
     // ---- see-through arrow: the 21 edges of the arrow (top ring, bottom ring, verticals) as thin square beams ----
@@ -370,6 +384,7 @@ public class ArrowManager : MonoBehaviour
 
         void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
         {
+            if (RuleLog.IsOn()) ModLog.Every("ArrowManager.Quad", 2d, $"ArrowManager.Quad(a={a}, b={b}, c={c}, d={d})");
             int i = v.Count;
             v.Add(a); v.Add(b); v.Add(c); v.Add(d);
             t.Add(i); t.Add(i + 1); t.Add(i + 2);
@@ -379,6 +394,7 @@ public class ArrowManager : MonoBehaviour
         // one closed square beam from a to b (extended by half a thickness so the corners overlap without gaps)
         void Beam(Vector3 a, Vector3 b)
         {
+            if (RuleLog.IsOn()) ModLog.Every("ArrowManager.Beam", 2d, $"ArrowManager.Beam(a={a}, b={b})");
             float h = EdgeThickness * 0.5f;
             var dir = (b - a).normalized;
             a -= dir * h; b += dir * h;
@@ -398,7 +414,7 @@ public class ArrowManager : MonoBehaviour
             Quad(b0, b1, b2, b3);
         }
 
-        Vector3 P(int idx, float y) { return new Vector3(o[idx].x, y, o[idx].y); }
+        Vector3 P(int idx, float y) { { var returnedAt420 = new Vector3(o[idx].x, y, o[idx].y); if (RuleLog.IsOn()) ModLog.Every("ArrowManager.BuildEdgeMesh:420", 2d, $"ArrowManager.BuildEdgeMesh: returns {returnedAt420} (line 420)"); return returnedAt420; } }
 
         for (int i = 0; i < o.Length; i++)
         {
@@ -413,11 +429,12 @@ public class ArrowManager : MonoBehaviour
         m.SetTriangles(t, 0);
         m.RecalculateNormals();
         m.RecalculateBounds();
-        return m;
+        { var returnedAt435 = m; if (RuleLog.IsOn()) ModLog.Every("ArrowManager.BuildEdgeMesh:435", 2d, $"ArrowManager.BuildEdgeMesh: returns {returnedAt435} (line 435)"); return returnedAt435; }
     }
 
     private void OnDestroy()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ArrowManager.OnDestroy()");
         FFLog.Verbose("Arrow: OnDestroy");
         if (_go != null) Destroy(_go);
         FreeAssets();

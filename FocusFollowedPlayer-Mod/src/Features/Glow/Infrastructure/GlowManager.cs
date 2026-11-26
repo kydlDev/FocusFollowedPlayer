@@ -4,6 +4,8 @@ using FocusFollowedPlayer.Bootstrap;
 using FocusFollowedPlayer.Configuration;
 using UnityEngine;
 using UnityEngine.Rendering;
+using FocusFollowedPlayer.Core;
+using KydlCore.Common;
 
 namespace FocusFollowedPlayer.Glow;
 
@@ -52,7 +54,8 @@ public class GlowManager : MonoBehaviour
 
     private void Update()
     {
-        if (_loadFailed) return;
+        if (RuleLog.IsOn()) ModLog.Every("Entry.Update", 2d, $"Entry.Update()");
+        if (_loadFailed) { if (RuleLog.IsOn()) ModLog.Every("Entry.Update:58", 2d, $"Entry.Update: returns (line 58) - when _loadFailed: _loadFailed={(_loadFailed)}"); return; }
 
         try
         {
@@ -67,18 +70,18 @@ public class GlowManager : MonoBehaviour
                 _rangeGate.Reset();
             }
 
-            if (_target == null) return;
+            if (_target == null) { if (RuleLog.IsOn()) ModLog.Every("Entry.Update:73", 2d, $"Entry.Update: returns (line 73) - when _target == null: _target={(_target)}"); return; }
 
             // beyond the glow range the glow is off (the arrow takes over)
             if (!InGlowRange(_target))
             {
                 if (_wasInRange) SetClonesEnabled(false);
                 _wasInRange = false;
-                return;
+                { if (RuleLog.IsOn()) ModLog.Every("Entry.Update:80", 2d, "Entry.Update: returns (line 80)"); return; }
             }
             _wasInRange = true;
 
-            if (!EnsureMaterials()) return;
+            if (!EnsureMaterials()) { if (RuleLog.IsOn()) ModLog.Every("Entry.Update:84", 2d, "Entry.Update: returns (line 84)"); return; }
 
             UpdateMaterials();
 
@@ -99,22 +102,24 @@ public class GlowManager : MonoBehaviour
 
     private bool InGlowRange(Component target)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Entry.InGlowRange", 2d, $"Entry.InGlowRange(target={target})");
         var local = Player.m_localPlayer;
-        if (local == null || target == null) return false;
+        if (local == null || target == null) { if (RuleLog.IsOn()) ModLog.Every("Entry.InGlowRange:107", 2d, $"Entry.InGlowRange: returns false (line 107) - inputs (target={target})"); return false; }
         // AllowGlowAtAnyDistance overrides the glow distance (and the sync setting). The arrow keeps its own range.
         if (ModSettings.AllowGlowAtAnyDistance.Value)
         {
             _rangeGate.Reset();
-            return true;
+            { if (RuleLog.IsOn()) ModLog.Every("Entry.InGlowRange:112", 2d, $"Entry.InGlowRange: returns true (line 112) - inputs (target={target})"); return true; }
         }
         // real distance + dead zone around the limit: the arrow decides the same way, so near the limit
         // neither of them flickers on/off
         float distance = Vector3.Distance(local.transform.position, target.transform.position);
-        return _rangeGate.Evaluate(distance, ModSettings.GlowRange());
+        { var returnedAt117 = _rangeGate.Evaluate(distance, ModSettings.GlowRange()); if (RuleLog.IsOn()) ModLog.Every("Entry.InGlowRange:117", 2d, $"Entry.InGlowRange: returns {returnedAt117} (line 117)"); return returnedAt117; }
     }
 
     private void SetClonesEnabled(bool on)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Entry.SetClonesEnabled", 2d, $"Entry.SetClonesEnabled(on={on})");
         for (int i = 0; i < _entries.Count; i++)
         {
             var e = _entries[i];
@@ -126,9 +131,10 @@ public class GlowManager : MonoBehaviour
 
     private static string NameOf(Component c)
     {
-        if (c == null) return "<none>";
+        if (RuleLog.IsOn()) ModLog.Every("Entry.NameOf", 2d, $"Entry.NameOf(c={c})");
+        if (c == null) { if (RuleLog.IsOn()) ModLog.Every("Entry.NameOf:135", 2d, $"Entry.NameOf: returns \"<none>\" (line 135) - inputs (c={c})"); return "<none>"; }
         var p = c as Player;
-        return p != null ? p.GetPlayerName() : c.name;
+        { var returnedAt137 = p != null ? p.GetPlayerName() : c.name; if (RuleLog.IsOn()) ModLog.Every("Entry.NameOf:137", 2d, $"Entry.NameOf: returns {returnedAt137} (line 137)"); return returnedAt137; }
     }
 
     // ---- target ----
@@ -136,35 +142,36 @@ public class GlowManager : MonoBehaviour
     private Component FindTarget()
     {
         var name = ModSettings.FollowedPlayer.Value;
-        if (string.IsNullOrEmpty(name)) return null;
+        if (string.IsNullOrEmpty(name)) { if (RuleLog.IsOn()) ModLog.Every("Entry.FindTarget:146", 2d, $"Entry.FindTarget: returns null (line 146) - when string.IsNullOrEmpty(name): name={(name)}"); return null; }
 
         // cached target only while it is still the followed player (else the old glow lingers after switching/stopping)
         var cached = _target as Player;
-        if (cached != null && Time.time < _nextFind && cached.GetPlayerName() == name) return cached;
+        if (cached != null && Time.time < _nextFind && cached.GetPlayerName() == name) { var returnedAt150 = cached; if (RuleLog.IsOn()) ModLog.Every("Entry.FindTarget:150", 2d, $"Entry.FindTarget: returns {returnedAt150} (line 150) - when cached != null && Time.time < _nextFind && cached.GetPlayerName() == name: cached={cached}, Time.time={Time.time}, _nextFind={_nextFind}, name={name}"); return returnedAt150; }
         _nextFind = Time.time + FindInterval;
 
         foreach (var p in Player.GetAllPlayers())
         {
             if (p == null || p == Player.m_localPlayer) continue;
-            if (p.GetPlayerName() == name) return p;
+            if (p.GetPlayerName() == name) { var returnedAt156 = p; if (RuleLog.IsOn()) ModLog.Every("Entry.FindTarget:156", 2d, $"Entry.FindTarget: returns {returnedAt156} (line 156) - when p.GetPlayerName() == name: name={name}"); return returnedAt156; }
         }
 
         if (FFLog.IsVerbose) FFLog.Every("glow-notloaded", 15f, "Glow: followed player '" + name + "' is not loaded nearby, no glow");
-        return null;
+        { if (RuleLog.IsOn()) ModLog.Every("Entry.FindTarget:160", 2d, "Entry.FindTarget: returns null (line 160)"); return null; }
     }
 
     // ---- materials / bundle ----
 
     private bool EnsureMaterials()
     {
-        if (_hullMat != null && _maskMat != null && _clearMat != null) return true;
+        if (RuleLog.IsOn()) ModLog.Every("Entry.EnsureMaterials", 2d, $"Entry.EnsureMaterials()");
+        if (_hullMat != null && _maskMat != null && _clearMat != null) { if (RuleLog.IsOn()) ModLog.Every("Entry.EnsureMaterials:168", 2d, $"Entry.EnsureMaterials: returns true (line 168) - when _hullMat != null && _maskMat != null && _clearMat != null: _hullMat={(_hullMat)}, _maskMat={(_maskMat)}, _clearMat={(_clearMat)}"); return true; }
 
         var shader = ShaderProvider.Get();
         if (shader == null)
         {
             _loadFailed = true;
             FFLog.Error("Glow: outline shader unavailable, glow disabled until restart");
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("Entry.EnsureMaterials:175", 2d, "Entry.EnsureMaterials: returns false (line 175)"); return false; }
         }
 
         // clear: wipes our stencil bit (whatever the game left in it) around the player, no color.
@@ -188,11 +195,12 @@ public class GlowManager : MonoBehaviour
         _hullMat.SetFloat(StencilOpId, (float)StencilOp.Keep);
         _hullMat.SetFloat(ColorMaskId, 15f);
         FFLog.Verbose("Glow: clear + mask + hull materials created from shader '" + shader.name + "'");
-        return true;
+        { if (RuleLog.IsOn()) ModLog.Every("Entry.EnsureMaterials:199", 2d, "Entry.EnsureMaterials: returns true (line 199)"); return true; }
     }
 
     private void UpdateMaterials()
     {
+        if (RuleLog.IsOn()) ModLog.Every("Entry.UpdateMaterials", 2d, $"Entry.UpdateMaterials()");
         var c = ModSettings.GlowColor.Value;
         var i = ModSettings.GetGlowIntensity();
         var w = ModSettings.GlowWidth.Value;
@@ -210,6 +218,7 @@ public class GlowManager : MonoBehaviour
 
     private void Rescan()
     {
+        if (RuleLog.IsOn()) ModLog.Every("Entry.Rescan", 2d, $"Entry.Rescan()");
         int removed = 0, added = 0, failed = 0;
 
         // drop dead entries
@@ -256,21 +265,24 @@ public class GlowManager : MonoBehaviour
 
     private bool HasEntry(Renderer r)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Entry.HasEntry", 2d, $"Entry.HasEntry(r={r})");
         for (int i = 0; i < _entries.Count; i++)
-            if (_entries[i].Source == r) return true;
-        return false;
+            if (_entries[i].Source == r) { if (RuleLog.IsOn()) ModLog.Every("Entry.HasEntry:271", 2d, $"Entry.HasEntry: returns true (line 271) - inputs (r={r})"); return true; }
+        { if (RuleLog.IsOn()) ModLog.Every("Entry.HasEntry:272", 2d, $"Entry.HasEntry: returns false (line 272) - inputs (r={r})"); return false; }
     }
 
     private static bool Eligible(Renderer r)
     {
-        if (!(r is SkinnedMeshRenderer) && !(r is MeshRenderer)) return false;
-        if (r.name.StartsWith(Plugin.ObjPrefix, StringComparison.Ordinal)) return false;
-        if (r.shadowCastingMode == ShadowCastingMode.ShadowsOnly) return false;
-        return true;
+        if (RuleLog.IsOn()) ModLog.Every("Entry.Eligible", 2d, $"Entry.Eligible(r={r})");
+        if (!(r is SkinnedMeshRenderer) && !(r is MeshRenderer)) { if (RuleLog.IsOn()) ModLog.Every("Entry.Eligible:278", 2d, $"Entry.Eligible: returns false (line 278) - inputs (r={r})"); return false; }
+        if (r.name.StartsWith(Plugin.ObjPrefix, StringComparison.Ordinal)) { if (RuleLog.IsOn()) ModLog.Every("Entry.Eligible:279", 2d, $"Entry.Eligible: returns false (line 279) - inputs (r={r})"); return false; }
+        if (r.shadowCastingMode == ShadowCastingMode.ShadowsOnly) { if (RuleLog.IsOn()) ModLog.Every("Entry.Eligible:280", 2d, $"Entry.Eligible: returns false (line 280) - inputs (r={r})"); return false; }
+        { if (RuleLog.IsOn()) ModLog.Every("Entry.Eligible:281", 2d, $"Entry.Eligible: returns true (line 281) - inputs (r={r})"); return true; }
     }
 
     private static Renderer CreateClone(Renderer src, Material mat, string name)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Entry.CreateClone", 2d, $"Entry.CreateClone(src={src}, mat={mat}, name={name})");
         var go = new GameObject(name);
         go.transform.SetParent(src.transform, false);
         go.layer = src.gameObject.layer;
@@ -281,7 +293,7 @@ public class GlowManager : MonoBehaviour
         var smr = src as SkinnedMeshRenderer;
         if (smr != null)
         {
-            if (smr.sharedMesh == null) { Destroy(go); return null; }
+            if (smr.sharedMesh == null) { Destroy(go); { if (RuleLog.IsOn()) ModLog.Every("Entry.CreateClone:297", 2d, $"Entry.CreateClone: returns null (line 297) - inputs (src={src}, mat={mat}, name={name})"); return null; } }
             var c = go.AddComponent<SkinnedMeshRenderer>();
             c.sharedMesh = smr.sharedMesh;
             c.bones = smr.bones;
@@ -294,7 +306,7 @@ public class GlowManager : MonoBehaviour
         else
         {
             var mf = src.GetComponent<MeshFilter>();
-            if (mf == null || mf.sharedMesh == null) { Destroy(go); return null; }
+            if (mf == null || mf.sharedMesh == null) { Destroy(go); { if (RuleLog.IsOn()) ModLog.Every("Entry.CreateClone:310", 2d, $"Entry.CreateClone: returns null (line 310) - inputs (src={src}, mat={mat}, name={name})"); return null; } }
             go.AddComponent<MeshFilter>().sharedMesh = mf.sharedMesh;
             clone = go.AddComponent<MeshRenderer>();
             subMeshes = mf.sharedMesh.subMeshCount;
@@ -310,13 +322,14 @@ public class GlowManager : MonoBehaviour
         clone.reflectionProbeUsage = ReflectionProbeUsage.Off;
         clone.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
         clone.enabled = src.enabled;
-        return clone;
+        { var returnedAt326 = clone; if (RuleLog.IsOn()) ModLog.Every("Entry.CreateClone:326", 2d, $"Entry.CreateClone: returns {returnedAt326} (line 326)"); return returnedAt326; }
     }
 
     private static void RefreshBones(Entry e)
     {
+        if (RuleLog.IsOn()) ModLog.Every("Entry.RefreshBones", 2d, $"Entry.RefreshBones(e={e})");
         var s = e.Source as SkinnedMeshRenderer;
-        if (s == null) return;
+        if (s == null) { if (RuleLog.IsOn()) ModLog.Every("Entry.RefreshBones:333", 2d, $"Entry.RefreshBones: returns (line 333) - inputs (e={e})"); return; }
 
         // read the source bones once and compare with the cached copy (one array copy per renderer per rescan)
         var sb = s.bones;
@@ -330,7 +343,8 @@ public class GlowManager : MonoBehaviour
 
     private static void Apply(SkinnedMeshRenderer c, SkinnedMeshRenderer s, Transform[] sb, bool bonesChanged)
     {
-        if (c == null) return;
+        if (RuleLog.IsOn()) ModLog.Every("Entry.Apply", 2d, $"Entry.Apply(c={c}, s={s}, sb={sb}, bonesChanged={bonesChanged})");
+        if (c == null) { if (RuleLog.IsOn()) ModLog.Every("Entry.Apply:348", 2d, $"Entry.Apply: returns (line 348) - inputs (c={c}, s={s}, sb={sb}, bonesChanged={bonesChanged})"); return; }
 
         // a new root bone or mesh can invalidate the clone's bone binding, so re-assign the bones in that case too
         bool rebind = bonesChanged;
@@ -344,15 +358,17 @@ public class GlowManager : MonoBehaviour
 
     private static bool SameBones(Transform[] a, Transform[] b)
     {
-        if (ReferenceEquals(a, b)) return true;
-        if (a == null || b == null || a.Length != b.Length) return false;
+        if (RuleLog.IsOn()) ModLog.Every("Entry.SameBones", 2d, $"Entry.SameBones(a={a}, b={b})");
+        if (ReferenceEquals(a, b)) { if (RuleLog.IsOn()) ModLog.Every("Entry.SameBones:363", 2d, $"Entry.SameBones: returns true (line 363) - inputs (a={a}, b={b})"); return true; }
+        if (a == null || b == null || a.Length != b.Length) { if (RuleLog.IsOn()) ModLog.Every("Entry.SameBones:364", 2d, $"Entry.SameBones: returns false (line 364) - inputs (a={a}, b={b})"); return false; }
         for (int i = 0; i < a.Length; i++)
-            if (a[i] != b[i]) return false;
-        return true;
+            if (a[i] != b[i]) { if (RuleLog.IsOn()) ModLog.Every("Entry.SameBones:366", 2d, $"Entry.SameBones: returns false (line 366) - inputs (a={a}, b={b})"); return false; }
+        { if (RuleLog.IsOn()) ModLog.Every("Entry.SameBones:367", 2d, $"Entry.SameBones: returns true (line 367) - inputs (a={a}, b={b})"); return true; }
     }
 
     private void SyncEnabled()
     {
+        if (RuleLog.IsOn()) ModLog.Every("Entry.SyncEnabled", 2d, $"Entry.SyncEnabled()");
         for (int i = 0; i < _entries.Count; i++)
         {
             var e = _entries[i];
@@ -368,8 +384,9 @@ public class GlowManager : MonoBehaviour
 
     private void CheckVisibility()
     {
-        if (_entries.Count == 0) { _diagArmed = false; _culledStreak = 0; return; }
-        if (!FFLog.IsVerbose) return;
+        if (RuleLog.IsOn()) ModLog.Every("Entry.CheckVisibility", 2d, $"Entry.CheckVisibility()");
+        if (_entries.Count == 0) { _diagArmed = false; _culledStreak = 0; { if (RuleLog.IsOn()) ModLog.Every("Entry.CheckVisibility:389", 2d, $"Entry.CheckVisibility: returns (line 389) - when _entries.Count == 0: _entries.Count={(_entries.Count)}"); return; } }
+        if (!FFLog.IsVerbose) { if (RuleLog.IsOn()) ModLog.Every("Entry.CheckVisibility:390", 2d, $"Entry.CheckVisibility: returns (line 390) - when !FFLog.IsVerbose: FFLog.IsVerbose={(FFLog.IsVerbose)}"); return; }
 
         if (Time.time >= _nextVisCheck)
         {
@@ -395,14 +412,15 @@ public class GlowManager : MonoBehaviour
                     "Glow: renderer '" + who + "' is visible but its outline clone is not (culled? layer/bounds/camera mask)");
         }
 
-        if (!_diagArmed) { _diagArmed = true; _nextDiag = Time.time + 1.5f; return; }
-        if (Time.time < _nextDiag) return;
+        if (!_diagArmed) { _diagArmed = true; _nextDiag = Time.time + 1.5f; { if (RuleLog.IsOn()) ModLog.Every("Entry.CheckVisibility:416", 2d, $"Entry.CheckVisibility: returns (line 416) - when !_diagArmed: _diagArmed={(_diagArmed)}"); return; } }
+        if (Time.time < _nextDiag) { if (RuleLog.IsOn()) ModLog.Every("Entry.CheckVisibility:417", 2d, $"Entry.CheckVisibility: returns (line 417) - when Time.time < _nextDiag: Time.time={(Time.time)}, _nextDiag={(_nextDiag)}"); return; }
         _nextDiag = Time.time + 10f;
         DumpState();
     }
 
     private void DumpState()
     {
+        if (RuleLog.IsOn()) ModLog.Every("Entry.DumpState", 2d, $"Entry.DumpState()");
         try
         {
             var rp = GraphicsSettings.currentRenderPipeline;
@@ -437,7 +455,8 @@ public class GlowManager : MonoBehaviour
 
     private static void DumpClone(string tag, Renderer r)
     {
-        if (r == null) { FFLog.Verbose("GlowDiag:    " + tag + " <missing>"); return; }
+        if (RuleLog.IsOn()) ModLog.Every("Entry.DumpClone", 2d, $"Entry.DumpClone(tag={tag}, r={r})");
+        if (r == null) { FFLog.Verbose("GlowDiag:    " + tag + " <missing>"); { if (RuleLog.IsOn()) ModLog.Every("Entry.DumpClone:460", 2d, $"Entry.DumpClone: returns (line 460) - inputs (tag={tag}, r={r})"); return; } }
         var m = r.sharedMaterial;
         FFLog.Verbose("GlowDiag:    " + tag + " activeInHierarchy=" + r.gameObject.activeInHierarchy +
             " enabled=" + r.enabled + " visible=" + r.isVisible + " layer=" + r.gameObject.layer +
@@ -449,6 +468,7 @@ public class GlowManager : MonoBehaviour
 
     private void ClearOutlines()
     {
+        if (RuleLog.IsOn()) ModLog.Every("Entry.ClearOutlines", 2d, $"Entry.ClearOutlines()");
         if (_entries.Count > 0) FFLog.Verbose("Glow: clearing " + _entries.Count + " outline entries");
         foreach (var e in _entries)
         {
@@ -462,6 +482,7 @@ public class GlowManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"Entry.OnDestroy()");
         FFLog.Verbose("Glow: OnDestroy");
         ClearOutlines();
         if (_clearMat != null) Destroy(_clearMat);
