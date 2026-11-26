@@ -1,5 +1,5 @@
 using System;
-using FocusFollowedPlayer.Integrations.Valheim;
+using KydlCore.Integrations.Valheim;
 using KydlCore.Common;
 using KydlCore.Core;
 
