@@ -3,20 +3,107 @@
   "description": "KydlCore acceptance (spec 4): the mod is in the F6 hub with its five tabs, the Players page renders through the shared UI, the hub opens and closes cleanly",
   "timeout": 60,
   "steps": [
-    { "do": "hook", "name": "FocusFollowedPlayer.arena", "contains": "arena at", "label": "start on the arena spot" },
-    { "do": "hook", "name": "kc.hubOpen", "args": { "mod": "com.kydldev.FocusFollowedPlayer" }, "expect": true },
-    { "do": "wait", "until": { "check": "hook", "name": "kc.hubIsOpen", "expect": true }, "timeout": 5 },
-    { "do": "hook", "name": "kc.hubMods", "contains": "com.kydldev.FocusFollowedPlayer" },
-    { "do": "hook", "name": "kc.hubTabs", "args": { "mod": "com.kydldev.FocusFollowedPlayer" }, "contains": "players", "label": "players tab" },
-    { "do": "hook", "name": "kc.hubTabs", "args": { "mod": "com.kydldev.FocusFollowedPlayer" }, "contains": "options", "label": "options tab" },
-    { "do": "hook", "name": "kc.hubTabs", "args": { "mod": "com.kydldev.FocusFollowedPlayer" }, "contains": "glow", "label": "glow tab" },
-    { "do": "hook", "name": "kc.hubTabs", "args": { "mod": "com.kydldev.FocusFollowedPlayer" }, "contains": "arrow", "label": "arrow tab" },
-    { "do": "hook", "name": "kc.hubTabs", "args": { "mod": "com.kydldev.FocusFollowedPlayer" }, "contains": "alerts", "label": "alerts tab" },
-    { "do": "check", "check": "uiVisible", "text": "Players online", "label": "the players page is drawn" },
-    { "do": "hook", "name": "kc.hubClose" },
-    { "do": "wait", "until": { "check": "hook", "name": "kc.hubIsOpen", "expect": false }, "timeout": 5 }
+    {
+      "do": "hook",
+      "name": "FocusFollowedPlayer.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "hook",
+      "name": "kc.hubOpen",
+      "args": {
+        "mod": "com.kydldev.FocusFollowedPlayer"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "kc.hubIsOpen",
+        "expect": true
+      },
+      "timeout": 5
+    },
+    {
+      "do": "hook",
+      "name": "kc.hubMods",
+      "contains": "com.kydldev.FocusFollowedPlayer"
+    },
+    {
+      "do": "hook",
+      "name": "kc.hubTabs",
+      "args": {
+        "mod": "com.kydldev.FocusFollowedPlayer"
+      },
+      "contains": "players",
+      "label": "players tab"
+    },
+    {
+      "do": "hook",
+      "name": "kc.hubTabs",
+      "args": {
+        "mod": "com.kydldev.FocusFollowedPlayer"
+      },
+      "contains": "options",
+      "label": "options tab"
+    },
+    {
+      "do": "hook",
+      "name": "kc.hubTabs",
+      "args": {
+        "mod": "com.kydldev.FocusFollowedPlayer"
+      },
+      "contains": "glow",
+      "label": "glow tab"
+    },
+    {
+      "do": "hook",
+      "name": "kc.hubTabs",
+      "args": {
+        "mod": "com.kydldev.FocusFollowedPlayer"
+      },
+      "contains": "arrow",
+      "label": "arrow tab"
+    },
+    {
+      "do": "hook",
+      "name": "kc.hubTabs",
+      "args": {
+        "mod": "com.kydldev.FocusFollowedPlayer"
+      },
+      "contains": "alerts",
+      "label": "alerts tab"
+    },
+    {
+      "do": "check",
+      "check": "uiVisible",
+      "text": "Players online",
+      "label": "the players page is drawn"
+    },
+    {
+      "do": "hook",
+      "name": "kc.hubClose"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "kc.hubIsOpen",
+        "expect": false
+      },
+      "timeout": 5
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "asserts": [
-    { "check": "noErrors", "source": "FocusFollowedPlayer" }
+    {
+      "check": "noErrors",
+      "source": "FocusFollowedPlayer"
+    }
   ]
 }

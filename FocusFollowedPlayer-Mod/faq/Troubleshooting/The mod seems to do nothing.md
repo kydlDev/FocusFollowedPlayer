@@ -1,3 +1,3 @@
 The mod seems to do nothing, what do I check?
 
-One short question as the first line (Hexium shows it as the title), the answer below it. Keep README.md for what the mod is and how to install it; put how-to and troubleshooting answers here, one file per question. Files go into faq/ at the zip root (or faq/<Section name>/ for a group), at most 100, Windows-safe file names. Delete this sample file when the mod has real entries.
+Check, in this order: [General] Enable Mod is on; the server admin has not turned [Server] "Active for everyone" off; you actually follow somebody (F6 > FocusFollowedPlayer > Players); the feature you miss has its own switch on ([General] Enable Glow / Enable Arrow / Enable Notifications). If it still does nothing, turn [DebugLog] Enable on, play a minute and send the BepInEx log in the KydlDev Discord.
