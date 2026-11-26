@@ -3,7 +3,6 @@ using System.IO;
 using BepInEx;
 using BepInEx.Configuration;
 using KydlCore.Common;
-using KydlCore.ServerSync;
 using UnityEngine;
 using FocusFollowedPlayer.Core;
 
@@ -16,9 +15,6 @@ namespace FocusFollowedPlayer.Configuration;
 /// </summary>
 internal static class ModSettings
 {
-    /// <summary>The mod's network check and server-decided settings (KydlCore KyNetwork; made in Bind).</summary>
-    internal static ConfigSync Sync;
-
     /// <summary>Glow intensity (HDR multiplier) hard limits. Default is 0.5.</summary>
     public const float GlowIntensityMin = 0.1f;
     public const float GlowIntensityMax = 1f;
@@ -83,8 +79,8 @@ internal static class ModSettings
     {
         get
         {
-            bool admin = Sync == null || Sync.IsAdmin;
-            if (RuleLog.IsOn()) ModLog.Every("ModSettings.IsAdmin", 5d, $"ModSettings.IsAdmin: sync={(Sync != null)} -> {admin}");
+            bool admin = ModSync.Sync == null || ModSync.Sync.IsAdmin;
+            if (RuleLog.IsOn()) ModLog.Every("ModSettings.IsAdmin", 5d, $"ModSettings.IsAdmin: sync={(ModSync.Sync != null)} -> {admin}");
             return admin;
         }
     }
@@ -245,8 +241,7 @@ internal static class ModSettings
         ConfigTools.DropRemoved(c);
 
         // Network (KydlCore 1.2.0, no Jotunn): every player needs this exact version; the [Server] admin setting is decided by the server.
-        Sync = KyNetwork.Register(Bootstrap.Plugin.ModGuid, Bootstrap.Plugin.ModName, Bootstrap.Plugin.ModVersion, KyNetworkLevel.EveryoneMustHave);
-        int shared = KyNetwork.ShareAdminOnly(Sync, c);
+        int shared = ModSync.ShareAdminOnly(c);
         ModLog.Verbose($"ModSettings.Bind: network check registered (everyone {Bootstrap.Plugin.ModVersion}), {shared} admin-only setting(s) decided by the server");
 
         // While sync is ON the arrow range is the glow range; the stored arrow value follows it, so switching sync OFF later does not bring back an old distance.
