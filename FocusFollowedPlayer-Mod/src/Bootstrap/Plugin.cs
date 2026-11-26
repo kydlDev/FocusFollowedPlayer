@@ -9,7 +9,6 @@ using FocusFollowedPlayer.Glow;
 using FocusFollowedPlayer.Gui;
 using FocusFollowedPlayer.Patches;
 using FocusFollowedPlayer.Portals;
-using Jotunn.Utils;
 using KydlCore.Common;
 using FocusFollowedPlayer.Core;
 
@@ -20,12 +19,11 @@ namespace FocusFollowedPlayer.Bootstrap;
 /// Entry point. Order in Awake matters: log first, then the config (player settings), then everything that uses them.
 /// </summary>
 [BepInPlugin(ModGuid, ModName, ModVersion)]
-[BepInDependency(Jotunn.Main.ModGuid)]
 // HARD dependency on KydlCore: BepInEx loads KydlCore first and refuses to load this mod without it (or with an older one).
 // The version here = the KydlCore version in manifest.json (a test checks it).
-[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.1.3")]
-// Following changes what other players see (health bars, map position, follow requests): everybody needs the same version (MIGRATION_PLAN "Network compatibility").
-[NetworkCompatibility(CompatibilityLevel.EveryoneMustHaveMod, VersionStrictness.Patch)]
+[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.0")]
+// Following changes what other players see (health bars, map position, follow requests): everybody needs the same version - KyNetwork EveryoneMustHave
+// in ModSettings.Bind (KydlCore 1.2.0, no Jotunn: MIGRATION_PLAN part 0).
 public class Plugin : BaseUnityPlugin
 {
     /// <summary>Never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG heading (tests check it).</summary>

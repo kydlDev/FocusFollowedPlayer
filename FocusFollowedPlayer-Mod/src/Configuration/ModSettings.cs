@@ -2,9 +2,8 @@ using System;
 using System.IO;
 using BepInEx;
 using BepInEx.Configuration;
-using Jotunn.Managers;
-using Jotunn.Utils;
 using KydlCore.Common;
+using KydlCore.ServerSync;
 using UnityEngine;
 using FocusFollowedPlayer.Core;
 
@@ -17,6 +16,9 @@ namespace FocusFollowedPlayer.Configuration;
 /// </summary>
 internal static class ModSettings
 {
+    /// <summary>The mod's network check and server-decided settings (KydlCore KyNetwork; made in Bind).</summary>
+    internal static ConfigSync Sync;
+
     /// <summary>Glow intensity (HDR multiplier) hard limits. Default is 0.5.</summary>
     public const float GlowIntensityMin = 0.1f;
     public const float GlowIntensityMax = 1f;
@@ -81,8 +83,9 @@ internal static class ModSettings
     {
         get
         {
-            var m = SynchronizationManager.Instance;
-            return m == null || m.PlayerIsAdmin;
+            bool admin = Sync == null || Sync.IsAdmin;
+            if (RuleLog.IsOn()) ModLog.Every("ModSettings.IsAdmin", 5d, $"ModSettings.IsAdmin: sync={(Sync != null)} -> {admin}");
+            return admin;
         }
     }
 
@@ -240,6 +243,11 @@ internal static class ModSettings
 
         ConfigTools.ApplyCommaFix(c, savedLines);    // after every Bind: "3,5" typed by hand means 3.5, not 35
         ConfigTools.DropRemoved(c);
+
+        // Network (KydlCore 1.2.0, no Jotunn): every player needs this exact version; the [Server] admin setting is decided by the server.
+        Sync = KyNetwork.Register(Bootstrap.Plugin.ModGuid, Bootstrap.Plugin.ModName, Bootstrap.Plugin.ModVersion, KyNetworkLevel.EveryoneMustHave);
+        int shared = KyNetwork.ShareAdminOnly(Sync, c);
+        ModLog.Verbose($"ModSettings.Bind: network check registered (everyone {Bootstrap.Plugin.ModVersion}), {shared} admin-only setting(s) decided by the server");
 
         // While sync is ON the arrow range is the glow range; the stored arrow value follows it, so switching sync OFF later does not bring back an old distance.
         SyncRanges.SettingChanged += (o, e) => SyncArrowRangeToGlow();
