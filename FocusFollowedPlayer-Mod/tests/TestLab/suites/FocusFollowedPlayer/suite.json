@@ -42,6 +42,7 @@
   "tests": [
     "startup-clean",
     "hub-page",
-    "feature-toggle"
+    "feature-toggle",
+    "toggle-pad"
   ]
 }

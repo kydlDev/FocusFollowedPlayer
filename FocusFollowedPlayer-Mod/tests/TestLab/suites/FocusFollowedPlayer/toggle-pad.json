@@ -1,0 +1,85 @@
+{
+  "name": "toggle-pad",
+  "description": "KydlCore D-177: the gamepad combo (LT + LB + X, TogglePad) switches the mod off and on again, like the F8 key. Controller support is offered, not tested with a real controller.",
+  "timeout": 60,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "FocusFollowedPlayer.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "hook",
+      "name": "FocusFollowedPlayer.featureRunning",
+      "args": {
+        "id": "follow"
+      },
+      "expect": true,
+      "label": "follow running at start"
+    },
+    {
+      "do": "hook",
+      "name": "kc.padCombos",
+      "contains": "General/TogglePad",
+      "label": "the combo is bound and listed"
+    },
+    {
+      "do": "hook",
+      "name": "kc.padComboPress",
+      "args": {
+        "id": "General/TogglePad"
+      },
+      "contains": "General/TogglePad"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "FocusFollowedPlayer.featureRunning",
+        "args": {
+          "id": "follow"
+        },
+        "expect": false
+      },
+      "timeout": 5,
+      "label": "the combo switched the mod off"
+    },
+    {
+      "do": "hook",
+      "name": "kc.padComboPress",
+      "args": {
+        "id": "General/TogglePad"
+      },
+      "contains": "General/TogglePad"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "FocusFollowedPlayer.featureRunning",
+        "args": {
+          "id": "follow"
+        },
+        "expect": true
+      },
+      "timeout": 5,
+      "label": "the combo switched it on again"
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "FocusFollowedPlayer"
+    }
+  ]
+}

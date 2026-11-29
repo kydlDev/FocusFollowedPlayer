@@ -2,10 +2,25 @@
 
 ## 2.0.2
 
-- Changed: needs KydlCore 1.2.0 or newer and no longer needs Jotunn. The version check when joining a server and the server admin setting "Active for everyone" now go through KydlCore.
-- Changed: the debug log (`[DebugLog] Enable`) shows the values behind every step (target, distances, materials, messages), and every error names its exception; per-frame lines are throttled, so the log stays readable and the game does not slow down.
-- New: FAQ files (multiplayer, troubleshooting, how-to); the README is shorter.
-- Not tested in game.
+### New
+- Gamepad support
+  - Hold LT + LB and press X to switch the mod on / off for you (`[General] TogglePad`, changeable, `None` = off).
+  - Controller support is offered, but it has not been tested with a real controller yet (only with simulated button presses in the test lab).
+
+### Changed
+- Needs KydlCore 1.2.0 or newer and no longer needs Jotunn. The version check when joining a server and the server admin setting "Active for everyone" now go through KydlCore.
+- Debug log (`[DebugLog] Enable`): shows the values behind every step (target, distances, materials, messages), and every error names its exception; per-frame lines are throttled, so the log stays readable and the game does not slow down.
+
+### Docs
+- FAQ files (multiplayer, troubleshooting, how-to, gamepad); the README is shorter and lists the gamepad setting.
+
+### Testing
+- Unit tests: 36 passed. Integration tests: 49 passed.
+- Property-based tests (FsCheck, included in the unit tests above): 3 property checks with generated inputs.
+- Coverage of the testable code: 100%. Mutation testing (Stryker): 97.6% of the mutants are caught by the tests.
+- Performance benchmarks (BenchmarkDotNet): 3.
+- Static analysis (SonarQube): no Medium or High issues.
+- In game with DrakesTestLab: the full suite of 4 tests per run, run 3 times in a row on the release build, all green (the release requirement).
 
 ## 2.0.1
 

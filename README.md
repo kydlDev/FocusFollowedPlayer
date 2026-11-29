@@ -33,16 +33,17 @@ If you used version 1.0.0 your settings are taken over from `kydldev.FocusFollow
 * **ShowHealthOfAllPlayers** (default OFF) - OFF: while you follow somebody (and they are online) the health bars of all other players are hidden. ON: every health bar is shown as usual. With nobody followed nothing is hidden either way.
 * **FollowedPlayer** (default empty) - name of the followed player. Set it with the Players tab; empty = nobody.
 * **ToggleKey** (default F8) - turns the mod on / off for you (same as Enable Mod). It is ignored while typing, in the menus or in the KY hub.
+* **TogglePad** (default LT + LB + X) - the same on a gamepad: hold LT and LB, press X. `None` = no gamepad way. Controller support is offered, but it has not been tested with a real controller yet (only with simulated button presses in the test lab).
 * **ForcePublicPosition** (default ON) - ask the followed player (must have this mod) to turn their map position sharing ON. Their mod turns it OFF again about 20 seconds after the last follower stopped (or as soon as they set AllowFollowAndShare to OFF). Sharing that a player switched on or off themselves is never touched.
 * **AllowFollowAndShare** (default ON) - ON: other players can follow you and turn your map position sharing on. OFF: nobody can follow you, your map position is never forced, your portal alerts are not sent.
 
 ### [Server]
 
-* **Enable** (default ON) - server admin setting: OFF = no hiding, no glow, no arrow, no follow requests for anybody on the server. Admin-only and synced to all clients; admins (and the host / the player in single-player) can change it in the Options tab or the config manager (F1), everybody else sees it locked. Only the machine that owns it (dedicated server, host, single-player) writes it to disk.
+* **Active for everyone** (in `[Server]`, default ON) - server admin setting: OFF = no hiding, no glow, no arrow, no follow requests for anybody on the server. Admin-only and synced to all clients; admins (and the host / the player in single-player) can change it in the Options tab or the config manager (F1), everybody else sees it locked. Only the machine that owns it (dedicated server, host, single-player) writes it to disk.
 
 ### [Glow]
 
-* **Enable** (default ON) - glowing outline around the followed player.
+* **Enable Glow** (in `[General]`, default ON) - glowing outline around the followed player.
 * **Color** (default `#00FFFFFF`) - outline colour, RGBA hex.
 * **Intensity** (0.1 - 1, default 0.5) - brightness of the glow; it also applies to the arrow, whichever arrow colour is used.
 * **WidthPixels** (0.5 - 12, default 2) - outline thickness in screen pixels.
@@ -53,7 +54,7 @@ If you used version 1.0.0 your settings are taken over from `kydldev.FocusFollow
 
 ### [Arrow]
 
-* **Enable** (default ON) - arrow pointing to the followed player when far away.
+* **Enable Arrow** (in `[General]`, default ON) - arrow pointing to the followed player when far away.
 * **UseGlowColor** (default ON) - the arrow uses the glow colour; OFF: it uses Arrow Color.
 * **Color** (default `#FF8000FF`) - arrow colour when UseGlowColor is OFF, RGBA hex.
 * **MinDistance** (25 - 200 m, default 100) - the arrow only shows beyond this distance.
@@ -67,7 +68,7 @@ If you used version 1.0.0 your settings are taken over from `kydldev.FocusFollow
 
 When a player takes a portal, their mod broadcasts the portal's name ("(unnamed portal)" if empty).
 
-* **Enable** (default ON) - show a text on the right side of the screen when the followed player takes a portal (needs this mod on their side). The portal also appears on the player's row in the Players tab until **you** take a portal with the same name; it is cleared when you leave the world.
+* **Enable Notifications** (in `[General]`, default ON) - show a text on the right side of the screen when the followed player takes a portal (needs this mod on their side). The portal also appears on the player's row in the Players tab until **you** take a portal with the same name; it is cleared when you leave the world.
 * **DistanceFromRightEdge** (0 - 800 px, default 30) - distance from the right screen edge, in 1920x1080 reference pixels (scales with the screen).
 * **HeightOnScreen** (0 - 100 %, default 30) - vertical position, % of the screen height from the top.
 * **TextSize** (12 - 40, default 20) - notification text size.
