@@ -84,7 +84,7 @@ public class Plugin : BaseUnityPlugin
             if (Player.m_localPlayer == null) { if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Update:86", 2d)) ModLog.Every("Plugin.Update:86", 2d, $"Plugin.Update: returns (line 86) - when Player.m_localPlayer == null: Player.m_localPlayer={(Player.m_localPlayer)}"); return; }
             if (global::KydlCore.Features.Hub.Contracts.KyHub.IsOpen || IsTyping()) { if (RuleLog.IsOn() && ModLog.IsDue("Plugin.Update:87", 2d)) ModLog.Every("Plugin.Update:87", 2d, $"Plugin.Update: returns (line 87) - when global::KydlCore.Features.Hub.Contracts.KyHub.IsOpen || IsTyping(): KydlCore.Features.Hub.Contracts.KyHub.IsOpen={(global::KydlCore.Features.Hub.Contracts.KyHub.IsOpen)}"); return; }
 
-            if (ModSettings.ToggleKey.Value.IsDown())
+            if (ModSettings.ToggleKey.Value.IsDown() || ModSettings.TogglePad.Down())
             {
                 ModSettings.Enabled.Value = !ModSettings.Enabled.Value;
                 ModLog.Verbose("Plugin: toggle key pressed -> EnableMod=" + ModSettings.Enabled.Value);

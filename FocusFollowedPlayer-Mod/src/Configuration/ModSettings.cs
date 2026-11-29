@@ -30,6 +30,8 @@ internal static class ModSettings
     public static ConfigEntry<bool> ShowHealthOfAllPlayers;  // OFF (default): only the followed player keeps a health bar
     public static ConfigEntry<string> FollowedPlayer;        // an action, not a setting: hidden in the hub
     public static ConfigEntry<KeyboardShortcut> ToggleKey;
+    /// Gamepad combo (KydlCore D-177) for the same switch as ToggleKey. "None" = off.
+    public static KyPadCombo TogglePad;
     public static ConfigEntry<bool> ForcePublicPosition;     // ask the followed player to share their map position
     public static ConfigEntry<bool> AllowFollowAndShare;     // let others follow me / force my map position on
     // [Server]
@@ -181,6 +183,7 @@ internal static class ModSettings
             new ConfigDescription("Name of the followed player. Empty = nobody followed, nothing hidden. Set it with the Players tab of the KY hub.", null, new ConfigurationManagerAttributes { Browsable = false }));
         ToggleKey = c.Bind("General", "ToggleKey", new KeyboardShortcut(KeyCode.F8),
             "Turn the mod on/off for you (same as EnableMod).");
+        TogglePad = KyPadCombo.Bind(c, "General", "TogglePad", "JoyLTrigger+JoyLBumper+JoyButtonX", "Gamepad combo: hold LT + LB and press X to turn the mod on/off for you (same as ToggleKey).");
         ForcePublicPosition = c.Bind("General", "ForcePublicPosition", true,
             "Ask the followed player (must have this mod) to turn their map position sharing ON.");
         AllowFollowAndShare = c.Bind("General", "AllowFollowAndShare", true,
