@@ -1,13 +1,13 @@
 # FocusFollowedPlayer
 
-Version 2.0.0
+Version 2.0.2
 
 Valheim BepInEx mod: follow one player, hide the other players' health bars, show a glow on the followed player and an arrow pointing at them when they are far away, and get a notification when the followed player takes a portal.
 
 ## Requirements
 
-* BepInExPack_Valheim 5.4.2351
-* **KydlCore 1.2.0** (the KY hub with the menu, the shared look, the network check; the mod manager installs it for you). No Jotunn needed.
+* BepInExPack_Valheim 5.4.2360
+* **KydlCore 1.2.0** (the KY hub with the menu, the shared look, the network check; the mod manager installs it for you).
 * **Everybody needs the mod** (server and every client, exactly the same version).
 
 ## In-game menu (KY hub, F6)
