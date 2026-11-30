@@ -4,7 +4,7 @@
   "website_url": "",
   "description": "Follow one player: hide other players' health bars, focus glow and arrow on the followed player, portal notifications",
   "dependencies": [
-    "denikson-BepInExPack_Valheim-5.4.2351",
+    "denikson-BepInExPack_Valheim-5.4.2360",
     "KydlDev-KydlCore-1.2.0"
   ]
 }
