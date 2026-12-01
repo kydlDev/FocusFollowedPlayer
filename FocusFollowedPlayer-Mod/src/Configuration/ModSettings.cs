@@ -244,7 +244,7 @@ internal static class ModSettings
         ConfigTools.ApplyCommaFix(c, savedLines);    // after every Bind: "3,5" typed by hand means 3.5, not 35
         ConfigTools.DropRemoved(c);
 
-        // Network (KydlCore 1.2.0, no Jotunn): every player needs this exact version; the [Server] admin setting is decided by the server.
+        // Network (KydlCore 1.2.0): every player needs this exact version; the [Server] admin setting is decided by the server.
         int shared = ModSync.ShareAdminOnly(c);
         ModLog.Verbose($"ModSettings.Bind: network check registered (everyone {Bootstrap.Plugin.ModVersion}), {shared} admin-only setting(s) decided by the server");
 

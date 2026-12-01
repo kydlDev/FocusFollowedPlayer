@@ -23,7 +23,7 @@ namespace FocusFollowedPlayer.Bootstrap;
 // The version here = the KydlCore version in manifest.json (a test checks it).
 [BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "1.2.0")]
 // Following changes what other players see (health bars, map position, follow requests): everybody needs the same version - KyNetwork EveryoneMustHave
-// in ModSettings.Bind (KydlCore 1.2.0, no Jotunn: MIGRATION_PLAN part 0).
+// in ModSettings.Bind (KydlCore 1.2.0, MIGRATION_PLAN part 0).
 public class Plugin : BaseUnityPlugin
 {
     /// <summary>Never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG heading (tests check it).</summary>

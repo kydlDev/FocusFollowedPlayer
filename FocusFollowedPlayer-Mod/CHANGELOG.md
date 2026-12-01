@@ -9,7 +9,7 @@
 
 ### Changed
 - The BepInExPack dependency is now 5.4.2360 (the latest on Hexium), the same as KydlCore.
-- Needs KydlCore 1.2.0 or newer and no longer needs Jotunn. The version check when joining a server and the server admin setting "Active for everyone" now go through KydlCore.
+- Needs KydlCore 1.2.0 or newer. The version check when joining a server and the server admin setting "Active for everyone" now go through KydlCore.
 - Debug log (`[DebugLog] Enable`): shows the values behind every step (target, distances, materials, messages), and every error names its exception; per-frame lines are throttled, so the log stays readable and the game does not slow down.
 
 ### Fixed
