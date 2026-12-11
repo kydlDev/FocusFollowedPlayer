@@ -31,7 +31,7 @@ public struct RangeGate
         {
             _hasState = true;
             _inside = distance <= range;
-            { var returnedAt34 = _inside; if (RuleLog.IsOn()) RuleLog.Every("RangeGate.Evaluate:34", 2d, $"RangeGate.Evaluate: returns {returnedAt34} (line 34)"); return returnedAt34; }
+            { var evaluate = _inside; if (RuleLog.IsOn()) RuleLog.Every("RangeGate.Evaluate:34", 2d, $"RangeGate.Evaluate: returns {evaluate} (line 34)"); return evaluate; }
         }
 
         float margin = Math.Min(5f, Math.Max(1f, range * 0.05f));
@@ -43,6 +43,6 @@ public struct RangeGate
         {
             _inside = true;
         }
-        { var returnedAt46 = _inside; if (RuleLog.IsOn()) RuleLog.Every("RangeGate.Evaluate:46", 2d, $"RangeGate.Evaluate: returns {returnedAt46} (line 46)"); return returnedAt46; }
+        { var evaluateResult = _inside; if (RuleLog.IsOn()) RuleLog.Every("RangeGate.Evaluate:46", 2d, $"RangeGate.Evaluate: returns {evaluateResult} (line 46)"); return evaluateResult; }
     }
 }

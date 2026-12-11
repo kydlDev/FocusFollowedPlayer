@@ -145,7 +145,7 @@ public class ArrowManager : MonoBehaviour
     {
         var f = Player.m_localPlayer.transform.forward;
         f.y = 0f;
-        { var returnedAt148 = f.sqrMagnitude < 0.0001f ? Vector3.forward : f.normalized; if (RuleLog.IsOn() && ModLog.IsDue("ArrowManager.PlayerForwardFlat:148", 2d)) ModLog.Every("ArrowManager.PlayerForwardFlat:148", 2d, $"ArrowManager.PlayerForwardFlat: returns {returnedAt148} (line 148)"); return returnedAt148; }
+        { var playerForwardFlat = f.sqrMagnitude < 0.0001f ? Vector3.forward : f.normalized; if (RuleLog.IsOn() && ModLog.IsDue("ArrowManager.PlayerForwardFlat:148", 2d)) ModLog.Every("ArrowManager.PlayerForwardFlat:148", 2d, $"ArrowManager.PlayerForwardFlat: returns {playerForwardFlat} (line 148)"); return playerForwardFlat; }
     }
 
     // ---- target ----
@@ -346,7 +346,7 @@ public class ArrowManager : MonoBehaviour
             v.Add(a); v.Add(b); v.Add(c);
             t.Add(i); t.Add(i + 1); t.Add(i + 2);
         }
-        Vector3 P(int idx, float y) { { var returnedAt350 = new Vector3(o[idx].x, y, o[idx].y); if (RuleLog.IsOn() && ModLog.IsDue("ArrowManager.BuildMesh:350", 2d)) ModLog.Every("ArrowManager.BuildMesh:350", 2d, $"ArrowManager.BuildMesh: returns {returnedAt350} (line 350)"); return returnedAt350; } }
+        Vector3 P(int idx, float y) { { var buildMesh = new Vector3(o[idx].x, y, o[idx].y); if (RuleLog.IsOn() && ModLog.IsDue("ArrowManager.BuildMesh:350", 2d)) ModLog.Every("ArrowManager.BuildMesh:350", 2d, $"ArrowManager.BuildMesh: returns {buildMesh} (line 350)"); return buildMesh; } }
 
         foreach (float y in new[] { hh, -hh })
         {
@@ -367,7 +367,7 @@ public class ArrowManager : MonoBehaviour
         m.SetTriangles(t, 0);
         m.RecalculateNormals();
         m.RecalculateBounds();
-        { var returnedAt371 = m; if (RuleLog.IsOn() && ModLog.IsDue("ArrowManager.BuildMesh:371", 2d)) ModLog.Every("ArrowManager.BuildMesh:371", 2d, $"ArrowManager.BuildMesh: returns {returnedAt371} (line 371)"); return returnedAt371; }
+        { var buildMeshResult = m; if (RuleLog.IsOn() && ModLog.IsDue("ArrowManager.BuildMesh:371", 2d)) ModLog.Every("ArrowManager.BuildMesh:371", 2d, $"ArrowManager.BuildMesh: returns {buildMeshResult} (line 371)"); return buildMeshResult; }
     }
 
     // ---- see-through arrow: the 21 edges of the arrow (top ring, bottom ring, verticals) as thin square beams ----
@@ -415,7 +415,7 @@ public class ArrowManager : MonoBehaviour
             Quad(b0, b1, b2, b3);
         }
 
-        Vector3 P(int idx, float y) { { var returnedAt420 = new Vector3(o[idx].x, y, o[idx].y); if (RuleLog.IsOn() && ModLog.IsDue("ArrowManager.BuildEdgeMesh:420", 2d)) ModLog.Every("ArrowManager.BuildEdgeMesh:420", 2d, $"ArrowManager.BuildEdgeMesh: returns {returnedAt420} (line 420)"); return returnedAt420; } }
+        Vector3 P(int idx, float y) { { var buildEdgeMesh = new Vector3(o[idx].x, y, o[idx].y); if (RuleLog.IsOn() && ModLog.IsDue("ArrowManager.BuildEdgeMesh:420", 2d)) ModLog.Every("ArrowManager.BuildEdgeMesh:420", 2d, $"ArrowManager.BuildEdgeMesh: returns {buildEdgeMesh} (line 420)"); return buildEdgeMesh; } }
 
         for (int i = 0; i < o.Length; i++)
         {
@@ -430,7 +430,7 @@ public class ArrowManager : MonoBehaviour
         m.SetTriangles(t, 0);
         m.RecalculateNormals();
         m.RecalculateBounds();
-        { var returnedAt435 = m; if (RuleLog.IsOn() && ModLog.IsDue("ArrowManager.BuildEdgeMesh:435", 2d)) ModLog.Every("ArrowManager.BuildEdgeMesh:435", 2d, $"ArrowManager.BuildEdgeMesh: returns {returnedAt435} (line 435)"); return returnedAt435; }
+        { var buildEdgeMeshResult = m; if (RuleLog.IsOn() && ModLog.IsDue("ArrowManager.BuildEdgeMesh:435", 2d)) ModLog.Every("ArrowManager.BuildEdgeMesh:435", 2d, $"ArrowManager.BuildEdgeMesh: returns {buildEdgeMeshResult} (line 435)"); return buildEdgeMeshResult; }
     }
 
     private void OnDestroy()

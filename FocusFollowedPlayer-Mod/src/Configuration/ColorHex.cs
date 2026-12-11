@@ -14,7 +14,7 @@ internal static class ColorHex
     public static string Format(int r, int g, int b)
     {
         if (RuleLog.IsOn()) RuleLog.Verbose($"ColorHex.Format(r={r}, g={g}, b={b})");
-        { var returnedAt18 = "#" + Clamp(r).ToString("X2", CultureInfo.InvariantCulture) + Clamp(g).ToString("X2", CultureInfo.InvariantCulture) + Clamp(b).ToString("X2", CultureInfo.InvariantCulture); if (RuleLog.IsOn()) RuleLog.Verbose($"ColorHex.Format: returns {returnedAt18} (line 18)"); return returnedAt18; }
+        { var format = "#" + Clamp(r).ToString("X2", CultureInfo.InvariantCulture) + Clamp(g).ToString("X2", CultureInfo.InvariantCulture) + Clamp(b).ToString("X2", CultureInfo.InvariantCulture); if (RuleLog.IsOn()) RuleLog.Verbose($"ColorHex.Format: returns {format} (line 18)"); return format; }
     }
 
     /// Reads "#RRGGBB" or "RRGGBB" (any case, spaces around are ignored). Expected outcome: false for anything else, with the channels 0.
@@ -56,6 +56,6 @@ internal static class ColorHex
     {
         if (RuleLog.IsOn()) RuleLog.Every("ColorHex.Clamp", 2d, $"ColorHex.Clamp(v={v})");
         // Stryker disable once Equality : at exactly 0 and exactly 255 both branches return the same number (equivalent mutant)
-        { var returnedAt60 = v < 0 ? 0 : (v > 255 ? 255 : v); if (RuleLog.IsOn()) RuleLog.Every("ColorHex.Clamp:60", 2d, $"ColorHex.Clamp: returns {returnedAt60} (line 60)"); return returnedAt60; }
+        { var clamp = v < 0 ? 0 : (v > 255 ? 255 : v); if (RuleLog.IsOn()) RuleLog.Every("ColorHex.Clamp:60", 2d, $"ColorHex.Clamp: returns {clamp} (line 60)"); return clamp; }
     }
 }

@@ -106,8 +106,8 @@ internal static class ModSettings
 
     public static float ArrowRange()
     {
-        if (SyncRanges.Value) { var returnedAt109 = GlowRange(); if (RuleLog.IsOn() && ModLog.IsDue("ModSettings.ArrowRange:109", 2d)) ModLog.Every("ModSettings.ArrowRange:109", 2d, $"ModSettings.ArrowRange: returns {returnedAt109} (line 109) - when SyncRanges.Value: SyncRanges.Value={SyncRanges.Value}"); return returnedAt109; }
-        { var returnedAt110 = Mathf.Clamp(ArrowMinDistance.Value, RangeMin, RangeMax); if (RuleLog.IsOn() && ModLog.IsDue("ModSettings.ArrowRange:110", 2d)) ModLog.Every("ModSettings.ArrowRange:110", 2d, $"ModSettings.ArrowRange: returns {returnedAt110} (line 110)"); return returnedAt110; }
+        if (SyncRanges.Value) { var arrowRange = GlowRange(); if (RuleLog.IsOn() && ModLog.IsDue("ModSettings.ArrowRange:109", 2d)) ModLog.Every("ModSettings.ArrowRange:109", 2d, $"ModSettings.ArrowRange: returns {arrowRange} (line 109) - when SyncRanges.Value: SyncRanges.Value={SyncRanges.Value}"); return arrowRange; }
+        { var arrowRangeResult = Mathf.Clamp(ArrowMinDistance.Value, RangeMin, RangeMax); if (RuleLog.IsOn() && ModLog.IsDue("ModSettings.ArrowRange:110", 2d)) ModLog.Every("ModSettings.ArrowRange:110", 2d, $"ModSettings.ArrowRange: returns {arrowRangeResult} (line 110)"); return arrowRangeResult; }
     }
 
     /// <summary>Glow intensity, always clamped to [GlowIntensityMin, GlowIntensityMax].</summary>
@@ -162,7 +162,7 @@ internal static class ModSettings
             bool b;
             if (dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out b))
             {
-                { var returnedAt164 = b; if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Old: returns {returnedAt164} (line 164)"); return returnedAt164; }
+                { var oldResult = b; if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Old: returns {oldResult} (line 164)"); return oldResult; }
             }
         }
 

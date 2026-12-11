@@ -79,7 +79,7 @@ public static class Theme
         l.style.color = color;
         l.style.whiteSpace = WhiteSpace.NoWrap;
         if (title) SetFont(l, true);
-        { var returnedAt82 = l; if (RuleLog.IsOn() && ModLog.IsDue("Theme.MakeLabel:82", 2d)) ModLog.Every("Theme.MakeLabel:82", 2d, $"Theme.MakeLabel: returns {returnedAt82} (line 82)"); return returnedAt82; }
+        { var makeLabel = l; if (RuleLog.IsOn() && ModLog.IsDue("Theme.MakeLabel:82", 2d)) ModLog.Every("Theme.MakeLabel:82", 2d, $"Theme.MakeLabel: returns {makeLabel} (line 82)"); return makeLabel; }
     }
 
     // ---------- fonts ----------

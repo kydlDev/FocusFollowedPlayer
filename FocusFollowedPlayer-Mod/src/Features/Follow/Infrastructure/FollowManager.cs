@@ -31,12 +31,12 @@ public static class FollowManager
 
         var name = p.GetPlayerName();
         bool hide = name != followed;
-        if (!FFLog.IsVerbose) { var returnedAt33 = hide; if (RuleLog.IsOn() && ModLog.IsDue("FollowManager.ShouldHide:33", 2d)) ModLog.Every("FollowManager.ShouldHide:33", 2d, $"FollowManager.ShouldHide: returns {returnedAt33} (line 33) - when !FFLog.IsVerbose: FFLog.IsVerbose={FFLog.IsVerbose}"); return returnedAt33; }   // avoid per-frame string building when not logging
+        if (!FFLog.IsVerbose) { var shouldHide = hide; if (RuleLog.IsOn() && ModLog.IsDue("FollowManager.ShouldHide:33", 2d)) ModLog.Every("FollowManager.ShouldHide:33", 2d, $"FollowManager.ShouldHide: returns {shouldHide} (line 33) - when !FFLog.IsVerbose: FFLog.IsVerbose={FFLog.IsVerbose}"); return shouldHide; }   // avoid per-frame string building when not logging
         if (hide)
             FFLog.Every("hide:" + name, 10f, "ShouldHide: hiding health bar of '" + name + "' (following '" + followed + "')");
         else
             FFLog.Every("keep:" + name, 10f, "ShouldHide: keeping health bar of followed player '" + name + "'");
-        { var returnedAt38 = hide; if (RuleLog.IsOn() && ModLog.IsDue("FollowManager.ShouldHide:38", 2d)) ModLog.Every("FollowManager.ShouldHide:38", 2d, $"FollowManager.ShouldHide: returns {returnedAt38} (line 38)"); return returnedAt38; }
+        { var shouldHideResult = hide; if (RuleLog.IsOn() && ModLog.IsDue("FollowManager.ShouldHide:38", 2d)) ModLog.Every("FollowManager.ShouldHide:38", 2d, $"FollowManager.ShouldHide: returns {shouldHideResult} (line 38)"); return shouldHideResult; }
     }
 
     // ShouldHide runs for every character every frame: look the followed player up at most twice a second.
@@ -49,7 +49,7 @@ public static class FollowManager
     {
         if (RuleLog.IsOn() && ModLog.IsDue("FollowManager.IsFollowedOnline", 2d)) ModLog.Every("FollowManager.IsFollowedOnline", 2d, $"FollowManager.IsFollowedOnline(name={name})");
         float now = Time.unscaledTime;
-        if (name == _onlineName && now < _nextOnlineCheck) { var returnedAt51 = _online; if (RuleLog.IsOn() && ModLog.IsDue("FollowManager.IsFollowedOnline:51", 2d)) ModLog.Every("FollowManager.IsFollowedOnline:51", 2d, $"FollowManager.IsFollowedOnline: returns {returnedAt51} (line 51) - when name == _onlineName && now < _nextOnlineCheck: name={name}, _onlineName={_onlineName}, now={now}, _nextOnlineCheck={_nextOnlineCheck}"); return returnedAt51; }
+        if (name == _onlineName && now < _nextOnlineCheck) { var isFollowedOnline = _online; if (RuleLog.IsOn() && ModLog.IsDue("FollowManager.IsFollowedOnline:51", 2d)) ModLog.Every("FollowManager.IsFollowedOnline:51", 2d, $"FollowManager.IsFollowedOnline: returns {isFollowedOnline} (line 51) - when name == _onlineName && now < _nextOnlineCheck: name={name}, _onlineName={_onlineName}, now={now}, _nextOnlineCheck={_nextOnlineCheck}"); return isFollowedOnline; }
 
         _onlineName = name;
         _nextOnlineCheck = now + OnlineCheckInterval;
@@ -57,7 +57,7 @@ public static class FollowManager
         if (FFLog.IsVerbose)
             FFLog.Every("followed-online", 10f, "ShouldHide: followed player '" + name + "' online=" + online);
         _online = online;
-        { var returnedAt59 = online; if (RuleLog.IsOn() && ModLog.IsDue("FollowManager.IsFollowedOnline:59", 2d)) ModLog.Every("FollowManager.IsFollowedOnline:59", 2d, $"FollowManager.IsFollowedOnline: returns {returnedAt59} (line 59)"); return returnedAt59; }
+        { var isFollowedOnlineResult = online; if (RuleLog.IsOn() && ModLog.IsDue("FollowManager.IsFollowedOnline:59", 2d)) ModLog.Every("FollowManager.IsFollowedOnline:59", 2d, $"FollowManager.IsFollowedOnline: returns {isFollowedOnlineResult} (line 59)"); return isFollowedOnlineResult; }
     }
 
     /// <summary>All other players online (server list), else the ones loaded nearby.</summary>
@@ -83,7 +83,7 @@ public static class FollowManager
         if (FFLog.IsVerbose)   // do not build the string when it would be thrown away
             FFLog.Every("names", 5f, "GetOtherPlayerNames: me='" + me + "', znet=" + (znet != null) +
                 ", fallbackToNearby=" + usedFallback + ", result=[" + string.Join(", ", result.ToArray()) + "]");
-        { var returnedAt86 = result; if (RuleLog.IsOn()) ModLog.Verbose($"FollowManager.GetOtherPlayerNames: returns {returnedAt86} (line 86)"); return returnedAt86; }
+        { var getOtherPlayerNames = result; if (RuleLog.IsOn()) ModLog.Verbose($"FollowManager.GetOtherPlayerNames: returns {getOtherPlayerNames} (line 86)"); return getOtherPlayerNames; }
     }
 
     // players who answered "I do not allow being followed" -> name -> Time.time of the answer
@@ -125,11 +125,11 @@ public static class FollowManager
         {
             if (!Online) { if (RuleLog.IsOn()) ModLog.Verbose($"PlayerStatus.Describe: returns \"offline\" (line 127) - online={Online}"); return "offline"; }
             if (Denied) { if (RuleLog.IsOn()) ModLog.Verbose($"PlayerStatus.Describe: returns \"does not allow following\" (line 128) - denied={Denied}"); return "does not allow following"; }
-            if (Distance < 0f && Source != PositionSource.None) { var returnedAt129 = Source == PositionSource.Nearby ? "nearby" : "map"; if (RuleLog.IsOn()) ModLog.Verbose($"PlayerStatus.Describe: returns {returnedAt129} (line 129) - when Distance < 0f && Source != PositionSource.None: PositionSource.None={PositionSource.None}"); return returnedAt129; }
+            if (Distance < 0f && Source != PositionSource.None) { var describe = Source == PositionSource.Nearby ? "nearby" : "map"; if (RuleLog.IsOn()) ModLog.Verbose($"PlayerStatus.Describe: returns {describe} (line 129) - when Distance < 0f && Source != PositionSource.None: PositionSource.None={PositionSource.None}"); return describe; }
             switch (Source)
             {
-                case PositionSource.Nearby: { var returnedAt132 = "nearby - " + Distance.ToString("0") + " m"; if (RuleLog.IsOn()) ModLog.Verbose($"PlayerStatus.Describe: returns {returnedAt132} (line 132)"); return returnedAt132; }
-                case PositionSource.Map:    { var returnedAt133 = "map - " + Distance.ToString("0") + " m"; if (RuleLog.IsOn()) ModLog.Verbose($"PlayerStatus.Describe: returns {returnedAt133} (line 133)"); return returnedAt133; }
+                case PositionSource.Nearby: { var describeResult = "nearby - " + Distance.ToString("0") + " m"; if (RuleLog.IsOn()) ModLog.Verbose($"PlayerStatus.Describe: returns {describeResult} (line 132)"); return describeResult; }
+                case PositionSource.Map:    { var describeValue = "map - " + Distance.ToString("0") + " m"; if (RuleLog.IsOn()) ModLog.Verbose($"PlayerStatus.Describe: returns {describeValue} (line 133)"); return describeValue; }
                 default:                    { if (RuleLog.IsOn()) ModLog.Verbose($"PlayerStatus.Describe: returns \"position hidden\" (line 134) - online={Online}, denied={Denied}"); return "position hidden"; }
             }
         }
@@ -148,7 +148,7 @@ public static class FollowManager
             st.Online = true;
             st.Source = PositionSource.Nearby;
             if (local != null) st.Distance = Vector3.Distance(local.transform.position, p.transform.position);
-            { var returnedAt152 = st; if (RuleLog.IsOn() && ModLog.IsDue("PlayerStatus.GetStatus:152", 2d)) ModLog.Every("PlayerStatus.GetStatus:152", 2d, $"PlayerStatus.GetStatus: returns {returnedAt152} (line 152)"); return returnedAt152; }
+            { var getStatus = st; if (RuleLog.IsOn() && ModLog.IsDue("PlayerStatus.GetStatus:152", 2d)) ModLog.Every("PlayerStatus.GetStatus:152", 2d, $"PlayerStatus.GetStatus: returns {getStatus} (line 152)"); return getStatus; }
         }
 
         var znet = ZNet.instance;
@@ -163,10 +163,10 @@ public static class FollowManager
                     st.Source = PositionSource.Map;
                     if (local != null) st.Distance = Vector3.Distance(local.transform.position, info.m_position);
                 }
-                { var returnedAt167 = st; if (RuleLog.IsOn() && ModLog.IsDue("PlayerStatus.GetStatus:167", 2d)) ModLog.Every("PlayerStatus.GetStatus:167", 2d, $"PlayerStatus.GetStatus: returns {returnedAt167} (line 167)"); return returnedAt167; }
+                { var getStatusResult = st; if (RuleLog.IsOn() && ModLog.IsDue("PlayerStatus.GetStatus:167", 2d)) ModLog.Every("PlayerStatus.GetStatus:167", 2d, $"PlayerStatus.GetStatus: returns {getStatusResult} (line 167)"); return getStatusResult; }
             }
         }
-        { var returnedAt170 = st; if (RuleLog.IsOn() && ModLog.IsDue("PlayerStatus.GetStatus:170", 2d)) ModLog.Every("PlayerStatus.GetStatus:170", 2d, $"PlayerStatus.GetStatus: returns {returnedAt170} (line 170)"); return returnedAt170; }
+        { var getStatusValue = st; if (RuleLog.IsOn() && ModLog.IsDue("PlayerStatus.GetStatus:170", 2d)) ModLog.Every("PlayerStatus.GetStatus:170", 2d, $"PlayerStatus.GetStatus: returns {getStatusValue} (line 170)"); return getStatusValue; }
     }
 
     public static void SetFollowed(string name)

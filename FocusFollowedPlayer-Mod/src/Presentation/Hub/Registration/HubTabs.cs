@@ -61,7 +61,7 @@ internal static class HubTabs
         gone &= RemoveTab(GlowId);
         gone &= RemoveTab(ArrowId);
         gone &= RemoveTab(AlertsId);
-        { var returnedAt65 = gone; if (RuleLog.IsOn()) ModLog.Verbose($"HubTabs.UnregisterModPage: returns {returnedAt65} (line 65)"); return returnedAt65; }
+        { var unregisterModPage = gone; if (RuleLog.IsOn()) ModLog.Verbose($"HubTabs.UnregisterModPage: returns {unregisterModPage} (line 65)"); return unregisterModPage; }
     }
 
     static bool RemoveTab(string id)

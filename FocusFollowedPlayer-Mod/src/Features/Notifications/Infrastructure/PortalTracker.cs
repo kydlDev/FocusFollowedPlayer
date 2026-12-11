@@ -30,14 +30,14 @@ public static class PortalTracker
     public static string Display(string portal)
     {
         if (RuleLog.IsOn()) ModLog.Verbose($"PortalTracker.Display(portal={portal})");
-        { var returnedAt33 = string.IsNullOrEmpty(portal) ? " (unnamed portal) " : " " + portal; if (RuleLog.IsOn()) ModLog.Verbose($"PortalTracker.Display: returns {returnedAt33} (line 33)"); return returnedAt33; }
+        { var display = string.IsNullOrEmpty(portal) ? " (unnamed portal) " : " " + portal; if (RuleLog.IsOn()) ModLog.Verbose($"PortalTracker.Display: returns {display} (line 33)"); return display; }
     }
 
     /// <summary>Notification: "Followed player {player_name} used portal " + bold "{portal_name}".</summary>
     public static string LinePrefix(string playerName)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("PortalTracker.LinePrefix", 2d)) ModLog.Every("PortalTracker.LinePrefix", 2d, $"PortalTracker.LinePrefix(playerName={playerName})");
-        { var returnedAt40 = "Followed player " + playerName + " used portal "; if (RuleLog.IsOn() && ModLog.IsDue("PortalTracker.LinePrefix:40", 2d)) ModLog.Every("PortalTracker.LinePrefix:40", 2d, $"PortalTracker.LinePrefix: returns {returnedAt40} (line 40)"); return returnedAt40; }
+        { var linePrefix = "Followed player " + playerName + " used portal "; if (RuleLog.IsOn() && ModLog.IsDue("PortalTracker.LinePrefix:40", 2d)) ModLog.Every("PortalTracker.LinePrefix:40", 2d, $"PortalTracker.LinePrefix: returns {linePrefix} (line 40)"); return linePrefix; }
     }
 
     private static void ShowLine(string playerName, string portal)
@@ -51,7 +51,7 @@ public static class PortalTracker
         if (RuleLog.IsOn()) ModLog.Verbose($"PortalTracker.TryGetPending(playerName={playerName})");
         portal = null;
         if (string.IsNullOrEmpty(playerName)) { if (RuleLog.IsOn()) ModLog.Verbose($"PortalTracker.TryGetPending: returns false (line 53) - inputs (playerName={playerName})"); return false; }
-        { var returnedAt54 = _pending.TryGetValue(playerName, out portal); if (RuleLog.IsOn()) ModLog.Verbose($"PortalTracker.TryGetPending: returns {returnedAt54} (line 54)"); return returnedAt54; }
+        { var getValue = _pending.TryGetValue(playerName, out portal); if (RuleLog.IsOn()) ModLog.Verbose($"PortalTracker.TryGetPending: returns {getValue} (line 54)"); return getValue; }
     }
 
     public static void Clear()
@@ -86,13 +86,13 @@ public static class PortalTracker
 
         s = sb.ToString().Trim();
         if (s.Length > MaxPortalNameLength) s = s.Substring(0, MaxPortalNameLength).TrimEnd();
-        { var returnedAt89 = s; if (RuleLog.IsOn() && ModLog.IsDue("PortalTracker.Sanitize:89", 2d)) ModLog.Every("PortalTracker.Sanitize:89", 2d, $"PortalTracker.Sanitize: returns {returnedAt89} (line 89)"); return returnedAt89; }
+        { var sanitize = s; if (RuleLog.IsOn() && ModLog.IsDue("PortalTracker.Sanitize:89", 2d)) ModLog.Every("PortalTracker.Sanitize:89", 2d, $"PortalTracker.Sanitize: returns {sanitize} (line 89)"); return sanitize; }
     }
 
     private static bool SameName(string a, string b)
     {
         if (RuleLog.IsOn() && ModLog.IsDue("PortalTracker.SameName", 2d)) ModLog.Every("PortalTracker.SameName", 2d, $"PortalTracker.SameName(a={a}, b={b})");
-        { var returnedAt95 = string.Equals((a ?? "").Trim(), (b ?? "").Trim(), StringComparison.OrdinalIgnoreCase); if (RuleLog.IsOn() && ModLog.IsDue("PortalTracker.SameName:95", 2d)) ModLog.Every("PortalTracker.SameName:95", 2d, $"PortalTracker.SameName: returns {returnedAt95} (line 95)"); return returnedAt95; }
+        { var sameName = string.Equals((a ?? "").Trim(), (b ?? "").Trim(), StringComparison.OrdinalIgnoreCase); if (RuleLog.IsOn() && ModLog.IsDue("PortalTracker.SameName:95", 2d)) ModLog.Every("PortalTracker.SameName:95", 2d, $"PortalTracker.SameName: returns {sameName} (line 95)"); return sameName; }
     }
 
     // ---- the LOCAL player took a portal (called from the Harmony patch) ----

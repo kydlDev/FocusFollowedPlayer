@@ -26,7 +26,7 @@ public static class ShaderProvider
 
     public static AssetBundle EnsureBundle()
     {
-        if (_bundle != null || _bundleTried) { var returnedAt30 = _bundle; if (RuleLog.IsOn() && ModLog.IsDue("ShaderProvider.EnsureBundle:30", 2d)) ModLog.Every("ShaderProvider.EnsureBundle:30", 2d, $"ShaderProvider.EnsureBundle: returns {returnedAt30} (line 30) - when _bundle != null || _bundleTried: _bundle={_bundle}, _bundleTried={_bundleTried}"); return returnedAt30; }
+        if (_bundle != null || _bundleTried) { var ensureBundle = _bundle; if (RuleLog.IsOn() && ModLog.IsDue("ShaderProvider.EnsureBundle:30", 2d)) ModLog.Every("ShaderProvider.EnsureBundle:30", 2d, $"ShaderProvider.EnsureBundle: returns {ensureBundle} (line 30) - when _bundle != null || _bundleTried: _bundle={_bundle}, _bundleTried={_bundleTried}"); return ensureBundle; }
         _bundleTried = true;
 
         try
@@ -88,7 +88,7 @@ public static class ShaderProvider
             if (ModLog.IsDue("ShaderProvider.catch:86", 5d)) ModLog.Every("ShaderProvider.catch:86", 5d, $"ShaderProvider: caught {ex.GetType().FullName}: {ex.Message} (line 86) - the step is skipped this time and tried again later");
             FFLog.Error("ShaderProvider.EnsureBundle failed", ex);
         }
-        { var returnedAt91 = _bundle; if (RuleLog.IsOn() && ModLog.IsDue("ShaderProvider.EnsureBundle:91", 2d)) ModLog.Every("ShaderProvider.EnsureBundle:91", 2d, $"ShaderProvider.EnsureBundle: returns {returnedAt91} (line 91)"); return returnedAt91; }
+        { var ensureBundleResult = _bundle; if (RuleLog.IsOn() && ModLog.IsDue("ShaderProvider.EnsureBundle:91", 2d)) ModLog.Every("ShaderProvider.EnsureBundle:91", 2d, $"ShaderProvider.EnsureBundle: returns {ensureBundleResult} (line 91)"); return ensureBundleResult; }
     }
 
     /// <summary>
@@ -102,7 +102,7 @@ public static class ShaderProvider
         var want = expected.Replace('\\', '/').ToLowerInvariant();
 
         foreach (var n in names)
-            if (n.ToLowerInvariant() == want) { var returnedAt105 = n; if (RuleLog.IsOn() && ModLog.IsDue("ShaderProvider.ResolvePath:105", 2d)) ModLog.Every("ShaderProvider.ResolvePath:105", 2d, $"ShaderProvider.ResolvePath: returns {returnedAt105} (line 105) - when n.ToLowerInvariant() == want: want={want}"); return returnedAt105; }
+            if (n.ToLowerInvariant() == want) { var resolvePath = n; if (RuleLog.IsOn() && ModLog.IsDue("ShaderProvider.ResolvePath:105", 2d)) ModLog.Every("ShaderProvider.ResolvePath:105", 2d, $"ShaderProvider.ResolvePath: returns {resolvePath} (line 105) - when n.ToLowerInvariant() == want: want={want}"); return resolvePath; }
 
         var file = Path.GetFileName(want);
         foreach (var n in names)
@@ -110,7 +110,7 @@ public static class ShaderProvider
             {
                 FFLog.Warn("ShaderProvider: asset '" + expected + "' not at expected path, using '" + n +
                     "'. Rename/move it in the Unity project (see README) and rebuild the bundle.");
-                { var returnedAt113 = n; if (RuleLog.IsOn() && ModLog.IsDue("ShaderProvider.ResolvePath:113", 2d)) ModLog.Every("ShaderProvider.ResolvePath:113", 2d, $"ShaderProvider.ResolvePath: returns {returnedAt113} (line 113)"); return returnedAt113; }
+                { var resolvePathResult = n; if (RuleLog.IsOn() && ModLog.IsDue("ShaderProvider.ResolvePath:113", 2d)) ModLog.Every("ShaderProvider.ResolvePath:113", 2d, $"ShaderProvider.ResolvePath: returns {resolvePathResult} (line 113)"); return resolvePathResult; }
             }
         { if (RuleLog.IsOn() && ModLog.IsDue("ShaderProvider.ResolvePath:115", 2d)) ModLog.Every("ShaderProvider.ResolvePath:115", 2d, $"ShaderProvider.ResolvePath: returns null (line 115) - inputs (b={b}, expected={expected})"); return null; }
     }
@@ -133,7 +133,7 @@ public static class ShaderProvider
 
             var asset = b.LoadAsset<T>(real);
             FFLog.Verbose("ShaderProvider: optional asset '" + real + "' (" + typeof(T).Name + ") -> " + (asset != null ? "loaded" : "FAILED to load"));
-            { var returnedAt136 = asset; if (RuleLog.IsOn()) ModLog.Verbose($"ShaderProvider.LoadOptional: returns {returnedAt136} (line 136)"); return returnedAt136; }
+            { var loadOptional = asset; if (RuleLog.IsOn()) ModLog.Verbose($"ShaderProvider.LoadOptional: returns {loadOptional} (line 136)"); return loadOptional; }
         }
         catch (Exception ex)
         {
@@ -145,7 +145,7 @@ public static class ShaderProvider
 
     public static Shader Get()
     {
-        if (_shader != null) { var returnedAt148 = _shader; if (RuleLog.IsOn() && ModLog.IsDue("ShaderProvider.Get:148", 2d)) ModLog.Every("ShaderProvider.Get:148", 2d, $"ShaderProvider.Get: returns {returnedAt148} (line 148) - when _shader != null: _shader={_shader}"); return returnedAt148; }
+        if (_shader != null) { var get = _shader; if (RuleLog.IsOn() && ModLog.IsDue("ShaderProvider.Get:148", 2d)) ModLog.Every("ShaderProvider.Get:148", 2d, $"ShaderProvider.Get: returns {get} (line 148) - when _shader != null: _shader={_shader}"); return get; }
         if (_shaderTried) { if (RuleLog.IsOn() && ModLog.IsDue("ShaderProvider.Get:149", 2d)) ModLog.Every("ShaderProvider.Get:149", 2d, $"ShaderProvider.Get: returns null (line 149) - when _shaderTried: _shaderTried={(_shaderTried)}"); return null; }
         _shaderTried = true;
 
@@ -175,7 +175,7 @@ public static class ShaderProvider
             if (ModLog.IsDue("ShaderProvider.catch:173", 5d)) ModLog.Every("ShaderProvider.catch:173", 5d, $"ShaderProvider: caught {ex.GetType().FullName}: {ex.Message} (line 173) - the step is skipped this time and tried again later");
             FFLog.Error("ShaderProvider.Get failed", ex);
         }
-        { var returnedAt177 = _shader; if (RuleLog.IsOn() && ModLog.IsDue("ShaderProvider.Get:177", 2d)) ModLog.Every("ShaderProvider.Get:177", 2d, $"ShaderProvider.Get: returns {returnedAt177} (line 177)"); return returnedAt177; }
+        { var getResult = _shader; if (RuleLog.IsOn() && ModLog.IsDue("ShaderProvider.Get:177", 2d)) ModLog.Every("ShaderProvider.Get:177", 2d, $"ShaderProvider.Get: returns {getResult} (line 177)"); return getResult; }
     }
 
     public static void Unload()

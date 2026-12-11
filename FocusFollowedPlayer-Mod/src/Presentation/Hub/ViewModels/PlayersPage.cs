@@ -56,6 +56,6 @@ internal static class PlayersPage
 
         // the page is rebuilt when this text changes (the status / portal cells update in place without it)
         page.State = followed + "|" + string.Join(",", names.ToArray());
-        { var returnedAt60 = page; if (RuleLog.IsOn()) ModLog.Verbose($"PlayersPage.Build: returns {returnedAt60} (line 60)"); return returnedAt60; }
+        { var build = page; if (RuleLog.IsOn()) ModLog.Verbose($"PlayersPage.Build: returns {build} (line 60)"); return build; }
     }
 }

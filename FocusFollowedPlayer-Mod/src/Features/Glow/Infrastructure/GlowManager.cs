@@ -115,7 +115,7 @@ public class GlowManager : MonoBehaviour
         // real distance + dead zone around the limit: the arrow decides the same way, so near the limit
         // neither of them flickers on/off
         float distance = Vector3.Distance(local.transform.position, target.transform.position);
-        { var returnedAt117 = _rangeGate.Evaluate(distance, ModSettings.GlowRange()); if (RuleLog.IsOn() && ModLog.IsDue("Entry.InGlowRange:117", 2d)) ModLog.Every("Entry.InGlowRange:117", 2d, $"Entry.InGlowRange: returns {returnedAt117} (line 117)"); return returnedAt117; }
+        { var evaluate = _rangeGate.Evaluate(distance, ModSettings.GlowRange()); if (RuleLog.IsOn() && ModLog.IsDue("Entry.InGlowRange:117", 2d)) ModLog.Every("Entry.InGlowRange:117", 2d, $"Entry.InGlowRange: returns {evaluate} (line 117)"); return evaluate; }
     }
 
     private void SetClonesEnabled(bool on)
@@ -135,7 +135,7 @@ public class GlowManager : MonoBehaviour
         if (RuleLog.IsOn() && ModLog.IsDue("Entry.NameOf", 2d)) ModLog.Every("Entry.NameOf", 2d, $"Entry.NameOf(c={c})");
         if (c == null) { if (RuleLog.IsOn() && ModLog.IsDue("Entry.NameOf:135", 2d)) ModLog.Every("Entry.NameOf:135", 2d, $"Entry.NameOf: returns \"<none>\" (line 135) - inputs (c={c})"); return "<none>"; }
         var p = c as Player;
-        { var returnedAt137 = p != null ? p.GetPlayerName() : c.name; if (RuleLog.IsOn() && ModLog.IsDue("Entry.NameOf:137", 2d)) ModLog.Every("Entry.NameOf:137", 2d, $"Entry.NameOf: returns {returnedAt137} (line 137)"); return returnedAt137; }
+        { var nameOf = p != null ? p.GetPlayerName() : c.name; if (RuleLog.IsOn() && ModLog.IsDue("Entry.NameOf:137", 2d)) ModLog.Every("Entry.NameOf:137", 2d, $"Entry.NameOf: returns {nameOf} (line 137)"); return nameOf; }
     }
 
     // ---- target ----
@@ -147,13 +147,13 @@ public class GlowManager : MonoBehaviour
 
         // cached target only while it is still the followed player (else the old glow lingers after switching/stopping)
         var cached = _target as Player;
-        if (cached != null && Time.time < _nextFind && cached.GetPlayerName() == name) { var returnedAt150 = cached; if (RuleLog.IsOn() && ModLog.IsDue("Entry.FindTarget:150", 2d)) ModLog.Every("Entry.FindTarget:150", 2d, $"Entry.FindTarget: returns {returnedAt150} (line 150) - when cached != null && Time.time < _nextFind && cached.GetPlayerName() == name: cached={cached}, Time.time={Time.time}, _nextFind={_nextFind}, name={name}"); return returnedAt150; }
+        if (cached != null && Time.time < _nextFind && cached.GetPlayerName() == name) { var findTarget = cached; if (RuleLog.IsOn() && ModLog.IsDue("Entry.FindTarget:150", 2d)) ModLog.Every("Entry.FindTarget:150", 2d, $"Entry.FindTarget: returns {findTarget} (line 150) - when cached != null && Time.time < _nextFind && cached.GetPlayerName() == name: cached={cached}, Time.time={Time.time}, _nextFind={_nextFind}, name={name}"); return findTarget; }
         _nextFind = Time.time + FindInterval;
 
         foreach (var p in Player.GetAllPlayers())
         {
             if (p == null || p == Player.m_localPlayer) continue;
-            if (p.GetPlayerName() == name) { var returnedAt156 = p; if (RuleLog.IsOn() && ModLog.IsDue("Entry.FindTarget:156", 2d)) ModLog.Every("Entry.FindTarget:156", 2d, $"Entry.FindTarget: returns {returnedAt156} (line 156) - when p.GetPlayerName() == name: name={name}"); return returnedAt156; }
+            if (p.GetPlayerName() == name) { var findTargetResult = p; if (RuleLog.IsOn() && ModLog.IsDue("Entry.FindTarget:156", 2d)) ModLog.Every("Entry.FindTarget:156", 2d, $"Entry.FindTarget: returns {findTargetResult} (line 156) - when p.GetPlayerName() == name: name={name}"); return findTargetResult; }
         }
 
         if (FFLog.IsVerbose) FFLog.Every("glow-notloaded", 15f, "Glow: followed player '" + name + "' is not loaded nearby, no glow");

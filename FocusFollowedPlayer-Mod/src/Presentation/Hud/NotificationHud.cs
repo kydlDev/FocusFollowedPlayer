@@ -180,7 +180,7 @@ public class NotificationHud : MonoBehaviour
         row.Add(normal);
         row.Add(strong);
         labels = new[] { normal, strong };
-        { var returnedAt182 = box; if (RuleLog.IsOn() && ModLog.IsDue("Msg.MakeBox:182", 2d)) ModLog.Every("Msg.MakeBox:182", 2d, $"Msg.MakeBox: returns {returnedAt182} (line 182)"); return returnedAt182; }
+        { var makeBox = box; if (RuleLog.IsOn() && ModLog.IsDue("Msg.MakeBox:182", 2d)) ModLog.Every("Msg.MakeBox:182", 2d, $"Msg.MakeBox: returns {makeBox} (line 182)"); return makeBox; }
     }
 
     private void OnDestroy()

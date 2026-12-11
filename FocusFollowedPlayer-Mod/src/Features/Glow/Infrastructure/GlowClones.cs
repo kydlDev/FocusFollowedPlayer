@@ -65,7 +65,7 @@ internal static class GlowClones
         clone.reflectionProbeUsage = ReflectionProbeUsage.Off;
         clone.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
         clone.enabled = src.enabled;
-        { var returnedAt326 = clone; if (RuleLog.IsOn() && ModLog.IsDue("Entry.CreateClone:326", 2d)) ModLog.Every("Entry.CreateClone:326", 2d, $"Entry.CreateClone: returns {returnedAt326} (line 326)"); return returnedAt326; }
+        { var createClone = clone; if (RuleLog.IsOn() && ModLog.IsDue("Entry.CreateClone:326", 2d)) ModLog.Every("Entry.CreateClone:326", 2d, $"Entry.CreateClone: returns {createClone} (line 326)"); return createClone; }
     }
 
     internal static void Apply(SkinnedMeshRenderer c, SkinnedMeshRenderer s, Transform[] sb, bool bonesChanged)
