@@ -154,6 +154,9 @@ public static class PublicPositionSync
             ZRoutedRpc.instance.InvokeRoutedRPC(info.m_characterID.UserID, RpcName, wantPublic);
         }
 
-        ModLog.Every("PublicPositionSync.Ping", RuleLog.StatusSeconds, $"PublicPositionSync.Ping: '{name}'");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("PublicPositionSync.Ping", RuleLog.StatusSeconds, $"PublicPositionSync.Ping: '{name}'");
+        }
     }
 }

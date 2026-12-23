@@ -60,13 +60,19 @@ public class NotificationHud : MonoBehaviour
         }
         catch (InvalidOperationException ex)
         {
-            ModLog.Every("NotificationHud.caught", RuleLog.StatusSeconds,
-                $"NotificationHud.Update: caught {ex.GetType().FullName}: {ex.Message} - this frame draws nothing new");
+            if (RareErrors.IsDue("NotificationHud.Update"))
+            {
+                ModLog.Error($"NotificationHud.Update: caught {ex.GetType().FullName}: {ex.Message}, " +
+                             $"skipped this time {ex.StackTrace}");
+            }
         }
         catch (NullReferenceException ex)
         {
-            ModLog.Every("NotificationHud.caught", RuleLog.StatusSeconds,
-                $"NotificationHud.Update: caught {ex.GetType().FullName}: {ex.Message} - this frame draws nothing new");
+            if (RareErrors.IsDue("NotificationHud.Update"))
+            {
+                ModLog.Error($"NotificationHud.Update: caught {ex.GetType().FullName}: {ex.Message}, " +
+                             $"skipped this time {ex.StackTrace}");
+            }
         }
     }
 
