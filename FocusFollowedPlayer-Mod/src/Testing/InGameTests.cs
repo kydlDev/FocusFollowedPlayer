@@ -5,11 +5,11 @@ using KydlCore.Common;
 namespace FocusFollowedPlayer.Testing;
 
 /// <summary>
-/// In-game tests run by the user's Kydl.GameProbe (dev tool, never a dependency: it finds this class by its NAME `InGameTests`).
-///   Startup_*  run when the main menu is reached;   World_*  run 5 s after a world is loaded; both again on GameProbe's RetestKey (PageDown).
-/// Each method: static, no parameters, returns a text starting with PASS / FAIL / SKIP and the detail with numbers + units,
-/// e.g. "FAIL: coil radius 0.900 m, expected 0.180 m". null or an exception counts as FAIL. Results land in the session report.
-/// Keep them cheap and read-only: they also run in players' games when GameProbe is installed there (it never is for players).
+///     In-game tests run by the user's Kydl.GameProbe (dev tool, never a dependency: it finds this class by its NAME
+///     `InGameTests`). Startup_* run when the main menu is reached, World_* run 5 s after a world is loaded, both again
+///     on GameProbe's RetestKey (PageDown). Each method: static, no parameters, returns a text starting with PASS /
+///     FAIL / SKIP and the detail with numbers and units. null or an exception counts as FAIL. Keep them cheap and
+///     read-only.
 /// </summary>
 internal static class InGameTests
 {
@@ -27,16 +27,21 @@ internal static class InGameTests
         if (inst == null) return "FAIL: ModInstaller.Install did not run";
         int running = 0;
         foreach (var f in inst.Features.All) if (inst.Features.IsRunning(f.Id)) running++;
-        ModLog.Verbose("InGameTests: Startup_FeaturesInstalled " + inst.Features.Count + " feature(s), " + running + " running");
-        return inst.Features.Count > 0 ? "PASS: " + inst.Features.Count + " feature(s), " + running + " running" : "FAIL: no feature registered";
+        ModLog.Verbose("InGameTests: Startup_FeaturesInstalled " + inst.Features.Count + " " +
+            "feature(s), " + running + " running");
+        return inst.Features.Count > 0 ? "PASS: " + inst.Features.Count + " feature(s), " + running + " " +
+            "running" : "FAIL: no feature registered";
     }
+
+    private const string CoreGuid = "com.kydldev.KydlCore";
 
     /// KydlCore (hard dependency, T-070) is loaded: it owns the KY hub (F6) with this mod's tabs.
     static string Startup_CoreLoaded()
     {
-        bool loaded = BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey(KydlCore.Bootstrap.Plugin.ModGuid);
+        bool loaded = BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey(CoreGuid);
         ModLog.Verbose("InGameTests: Startup_CoreLoaded " + loaded);
-        return loaded ? "PASS: " + KydlCore.Bootstrap.Plugin.ModGuid + " is loaded" : "FAIL: " + KydlCore.Bootstrap.Plugin.ModGuid + " is not loaded (this mod requires it)";
+        return loaded ? "PASS: " + CoreGuid + " is loaded" : "FAIL: " + CoreGuid + " is not loaded (this mod " +
+            "requires it)";
     }
 
     /// The local player exists once a world is loaded (example of a World_ test; replace with the mod's own checks).
@@ -44,6 +49,7 @@ internal static class InGameTests
     {
         var p = Player.m_localPlayer;
         ModLog.Verbose("InGameTests: World_PlayerPresent player " + (p != null ? p.GetPlayerName() : "null"));
-        return p != null ? "PASS: " + p.GetPlayerName() + " at " + p.transform.position.ToString("F1") : "FAIL: no local player 5 s after the world loaded";
+        return p != null ? "PASS: " + p.GetPlayerName() + " at " + p.transform.position.ToString("F1") : "FAIL: no " +
+            "local player 5 s after the world loaded";
     }
 }

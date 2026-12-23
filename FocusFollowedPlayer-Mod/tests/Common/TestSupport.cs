@@ -4,7 +4,8 @@ using System.Reflection;
 
 namespace FocusFollowedPlayer.Tests;
 
-/// <summary>Where things are, found by walking up from the test assembly to the folder that holds Directory.Build.props.</summary>
+/// <summary>Where things are, found by walking up from the test assembly to the folder that holds
+/// Directory.Build.props.</summary>
 internal static class TestPaths
 {
     static string _testsRoot;
@@ -17,7 +18,8 @@ internal static class TestPaths
             if (_testsRoot != null) return _testsRoot;
             var dir = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
             while (dir != null && !File.Exists(Path.Combine(dir.FullName, "Directory.Build.props"))) dir = dir.Parent;
-            if (dir == null) throw new DirectoryNotFoundException("Directory.Build.props not found above " + AppDomain.CurrentDomain.BaseDirectory);
+            if (dir == null) throw new DirectoryNotFoundException("Directory.Build.props not found " +
+                "above " + AppDomain.CurrentDomain.BaseDirectory);
             return _testsRoot = dir.FullName;
         }
     }
@@ -29,23 +31,30 @@ internal static class TestPaths
     /// src of the mod.
     public static string Src { get { return Path.Combine(ModDir, "src"); } }
     /// The TestLab suite folder of this mod.
-    public static string SuiteDir { get { return Path.Combine(TestsRoot, "TestLab", "suites", "FocusFollowedPlayer"); } }
+    public static string SuiteDir { get { return Path.Combine(TestsRoot, "TestLab", "suites", "FocusFollowedPlaye" +
+        "r"); } }
 
-    /// Game / BepInEx DLLs: the central <workspace>\Claude\ref. KYDL_REF_DIR overrides (e.g. the installed game's Managed folder).
-    public static string RefDir { get { return Env("KYDL_REF_DIR") ?? Path.GetFullPath(Path.Combine(ProjectRoot, "..", "Claude", "ref")); } }
+    /// Game / BepInEx DLLs: the central &lt;workspace&gt;\Claude\ref. KYDL_REF_DIR overrides (e.g. the installed game's
+    /// Managed folder).
+    public static string RefDir { get { return Env("KYDL_REF_DI" +
+        "R") ?? Path.GetFullPath(Path.Combine(ProjectRoot, "..", "Claude", "ref")); } }
 
     /// The built mod (the copy in assets\ is the real one, MIGRATION_PLAN A8). KYDL_MOD_DLL overrides.
-    public static string ModDll { get { return Env("KYDL_MOD_DLL") ?? Path.Combine(ModDir, "assets", "FocusFollowedPlayer.dll"); } }
+    public static string ModDll { get { return Env("KYDL_MOD_DLL") ?? Path.Combine(ModDir, "assets", "FocusFollowedPl" +
+        "ayer.dll"); } }
 
-    /// KydlCore.dll, which every mod requires: the built KydlCore next to this project (<workspace>\KydlCore). KYDL_CORE_DLL overrides.
+    /// KydlCore.dll, which every mod requires: the built KydlCore next to this project (&lt;workspace&gt;\KydlCore).
+    /// KYDL_CORE_DLL overrides.
     public static string CoreDll
     {
         get
         {
             var env = Env("KYDL_CORE_DLL");
             if (env != null) return env;
-            var spec = Path.GetFullPath(Path.Combine(ProjectRoot, "..", "KydlCore", "KydlCore-Mod", "assets", "KydlCore.dll"));
-            return File.Exists(spec) ? spec : Path.GetFullPath(Path.Combine(ProjectRoot, "..", "KydlCore", "KydlCore-Mod", "build", "KydlCore.dll"));
+            var spec = Path.GetFullPath(Path.Combine(ProjectRoot, "..", "KydlCore", "KydlCore-Mod", "assets", "KydlCo" +
+                "re.dll"));
+            return File.Exists(spec) ? spec : Path.GetFullPath(Path.Combine(ProjectRoot, "..", "KydlCore", "KydlCore-" +
+                "Mod", "build", "KydlCore.dll"));
         }
     }
 
@@ -57,8 +66,9 @@ internal static class TestPaths
 }
 
 /// <summary>
-/// Loads the built mod DLL and reaches its internal static members by reflection (the mod keeps its logic internal; production code is
-/// not changed for tests). Game assemblies are only loaded when a test touches a type that needs them.
+/// Loads the built mod DLL and reaches its internal static members by reflection (the mod keeps its logic internal;
+/// production code is not changed for tests). Game assemblies are only loaded when a test touches a type that needs
+/// them.
 /// </summary>
 internal static class ModAssembly
 {
@@ -68,10 +78,13 @@ internal static class ModAssembly
     public static Assembly Load()
     {
         if (_asm != null) return _asm;
-        if (!File.Exists(TestPaths.ModDll)) throw new FileNotFoundException("Built mod DLL not found. Build the mod first (dotnet build).", TestPaths.ModDll);
-        // test-quality run (KydlQuality=true, _agent\tools\test-quality.ps1): the mod is a project reference and Stryker mutates / instruments THAT
-        // assembly in the default load context. LoadFrom(path) can hand the tests another copy, so no mutant would ever be covered or killed.
-        if (Environment.GetEnvironmentVariable("KydlQuality") == "true") return _asm = Assembly.Load(new AssemblyName(Path.GetFileNameWithoutExtension(TestPaths.ModDll)));
+        if (!File.Exists(TestPaths.ModDll)) throw new FileNotFoundException("Built mod DLL not found. Build the mod " +
+            "first (dotnet build).", TestPaths.ModDll);
+        // test-quality run (KydlQuality=true, _agent\tools\test-quality.ps1): the mod is a project reference and
+        // Stryker mutates / instruments THAT assembly in the default load context. LoadFrom(path) can hand the tests
+        // another copy, so no mutant would ever be covered or killed.
+        if (Environment.GetEnvironmentVariable("KydlQuality") == "tru" +
+            "e") return _asm = Assembly.Load(new AssemblyName(Path.GetFileNameWithoutExtension(TestPaths.ModDll)));
         return _asm = Assembly.LoadFrom(TestPaths.ModDll);
     }
 
@@ -86,7 +99,8 @@ internal static class ModAssembly
     public static Type Type(string fullName)
     {
         var t = Load().GetType(fullName, false);
-        if (t == null && fullName.StartsWith("KydlCore.")) t = CoreAsm().GetType(fullName, false);   // shared code lives in KydlCore.dll, not in the mod DLL
+        // shared code lives in KydlCore.dll, not in the mod DLL
+        if (t == null && fullName.StartsWith("KydlCore.")) t = CoreAsm().GetType(fullName, false);
         if (t == null) throw new MissingMemberException("Type not found in the mod DLL: " + fullName);
         return t;
     }
@@ -124,7 +138,8 @@ internal static class ModAssembly
     }
 }
 
-/// Makes the test process find game / BepInEx assemblies in the ref folder, and KydlCore.dll in KydlCore's build folder, when something asks for them.
+/// Makes the test process find game / BepInEx assemblies in the ref folder, and KydlCore.dll in KydlCore's build
+/// folder, when something asks for them.
 [SetUpFixture]
 public sealed class GameAssemblyResolver
 {

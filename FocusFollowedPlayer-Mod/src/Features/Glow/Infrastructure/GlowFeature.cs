@@ -11,6 +11,16 @@ internal sealed class GlowFeature : IFeature
     internal static bool Running { get; private set; }
     public string Id { get { return FeatureId; } }
     public bool IsEnabled() { return ModSettings.FeatureOn(ModSettings.GlowEnabled); }
-    public bool Start() { Running = true;  ModLog.Verbose($"GlowFeature: started - running={Running}"); return Running; }
-    public bool Stop() {  Running = false; ModLog.Verbose($"GlowFeature: stopped - running={Running}"); return !Running; }
+    public bool Start()
+    {
+        Running = true;
+        ModLog.Verbose($"GlowFeature: started - running={Running}");
+        return Running;
+    }
+    public bool Stop()
+    {
+        Running = false;
+        ModLog.Verbose($"GlowFeature: stopped - running={Running}");
+        return !Running;
+    }
 }

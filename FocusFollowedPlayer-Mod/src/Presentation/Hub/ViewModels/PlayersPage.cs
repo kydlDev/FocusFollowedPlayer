@@ -9,53 +9,66 @@ using KydlCore.Common;
 namespace FocusFollowedPlayer.Presentation.Hub.ViewModels;
 
 /// <summary>
-/// What the hub's Players tab shows (KydlCore draws it): who is followed, and a table of the other players online with a Follow / Unfollow
-/// button, their status and the portal they took. The builder is called again every few seconds, so the list follows the players who join and leave.
+/// What the hub's Players tab shows (KydlCore draws it): who is followed, and a table of the other players online with
+/// a Follow / Unfollow button, their status and the portal they took. The builder is called again every few seconds, so
+/// the list follows the players who join and leave.
 /// </summary>
 internal static class PlayersPage
 {
-    /// <summary>Builds the page from the live game state. Expected outcome: a page (never null), also while no world is loaded.</summary>
+    /// <summary>Builds the page from the live game state. Expected outcome: a page (never null), also while no world is
+    /// loaded.</summary>
     internal static KyPage Build()
     {
         string followed = ModSettings.FollowedPlayer.Value ?? "";
         var names = new List<string>(FollowManager.GetOtherPlayerNames());
         var page = new KyPage();
 
-        var top = page.Section("Following");
+        var top = page.Section(Loc.T("focusfollowedplayer_following"));
         string pending;
-        string portalInfo = followed.Length > 0 && ModSettings.Active && PortalTracker.TryGetPending(followed, out pending)
-            ? "  |  Portal: " + PortalTracker.Display(pending) : "";
-        top.Value("Followed player", followed.Length == 0 ? "Nobody" : followed + "  (" + FollowManager.GetStatus(followed).Describe() + ")" + portalInfo);
-        if (followed.Length > 0) top.Button("Stop following", () => FollowManager.SetFollowed(""));
+        string shown = followed.Length == 0
+            ? Loc.T("focusfollowedplayer_nobody")
+            : Loc.T("focusfollowedplayer_followed_value", followed, FollowManager.GetStatus(followed).Describe());
+        if (followed.Length > 0 && ModSettings.Active && PortalTracker.TryGetPending(followed, out pending))
+        {
+            shown = Loc.T("focusfollowedplayer_followed_portal", shown, PortalTracker.Display(pending));
+        }
 
-        var online = page.Section("Players online");
+        top.Value(Loc.T("focusfollowedplayer_followed"), shown);
+        if (followed.Length > 0) top.Button(Loc.T("focusfollowedplayer_stop"), () => FollowManager.SetFollowed(""));
+
+        var online = page.Section(Loc.T("focusfollowedplayer_online"));
         if (names.Count == 0)
         {
-            online.Note("No other players online.");
+            online.Note(Loc.T("focusfollowedplayer_online_none"));
         }
         else
         {
-            var rows = new List<IList<KyCell>>();
+            var rows = new List<KyCell[]>();
             foreach (string name in names)
             {
                 string n = name;
                 bool isFollowed = n == followed;
                 string portal;
-                string portalText = ModSettings.Active && PortalTracker.TryGetPending(n, out portal) ? "Portal: " + PortalTracker.Display(portal) : "";
-                rows.Add(new List<KyCell>
+                string portalText = ModSettings.Active && PortalTracker.TryGetPending(n, out portal) ? Loc.T("focusfo" +
+                    "llowedplayer_portal", PortalTracker.Display(portal)) : "";
+                rows.Add(new[]
                 {
                     KyCell.Label(n),
                     KyCell.Label(FollowManager.GetStatus(n).Describe()),
                     KyCell.Label(portalText),
-                    KyCell.Button(isFollowed ? "Unfollow" : "Follow", () => FollowManager.SetFollowed(isFollowed ? "" : n))
+                    KyCell.Button(isFollowed ? Loc.T("focusfollowedplayer_unfollow") : Loc.T("focusfollowedplayer_fol" +
+                        "low"), () => FollowManager.SetFollowed(isFollowed ? "" : n))
                 });
             }
-            online.Table(new[] { "Player", "Status", "Portal", "" }, rows);
+            online.Table(new[] { Loc.T("focusfollowedplayer_col_player"), Loc.T("focusfollowedplayer_col_statu" +
+                "s"), Loc.T("focusfollowedplayer_col_portal"), "" }, rows);
         }
-        online.Note("Follow a player to hide the other health bars and get the glow and arrow on them. Follow again to stop.");
+        online.Note(Loc.T("focusfollowedplayer_online_note"));
 
         // the page is rebuilt when this text changes (the status / portal cells update in place without it)
         page.State = followed + "|" + string.Join(",", names.ToArray());
-        { var build = page; if (RuleLog.IsOn()) ModLog.Verbose($"PlayersPage.Build: returns {build} (line 60)"); return build; }
+        var build = page;
+        if (RuleLog.IsOn()) ModLog.Verbose($"PlayersPage.Build: returns {build}");
+        return build;
     }
 }

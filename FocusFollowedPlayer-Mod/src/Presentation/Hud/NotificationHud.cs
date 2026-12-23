@@ -1,193 +1,250 @@
+using System;
 using System.Collections.Generic;
-using FocusFollowedPlayer.Bootstrap;
 using FocusFollowedPlayer.Configuration;
-using FocusFollowedPlayer.Glow;
+using FocusFollowedPlayer.Core;
+using FocusFollowedPlayer.Portals;
 using FocusFollowedPlayer.Presentation.Hub.Registration;
+using KydlCore.Common;
+using KydlCore.Features.Hub.Contracts;
+using KydlCore.Ui;
 using UnityEngine;
 using UnityEngine.UIElements;
-using FocusFollowedPlayer.Core;
-using KydlCore.Common;
 
 namespace FocusFollowedPlayer.Gui;
 
 /// <summary>
-/// Small text notifications on the right side of the screen (UI Toolkit, own panel below the menu).
-/// Position / size / duration come from the [Notifications] config (also in the menu, "Alerts" tab).
-/// Pixel values are in the 1920x1080 reference resolution and scale with the screen (same as the menu).
+///     Small text notifications on the right side of the screen, on the shared UI panel of KydlCore (its font, colours
+///     and scaling). Position, size and duration come from the [Notifications] settings (F6, tab Alerts). Pixel values
+///     are for a screen 1080 pixels high and grow with the screen, like the menu.
 /// </summary>
 public class NotificationHud : MonoBehaviour
 {
-    private class Msg { public string Prefix; public string Bold; public float Start; public VisualElement Box; public Label[] Labels; }
-
-    private static readonly List<Msg> _msgs = new();
     private const int MaxLines = 5;
+    private const int BorderPixels = 2;
+    private const int CornerPixels = 4;
+    private const int LineGapPixels = 4;
     private const float FadeSeconds = 1f;
+    private const float PreviewOpacity = 0.6f;
+    private const float BoxPadding = 10f; // the box reaches this far beyond the text on every side
 
-    private PanelSettings _panel;
-    private GameObject _go;
-    private VisualElement _box;
-    private VisualElement _previewBox;
-    private Label[] _previewLabels;
-
-    // The UI root can be unavailable (e.g. very early / UI Toolkit not ready). Retry now and then, not every frame.
+    // the UI panel can be missing very early: try again now and then, not every frame
     private const float BuildRetrySeconds = 5f;
-    private float _nextBuildAttempt;
-    private bool _buildFailureLogged;
 
     private static readonly Color BackgroundColor = new(0.07f, 0.06f, 0.05f, 0.85f);
-    private const float BoxPadding = 10f;   // the box (background + border) reaches 10 px beyond the text on every side
+    private static readonly List<Line> Lines = new();
 
-    /// <summary>Queue a line: normal text + a bold part (drawn with the bold font). Drawn from Update.</summary>
-    public static void Show(string prefix, string bold)
-    {
-        if (RuleLog.IsOn()) ModLog.Verbose($"Msg.Show(prefix={prefix}, bold={bold})");
-        if (string.IsNullOrEmpty(prefix) && string.IsNullOrEmpty(bold)) { if (RuleLog.IsOn()) ModLog.Verbose($"Msg.Show: returns (line 44) - inputs (prefix={prefix}, bold={bold})"); return; }
-        _msgs.Add(new Msg { Prefix = prefix, Bold = bold, Start = Time.unscaledTime });
-        if (_msgs.Count > MaxLines)
-        {
-            var old = _msgs[0];
-            if (old.Box != null) old.Box.RemoveFromHierarchy();
-            _msgs.RemoveAt(0);
-        }
-        FFLog.Verbose("NotificationHud: " + prefix + bold);
-    }
+    private VisualElement _box;
+    private bool _failureLogged;
+    private float _nextBuildAttempt;
+    private Line _preview;
 
     private void Update()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("Msg.Update", 2d)) ModLog.Every("Msg.Update", 2d, $"Msg.Update() - messages={_msgs.Count}, box={(_box != null)}");
         try
         {
             bool preview = HubTabs.AlertsPreview;
-            if (_msgs.Count == 0 && !preview && _box == null) { if (RuleLog.IsOn() && ModLog.IsDue("Msg.Update:61", 2d)) ModLog.Every("Msg.Update:61", 2d, $"Msg.Update: returns (line 61) - when _msgs.Count == 0 && !preview && _box == null: _msgs.Count={(_msgs.Count)}, preview={(preview)}, _box={(_box)}"); return; }   // nothing to show, nothing built yet
-            if (!EnsureBuilt()) { if (RuleLog.IsOn() && ModLog.IsDue("Msg.Update:62", 2d)) ModLog.Every("Msg.Update:62", 2d, $"Msg.Update: returns (line 62) - UI not built yet, next try in {_nextBuildAttempt - Time.unscaledTime:0.0} s"); return; }
-
-            float dur = ModSettings.NotifyDuration.Value;
-            float size = ModSettings.NotifyFontSize.Value;
-
-            // placement: right edge distance (px) and height (% of the screen)
-            _box.style.right = ModSettings.NotifyOffsetX.Value;
-            _box.style.top = Length.Percent(ModSettings.NotifyOffsetY.Value);
-
-            for (int i = _msgs.Count - 1; i >= 0; i--)
+            bool needed = Lines.Count > 0 || preview || _box != null;
+            if (needed && EnsureBuilt())
             {
-                var m = _msgs[i];
-                float age = Time.unscaledTime - m.Start;
-                if (age > dur)
-                {
-                    if (m.Box != null) m.Box.RemoveFromHierarchy();
-                    _msgs.RemoveAt(i);
-                    continue;
-                }
-                if (m.Box == null)
-                {
-                    m.Box = MakeBox(m.Prefix, m.Bold, size, out m.Labels);
-                    _box.Add(m.Box);
-                }
-                for (int k = 0; k < m.Labels.Length; k++) m.Labels[k].style.fontSize = size;
-                m.Box.style.opacity = Mathf.Clamp01((dur - age) / FadeSeconds);
+                Place();
+                ShowLines();
+                Resize(_preview, ModSettings.NotifyFontSize.Value);
+                _preview.Box.style.display = preview ? DisplayStyle.Flex : DisplayStyle.None;
             }
 
-            // example line while the Alerts tab is open, so the position can be adjusted
-            for (int k = 0; k < _previewLabels.Length; k++) _previewLabels[k].style.fontSize = size;
-            _previewBox.style.display = preview ? DisplayStyle.Flex : DisplayStyle.None;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("NotificationHud.Update", RuleLog.StatusSeconds,
+                    $"NotificationHud.Update: {Lines.Count} line(s), preview={preview}, built={_box != null}");
+            }
         }
-        catch (System.Exception ex)
+        catch (InvalidOperationException ex)
         {
-            if (ModLog.IsDue("NotificationHud.catch:94", 5d)) ModLog.Every("NotificationHud.catch:94", 5d, $"NotificationHud: caught {ex.GetType().FullName}: {ex.Message} (line 94) - the step is skipped this time and tried again later");
-            FFLog.ErrorThrottled("NotificationHud.Update", "Notification update failed", ex);
+            ModLog.Every("NotificationHud.caught", RuleLog.StatusSeconds,
+                $"NotificationHud.Update: caught {ex.GetType().FullName}: {ex.Message} - this frame draws nothing new");
+        }
+        catch (NullReferenceException ex)
+        {
+            ModLog.Every("NotificationHud.caught", RuleLog.StatusSeconds,
+                $"NotificationHud.Update: caught {ex.GetType().FullName}: {ex.Message} - this frame draws nothing new");
+        }
+    }
+
+    private void OnDestroy()
+    {
+        ModLog.Verbose($"NotificationHud.OnDestroy: {Lines.Count} line(s), built={_box != null}");
+        Lines.Clear();
+        _box?.RemoveFromHierarchy();
+        _box = null;
+    }
+
+    /// <summary>
+    ///     Queues a line: normal text and a highlighted part. Update draws it. Expected outcome: the line is on the
+    ///     screen for the time of the settings; the oldest one goes when there are too many.
+    /// </summary>
+    public static void Show(string prefix, string bold)
+    {
+        if (string.IsNullOrEmpty(prefix) && string.IsNullOrEmpty(bold))
+        {
+            ModLog.Verbose($"NotificationHud.Show: nothing to show (prefix={prefix}, bold={bold})");
+            return;
+        }
+
+        Lines.Add(new Line(prefix, bold));
+        if (Lines.Count > MaxLines)
+        {
+            Lines[0].Box?.RemoveFromHierarchy();
+            Lines.RemoveAt(0);
+        }
+
+        ModLog.Verbose($"NotificationHud.Show: {prefix}{bold}, {Lines.Count} line(s)");
+    }
+
+    /// Distance from the right edge (pixels) and height (percent of the screen).
+    private void Place()
+    {
+        _box.style.right = ModSettings.NotifyOffsetX.Value;
+        _box.style.top = Length.Percent(ModSettings.NotifyOffsetY.Value);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("NotificationHud.Place", RuleLog.StatusSeconds,
+                $"NotificationHud.Place: right {ModSettings.NotifyOffsetX.Value}, top " +
+                    $"{ModSettings.NotifyOffsetY.Value} %");
+        }
+    }
+
+    private void ShowLines()
+    {
+        float duration = ModSettings.NotifyDuration.Value;
+        float size = ModSettings.NotifyFontSize.Value;
+        for (int i = Lines.Count - 1; i >= 0; i--)
+        {
+            Line line = Lines[i];
+            float left = duration - (Time.unscaledTime - line.Start);
+            if (left < 0f)
+            {
+                line.Box?.RemoveFromHierarchy();
+                Lines.RemoveAt(i);
+                continue;
+            }
+
+            if (line.Box == null)
+            {
+                Draw(line);
+            }
+
+            Resize(line, size);
+            line.Box.style.opacity = Mathf.Clamp01(left / FadeSeconds);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("NotificationHud.ShowLines", RuleLog.StatusSeconds,
+                $"NotificationHud.ShowLines: {Lines.Count} line(s) for {duration} s, size {size}");
         }
     }
 
     private bool EnsureBuilt()
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("Msg.EnsureBuilt", 2d)) ModLog.Every("Msg.EnsureBuilt", 2d, $"Msg.EnsureBuilt() - box={(_box != null)}, next attempt in {_nextBuildAttempt - Time.unscaledTime:0.0} s");
-        if (_box != null) { if (RuleLog.IsOn() && ModLog.IsDue("Msg.EnsureBuilt:103", 2d)) ModLog.Every("Msg.EnsureBuilt:103", 2d, $"Msg.EnsureBuilt: returns true (line 103) - when _box != null: _box={(_box)}"); return true; }
-        if (Time.unscaledTime < _nextBuildAttempt) { if (RuleLog.IsOn() && ModLog.IsDue("Msg.EnsureBuilt:104", 2d)) ModLog.Every("Msg.EnsureBuilt:104", 2d, $"Msg.EnsureBuilt: returns false (line 104) - when Time.unscaledTime < _nextBuildAttempt: Time.unscaledTime={(Time.unscaledTime)}, _nextBuildAttempt={(_nextBuildAttempt)}"); return false; }
-
-        _panel = ScriptableObject.CreateInstance<PanelSettings>();
-        _panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
-        _panel.referenceResolution = new Vector2Int(1920, 1080);
-        _panel.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
-        _panel.match = 0.5f;
-        _panel.sortingOrder = 31900;   // below the menu (32000)
-        var theme = ShaderProvider.LoadOptional<ThemeStyleSheet>("Assets/FocusFollowedPlayer/FocusFollowedPlayerTheme.tss");
-        if (theme != null) _panel.themeStyleSheet = theme;
-
-        _go = new GameObject(Plugin.ObjPrefix + "Notifications");
-        DontDestroyOnLoad(_go);
-        _go.SetActive(false);
-        var doc = _go.AddComponent<UIDocument>();
-        doc.panelSettings = _panel;
-        _go.SetActive(true);
-
-        var root = doc.rootVisualElement;
-        if (root == null)
+        if (_box == null && Time.unscaledTime >= _nextBuildAttempt)
         {
             _nextBuildAttempt = Time.unscaledTime + BuildRetrySeconds;
-            if (!_buildFailureLogged)
+            VisualElement root = KyUi.Root;
+            if (root != null)
             {
-                _buildFailureLogged = true;   // once, not on every retry
-                FFLog.Error("NotificationHud: UI Toolkit root not available, trying again every " +
-                    BuildRetrySeconds.ToString("0") + " s.");
+                Build(root);
             }
-            Destroy(_go); _go = null;
-            Destroy(_panel); _panel = null;
-            { if (RuleLog.IsOn() && ModLog.IsDue("Msg.EnsureBuilt:134", 2d)) ModLog.Every("Msg.EnsureBuilt:134", 2d, $"Msg.EnsureBuilt: returns false (line 134) - UI Toolkit root missing, retry in {BuildRetrySeconds} s"); return false; }
+            else if (!_failureLogged)
+            {
+                _failureLogged = true; // once, not on every retry
+                ModLog.Warn($"NotificationHud: the UI panel is not ready, trying again every {BuildRetrySeconds} s");
+            }
+            else
+            {
+                // told once already
+            }
         }
-        _buildFailureLogged = false;
 
-        root.style.position = Position.Absolute;
-        root.style.left = 0; root.style.top = 0; root.style.right = 0; root.style.bottom = 0;
-        root.pickingMode = PickingMode.Ignore;   // never blocks the game / the mouse
-        Theme.SetFont(root, false);
+        bool built = _box != null;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("NotificationHud.EnsureBuilt", RuleLog.StatusSeconds,
+                $"NotificationHud.EnsureBuilt: returns {built}");
+        }
 
-        _box = new VisualElement();
-        _box.pickingMode = PickingMode.Ignore;
+        return built;
+    }
+
+    private void Build(VisualElement root)
+    {
+        _box = new VisualElement { name = "ffp-notifications", pickingMode = PickingMode.Ignore };
         _box.style.position = Position.Absolute;
         _box.style.flexDirection = FlexDirection.Column;
         _box.style.alignItems = Align.FlexEnd;
-        root.Add(_box);
-
-        _previewBox = MakeBox(Portals.PortalTracker.LinePrefix("Example"), "Example Portal", ModSettings.NotifyFontSize.Value, out _previewLabels);
-        _previewBox.style.opacity = 0.6f;
-        _previewBox.style.display = DisplayStyle.None;
-        _box.Add(_previewBox);
-
-        FFLog.Verbose("NotificationHud: UI built");
-        { if (RuleLog.IsOn() && ModLog.IsDue("Msg.EnsureBuilt:156", 2d)) ModLog.Every("Msg.EnsureBuilt:156", 2d, $"Msg.EnsureBuilt: returns true (line 156) - UI built, font size {ModSettings.NotifyFontSize.Value}"); return true; }
+        root.Insert(0, _box); // below the menu
+        _preview = new Line(PortalTracker.LinePrefix(Loc.T("focusfollowedplayer_example_player")),
+            Loc.T("focusfollowedplayer_example_portal"));
+        Draw(_preview);
+        _preview.Box.style.opacity = PreviewOpacity;
+        _failureLogged = false;
+        ModLog.Verbose($"NotificationHud.Build: made, {root.childCount} element(s) on the panel");
     }
 
-    /// <summary>One notification: dark background + gold border, 10 px padding around the text.</summary>
-    private static VisualElement MakeBox(string prefix, string bold, float size, out Label[] labels)
+    /// One notification: dark background, gold border, the text on one line.
+    private void Draw(Line line)
     {
-        if (RuleLog.IsOn() && ModLog.IsDue("Msg.MakeBox", 2d)) ModLog.Every("Msg.MakeBox", 2d, $"Msg.MakeBox(prefix={prefix}, bold={bold}, size={size})");
-        var box = new VisualElement();
-        box.pickingMode = PickingMode.Ignore;
+        var box = new VisualElement { pickingMode = PickingMode.Ignore };
         box.style.backgroundColor = BackgroundColor;
-        Theme.Padding(box, BoxPadding, BoxPadding);
-        Theme.Borders(box, 2, Theme.Gold);
-        Theme.Radius(box, 4);
-        box.style.marginTop = 4;
+        box.style.flexDirection = FlexDirection.Row;
+        box.style.alignItems = Align.Center;
+        box.style.marginTop = LineGapPixels;
+        UiKit.Pad(box, BoxPadding, BoxPadding);
+        UiKit.Borders(box, BorderPixels, UiKit.Gold);
+        UiKit.Radius(box, CornerPixels);
+        line.Texts = new[]
+        {
+            UiKit.TextLabel(line.Prefix, TextRole.Name), UiKit.TextLabel(line.Bold, TextRole.Value)
+        };
+        foreach (Label text in line.Texts)
+        {
+            text.pickingMode = PickingMode.Ignore;
+            text.style.whiteSpace = WhiteSpace.Pre;
+            box.Add(text);
+        }
 
-        var row = new VisualElement();
-        row.pickingMode = PickingMode.Ignore;
-        row.style.flexDirection = FlexDirection.Row;
-        row.style.alignItems = Align.Center;
-        box.Add(row);
-
-        var normal = Theme.MakeLabel(prefix, size, Color.white);
-        var strong = Theme.MakeLabel(bold, size, Color.white, true);   // true = bold font of the bundle
-        row.Add(normal);
-        row.Add(strong);
-        labels = new[] { normal, strong };
-        { var makeBox = box; if (RuleLog.IsOn() && ModLog.IsDue("Msg.MakeBox:182", 2d)) ModLog.Every("Msg.MakeBox:182", 2d, $"Msg.MakeBox: returns {makeBox} (line 182)"); return makeBox; }
+        line.Box = box;
+        _box.Add(box);
+        ModLog.Verbose($"NotificationHud.Draw: '{line.Prefix}{line.Bold}'");
     }
 
-    private void OnDestroy()
+    private static void Resize(Line line, float size)
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"Msg.OnDestroy() - messages={_msgs.Count}, go={(_go != null)}, panel={(_panel != null)}");
-        _msgs.Clear();
-        if (_go != null) Destroy(_go);
-        if (_panel != null) Destroy(_panel);
+        foreach (Label text in line.Texts)
+        {
+            text.style.fontSize = size;
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("NotificationHud.Resize", RuleLog.StatusSeconds, $"NotificationHud.Resize: {size}");
+        }
+    }
+
+    /// One queued line and, once it is drawn, its box.
+    private sealed class Line
+    {
+        internal Line(string prefix, string bold)
+        {
+            Prefix = prefix ?? "";
+            Bold = bold ?? "";
+            Start = Time.unscaledTime;
+            ModLog.Verbose($"NotificationHud.Line: '{Prefix}{Bold}' at {Start:0.0} s");
+        }
+
+        internal string Prefix { get; }
+        internal string Bold { get; }
+        internal float Start { get; }
+        internal VisualElement Box { get; set; }
+        internal Label[] Texts { get; set; }
     }
 }

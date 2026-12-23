@@ -2,7 +2,11 @@ using BenchmarkDotNet.Attributes;
 
 namespace FocusFollowedPlayer.Benchmarks;
 
-/// <summary>The range gate is asked once per tracked creature per frame: inside, outside and the hysteresis band are the three paths.</summary>
+/// <summary>
+///     The range gate is asked by the glow and by the arrow: inside, outside and the hysteresis band are the three
+///     paths.
+/// </summary>
+// Runs: every frame
 [MemoryDiagnoser]
 public class RangeGateBenchmarks
 {

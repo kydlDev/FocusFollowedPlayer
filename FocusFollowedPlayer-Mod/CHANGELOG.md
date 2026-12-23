@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.0.3
+
+### Changed
+- Needs KydlCore 1.3.0 or newer.
+- The glow around the followed player is the shared outline of KydlCore now (`KyOutline`). Colour, width, strength and "through walls" work as before.
+- The portal notification uses the font and the colours of the KY menus and grows with the height of the screen.
+- Every text of the mod (menu, messages, settings) can be translated: KydlCore writes `config/FocusFollowedPlayer/translation/English.json` when the game starts; copy it to `German.json`, `French.json` and so on and translate the right-hand side of each line.
+- A small amount of garbage per frame is gone: no text is built for the hidden arrow any more.
+
+### Testing
+- Unit tests: 36 passed.
+- Integration tests: 59 passed.
+
 ## 2.0.2
 
 ### New

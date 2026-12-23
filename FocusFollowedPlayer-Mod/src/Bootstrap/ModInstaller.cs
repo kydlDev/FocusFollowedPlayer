@@ -11,13 +11,14 @@ using FocusFollowedPlayer.Core;
 namespace FocusFollowedPlayer.Bootstrap;
 
 /// <summary>
-/// The composition root (spec "Bootstrap"): builds the shared services (<see cref="DependencyRegistry"/>), the mod's KY hub page and every
-/// feature, and hands the features to the <see cref="FeatureRegistry"/> (MIGRATION_PLAN A4), which starts / stops each one live by
-/// its Enable switch. A new feature = one <c>Add(new XFeature(...))</c> line here.
+/// The composition root (spec "Bootstrap"): builds the shared services (<see cref="DependencyRegistry"/>), the mod's KY
+/// hub page and every feature, and hands the features to the <see cref="FeatureRegistry"/> (MIGRATION_PLAN A4), which
+/// starts / stops each one live by its Enable switch. A new feature = one <c>Add(new XFeature(...))</c> line here.
 /// </summary>
 internal sealed class ModInstaller
 {
-    /// The running installer (test hooks and Harmony patches ask it which features run). Null before Awake / after unload.
+    /// The running installer (test hooks and Harmony patches ask it which features run). Null before Awake / after
+    /// unload.
     internal static ModInstaller Current { get; private set; }
 
     readonly ConfigFile _config;
@@ -42,7 +43,8 @@ internal sealed class ModInstaller
         Add(new ArrowFeature());
         Add(new NotificationsFeature());
         bool started = Refresh();
-        ModLog.Verbose("ModInstaller: installed " + Features.Count + " feature(s), hub page " + page + ", started " + started);
+        ModLog.Verbose("ModInstaller: installed " + Features.Count + " feature(s), hub page " + page + ", " +
+            "started " + started);
         return page && started;
     }
 
@@ -62,7 +64,9 @@ internal sealed class ModInstaller
         if (!r.IsSuccess) ModLog.Warn("ModInstaller: " + r.Reason);
         bool gone = HubTabs.UnregisterModPage();
         if (Current == this) Current = null;
-        { var uninstall = r.IsSuccess && gone; if (RuleLog.IsOn()) ModLog.Verbose($"ModInstaller.Uninstall: returns {uninstall} (line 65)"); return uninstall; }
+        var uninstall = r.IsSuccess && gone;
+        if (RuleLog.IsOn()) ModLog.Verbose($"ModInstaller.Uninstall: returns {uninstall}");
+        return uninstall;
     }
 
     void Add(IFeature feature)

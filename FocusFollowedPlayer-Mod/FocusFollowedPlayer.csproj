@@ -29,4 +29,8 @@
 
 
   <Import Project="..\..\Claude\shared\Kydl.Mod.targets" />
+  <ItemGroup>
+    <!-- the mod's player texts live in the Unity project (previewed there) and are compiled into the mod from there -->
+    <Compile Include="..\FocusFollowedPlayer-Unity\Assets\FocusFollowedPlayer_UI\Runtime\*.cs" Link="UiViews\%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

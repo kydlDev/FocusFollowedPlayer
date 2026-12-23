@@ -1,0 +1,141 @@
+{
+  "name": "large-20-players",
+  "description": "Twenty other players near, one of them followed: what do the glow, the arrow and the health bar rule cost?",
+  "timeout": 240,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "FocusFollowedPlayer.arena",
+      "contains": "arena at"
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "FocusFollowedPlayer.largeBuild",
+      "args": {
+        "count": 20,
+        "metres": 8
+      },
+      "expect": "built 20"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "FocusFollowedPlayer.largeCount",
+      "expect": 20,
+      "label": "they stay in the world"
+    },
+    {
+      "do": "hook",
+      "name": "FocusFollowedPlayer.largeWatch",
+      "args": {
+        "seconds": 8
+      },
+      "expect": "watching"
+    },
+    {
+      "do": "wait",
+      "seconds": 9
+    },
+    {
+      "do": "hook",
+      "name": "FocusFollowedPlayer.largeFrame",
+      "args": {
+        "phase": "nobody followed"
+      },
+      "contains": "ms per frame",
+      "label": "nobody followed"
+    },
+    {
+      "do": "hook",
+      "name": "FocusFollowedPlayer.largeFollow",
+      "args": {
+        "name": "Tester 7"
+      },
+      "expect": "Tester 7"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "FocusFollowedPlayer.largeGlow",
+      "expect": "1 outline, visible True",
+      "label": "only the followed player glows"
+    },
+    {
+      "do": "hook",
+      "name": "FocusFollowedPlayer.largeWatch",
+      "args": {
+        "seconds": 8
+      },
+      "expect": "watching"
+    },
+    {
+      "do": "wait",
+      "seconds": 9
+    },
+    {
+      "do": "hook",
+      "name": "FocusFollowedPlayer.largeFrame",
+      "args": {
+        "phase": "one followed"
+      },
+      "contains": "ms per frame",
+      "label": "one followed"
+    },
+    {
+      "do": "hook",
+      "name": "FocusFollowedPlayer.largeFollow",
+      "args": {
+        "name": ""
+      },
+      "expect": ""
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "FocusFollowedPlayer.largeGlow",
+      "contains": "visible False",
+      "label": "the glow is gone"
+    },
+    {
+      "do": "hook",
+      "name": "FocusFollowedPlayer.largeClear",
+      "expect": "cleared 20"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "FocusFollowedPlayer"
+    }
+  ]
+}

@@ -2,7 +2,8 @@ using FocusFollowedPlayer;
 
 namespace FocusFollowedPlayer.Tests.Unit;
 
-/// <summary>RangeGate: inside / outside the range with a dead zone (5 % of the range, 1 - 5 m) so glow and arrow do not flicker at the limit.</summary>
+/// <summary>RangeGate: inside / outside the range with a dead zone (5 % of the range, 1 - 5 m) so glow and arrow do not
+/// flicker at the limit.</summary>
 [TestFixture]
 public class RangeGateTests
 {
