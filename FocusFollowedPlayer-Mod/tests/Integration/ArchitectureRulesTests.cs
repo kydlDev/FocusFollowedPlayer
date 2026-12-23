@@ -1,12 +1,12 @@
 // ArchitectureRulesTests.cs - The KydlDev spec / Architecture V2 rules, checked on the sources (MIGRATION_PLAN A3-A9,
 // B1
 
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
-using System;
 
 namespace FocusFollowedPlayer.Tests.Integration;
 

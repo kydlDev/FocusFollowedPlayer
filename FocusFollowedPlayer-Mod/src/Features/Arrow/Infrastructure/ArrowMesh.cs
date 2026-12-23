@@ -128,7 +128,7 @@ internal static class ArrowMesh
     private static Mesh Build(List<Vector3> corners, string name)
     {
         var mesh = new Mesh { name = Plugin.ObjPrefix + name };
-        var triangles = new int[corners.Count];
+        int[] triangles = new int[corners.Count];
         for (int i = 0; i < triangles.Length; i++)
         {
             triangles[i] = i;

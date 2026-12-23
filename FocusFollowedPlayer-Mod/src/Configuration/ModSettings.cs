@@ -1,6 +1,5 @@
 // ModSettings.cs - All settings in one place (user rule, every mod). PLAYER CONFIG = the BepInEx entries ...
 
-using System.Collections;
 using System.IO;
 using BepInEx;
 using BepInEx.Configuration;
@@ -48,7 +47,9 @@ internal static class ModSettings
     private const float LargestText = 40f;
     private const float ShortestNotice = 3f;
     private const float DefaultNotice = 10f;
+
     private const float LongestNotice = 30f;
+
     // [General]
     internal static ConfigEntry<bool> Enabled { get; private set; } // the whole mod, for this player
 
@@ -296,7 +297,7 @@ internal static class ModSettings
     private static void BindGeneral(ConfigFile c)
     {
         Enabled = c.Bind("General", "Enable Mod", KyMovedSettings.Old(c, true, "General", "Enable mod", "General",
-            "EnableAll"),
+                "EnableAll"),
             ConfigOrder.First("Turns the whole mod on/off for you: no health bar hiding, no glow, no arrow, you " +
                               "cannot follow anybody and nobody can follow you (follow requests are answered with " +
                               "'does not allow being followed')."));
@@ -384,7 +385,7 @@ internal static class ModSettings
     private static void BindNotifications(ConfigFile c)
     {
         NotifyPortals = c.Bind("General", "Enable Notifications", KyMovedSettings.Old(c, true, "General",
-            "Enable Notifications", "Notifications", "Enable"),
+                "Enable Notifications", "Notifications", "Enable"),
             "Show a text on the right side of the screen when the followed player takes a portal (needs this mod on " +
             "their side).");
         NotifyOffsetX = c.Bind("Notifications", "DistanceFromRightEdge", DefaultFromRight,

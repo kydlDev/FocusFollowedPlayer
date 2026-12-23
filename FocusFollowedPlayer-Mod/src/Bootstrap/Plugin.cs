@@ -2,15 +2,14 @@
 
 using System;
 using System.IO;
-using System.Reflection;
 using BepInEx;
-using BepInEx.Configuration;
 using FocusFollowedPlayer.Arrow;
 using FocusFollowedPlayer.Configuration;
 using FocusFollowedPlayer.Glow;
 using FocusFollowedPlayer.Gui;
 using FocusFollowedPlayer.Portals;
 using FocusFollowedPlayer.Ui;
+using HarmonyLib;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
 using KydlCore.Integrations.Harmony;
@@ -70,7 +69,7 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         gameObject.AddComponent<NotificationHud>();
 
         // Harmony patches live in src/Integrations/Harmony; each one asks the ModSettings whether its feature runs
-        KyPatches.ApplyAll(new HarmonyLib.Harmony(ModGuid),
+        KyPatches.ApplyAll(new Harmony(ModGuid),
             "the health bar hiding, portal alerts and follow pings may not work");
         _installer = new ModInstaller(Config);
         bool installed = _installer.Install();
@@ -113,16 +112,6 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         }
     }
 
-    /// The player's own switch, by key.
-    private static void Toggle()
-    {
-        bool on = !ModSettings.Enabled.Value;
-        ModSettings.Enabled.Value = on;
-        ModSettings.SaveAll();
-        FollowManager.Notify(Loc.T(on ? "focusfollowedplayer_on" : "focusfollowedplayer_off"));
-        ModLog.Verbose($"Plugin.Toggle: EnableMod={on}"); // not every frame
-    }
-
     private void OnDestroy()
     {
         ModLog.Verbose($"Plugin.OnDestroy: features and patches are taken back, instance={Instance != null}");
@@ -134,7 +123,7 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
     {
         try
         {
-            KyPatches.Remove(new HarmonyLib.Harmony(ModGuid));
+            KyPatches.Remove(new Harmony(ModGuid));
             ShaderProvider.Unload();
         }
         catch (InvalidOperationException ex)
@@ -145,5 +134,15 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         _installer?.Uninstall();
         _installer = null;
         ModLog.Verbose($"Plugin: destroyed, installer gone={_installer == null}");
+    }
+
+    /// The player's own switch, by key.
+    private static void Toggle()
+    {
+        bool on = !ModSettings.Enabled.Value;
+        ModSettings.Enabled.Value = on;
+        ModSettings.SaveAll();
+        FollowManager.Notify(Loc.T(on ? "focusfollowedplayer_on" : "focusfollowedplayer_off"));
+        ModLog.Verbose($"Plugin.Toggle: EnableMod={on}"); // not every frame
     }
 }

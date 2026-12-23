@@ -71,7 +71,7 @@ public static class PortalTracker
     public static void OnLocalPortalUsed(string portal)
     {
         string name = PortalName.Clean(portal);
-        List<string> found = Pending.Where(pair => PortalName.Same(pair.Value, name)).Select(pair => pair.Key).ToList();
+        var found = Pending.Where(pair => PortalName.Same(pair.Value, name)).Select(pair => pair.Key).ToList();
         found.ForEach(player => Pending.Remove(player));
         bool tell = ModSettings.Active && ModSettings.AllowFollowAndShare.Value && ZRoutedRpc.instance != null;
         ModLog.Verbose($"PortalTracker.OnLocalPortalUsed: '{name}', {found.Count} player(s) found, others told={tell}");

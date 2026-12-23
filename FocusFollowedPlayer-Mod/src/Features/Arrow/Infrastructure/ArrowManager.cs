@@ -7,6 +7,7 @@ using FocusFollowedPlayer.Glow;
 using KydlCore.Common;
 using UnityEngine;
 using UnityEngine.Rendering;
+using Object = UnityEngine.Object;
 
 namespace FocusFollowedPlayer.Arrow;
 
@@ -33,8 +34,8 @@ public class ArrowManager : MonoBehaviour
     private MeshFilter _filter;
     private GameObject _go;
     private Material _material;
-    private string _smoothedFor;
     private Vector3 _smoothed;
+    private string _smoothedFor;
     private Mesh _solid;
 
     private void LateUpdate()
@@ -235,7 +236,7 @@ public class ArrowManager : MonoBehaviour
             _go = new GameObject(Plugin.ObjPrefix + "Arrow");
             _filter = _go.AddComponent<MeshFilter>();
             _filter.sharedMesh = _solid;
-            var view = _go.AddComponent<MeshRenderer>();
+            MeshRenderer view = _go.AddComponent<MeshRenderer>();
             view.sharedMaterial = _material;
             view.shadowCastingMode = ShadowCastingMode.Off;
             view.receiveShadows = false;
@@ -289,7 +290,7 @@ public class ArrowManager : MonoBehaviour
     private void FreeAssets()
     {
         ModLog.Verbose($"ArrowManager.FreeAssets: material={_material != null}, meshes={_solid != null}");
-        foreach (UnityEngine.Object asset in new UnityEngine.Object[] { _material, _solid, _edges })
+        foreach (Object asset in new Object[] { _material, _solid, _edges })
         {
             if (asset != null)
             {
