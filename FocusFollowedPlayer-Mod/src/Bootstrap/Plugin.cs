@@ -116,8 +116,8 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         {
             if (RareErrors.IsDue("Plugin.Update"))
             {
-                ModLog.Error($"Plugin.Update: caught {ex.GetType().FullName}: {ex.Message}, " +
-                             $"skipped this time {ex.StackTrace}");
+                ModLog.Error($"Plugin.Update: caught {ex.GetType().FullName}: {ex.Message}, skipped this time " +
+                             $"{ex.StackTrace}");
             }
         }
     }

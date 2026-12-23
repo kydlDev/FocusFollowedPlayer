@@ -42,8 +42,8 @@ public static class PublicPositionSync
         {
             bool allowed = ModSettings.Enabled.Value && ModSettings.AllowFollowAndShare.Value;
             ModLog.Verbose($"PublicPositionSync.RPC_Follow: from {sender}, wants sharing={wantPublic}, " +
-                           $"allowed={allowed}, on for everyone={ModSettings.ModActive}, " +
-                           $"we share={_weTurnedSharingOn}");
+                           $"allowed={allowed}, on for everyone={ModSettings.ModActive}, we " +
+                           $"share={_weTurnedSharingOn}");
             if (ModSettings.ModActive && !allowed)
             {
                 ZRoutedRpc.instance.InvokeRoutedRPC(sender, DeniedRpcName);
@@ -68,8 +68,8 @@ public static class PublicPositionSync
         {
             if (RareErrors.IsDue("PublicPositionSync.RPC_Follow"))
             {
-                ModLog.Error($"PublicPositionSync.RPC_Follow: caught {ex.GetType().FullName}: {ex.Message}, " +
-                             $"skipped this time {ex.StackTrace}");
+                ModLog.Error($"PublicPositionSync.RPC_Follow: caught {ex.GetType().FullName}: {ex.Message}, skipped " +
+                             $"this time {ex.StackTrace}");
             }
         }
     }
@@ -87,8 +87,8 @@ public static class PublicPositionSync
         {
             if (RareErrors.IsDue("PublicPositionSync.RPC_Denied"))
             {
-                ModLog.Error($"PublicPositionSync.RPC_Denied: caught {ex.GetType().FullName}: {ex.Message}, " +
-                             $"skipped this time {ex.StackTrace}");
+                ModLog.Error($"PublicPositionSync.RPC_Denied: caught {ex.GetType().FullName}: {ex.Message}, skipped " +
+                             $"this time {ex.StackTrace}");
             }
         }
     }

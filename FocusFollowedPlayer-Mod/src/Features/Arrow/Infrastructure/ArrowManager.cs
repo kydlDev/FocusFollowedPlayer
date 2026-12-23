@@ -59,8 +59,8 @@ public class ArrowManager : MonoBehaviour
         {
             if (RareErrors.IsDue("ArrowManager.LateUpdate"))
             {
-                ModLog.Error($"ArrowManager.LateUpdate: caught {ex.GetType().FullName}: {ex.Message}, " +
-                             $"skipped this time {ex.StackTrace}");
+                ModLog.Error($"ArrowManager.LateUpdate: caught {ex.GetType().FullName}: {ex.Message}, skipped this " +
+                             $"time {ex.StackTrace}");
             }
         }
     }

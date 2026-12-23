@@ -64,8 +64,8 @@ public class NotificationHud : MonoBehaviour
         {
             if (RareErrors.IsDue("NotificationHud.Update"))
             {
-                ModLog.Error($"NotificationHud.Update: caught {ex.GetType().FullName}: {ex.Message}, " +
-                             $"skipped this time {ex.StackTrace}");
+                ModLog.Error($"NotificationHud.Update: caught {ex.GetType().FullName}: {ex.Message}, skipped this " +
+                             $"time {ex.StackTrace}");
             }
         }
     }

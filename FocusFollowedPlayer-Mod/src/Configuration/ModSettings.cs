@@ -310,8 +310,8 @@ internal static class ModSettings
         GlowMaxDistance.SettingChanged += (o, e) => SyncArrowRangeToGlow();
         Enabled.SettingChanged += (s, e) => ModLog.Info($"Config: Enable Mod = {Enabled.Value} (off: no effects)");
         bool bound = Enabled != null && DebugLog != null;
-        ModLog.Verbose($"ModSettings.Bind: returns {bound}, {shared} setting(s) decided by the server, " +
-                       $"everyone needs {Plugin.ModVersion}");
+        ModLog.Verbose($"ModSettings.Bind: returns {bound}, {shared} setting(s) decided by the server, everyone " +
+                       $"needs {Plugin.ModVersion}");
         return bound;
     }
 

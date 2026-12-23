@@ -64,8 +64,8 @@ public class GlowManager : MonoBehaviour
         {
             if (RareErrors.IsDue("GlowManager.Update"))
             {
-                ModLog.Error($"GlowManager.Update: caught {ex.GetType().FullName}: {ex.Message}, " +
-                             $"skipped this time {ex.StackTrace}");
+                ModLog.Error($"GlowManager.Update: caught {ex.GetType().FullName}: {ex.Message}, skipped this time " +
+                             $"{ex.StackTrace}");
             }
         }
     }

@@ -1,4 +1,4 @@
-// DependencyRegistry.cs - The shared services every feature gets (spec "DependencyRegistry"): built once by 
+// DependencyRegistry.cs - The shared services every feature gets (spec "DependencyRegistry"): built once by
 
 using System;
 using KydlCore.Common;

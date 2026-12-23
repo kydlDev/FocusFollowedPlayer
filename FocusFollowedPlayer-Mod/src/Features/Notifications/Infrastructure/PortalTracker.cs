@@ -93,8 +93,8 @@ public static class PortalTracker
                          player != me.GetPlayerName();
             string name = PortalName.Clean(portal); // text from another game: never shown as received
             bool show = other && ModSettings.NotifyPortals.Value && player == ModSettings.FollowedPlayer.Value;
-            ModLog.Verbose($"PortalTracker.RPC_PortalUsed: '{player}' ({sender}) took '{name}', " +
-                           $"another player={other}, shown={show}");
+            ModLog.Verbose($"PortalTracker.RPC_PortalUsed: '{player}' ({sender}) took '{name}', another " +
+                           $"player={other}, shown={show}");
             if (other)
             {
                 Pending[player] = name;
@@ -109,8 +109,8 @@ public static class PortalTracker
         {
             if (RareErrors.IsDue("PortalTracker.RPC_PortalUsed"))
             {
-                ModLog.Error($"PortalTracker.RPC_PortalUsed: caught {ex.GetType().FullName}: {ex.Message}, " +
-                             $"skipped this time {ex.StackTrace}");
+                ModLog.Error($"PortalTracker.RPC_PortalUsed: caught {ex.GetType().FullName}: {ex.Message}, skipped " +
+                             $"this time {ex.StackTrace}");
             }
         }
     }

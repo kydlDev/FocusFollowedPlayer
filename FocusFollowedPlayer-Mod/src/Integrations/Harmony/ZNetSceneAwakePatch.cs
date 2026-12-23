@@ -27,8 +27,8 @@ internal static class ZNetScene_Awake_Patch
         {
             if (RareErrors.IsDue("ZNetScene_Awake_Patch.Postfix"))
             {
-                ModLog.Error($"ZNetScene_Awake_Patch.Postfix: caught {ex.GetType().FullName}: {ex.Message}, " +
-                             $"skipped this time {ex.StackTrace}");
+                ModLog.Error($"ZNetScene_Awake_Patch.Postfix: caught {ex.GetType().FullName}: {ex.Message}, skipped " +
+                             $"this time {ex.StackTrace}");
             }
         }
     }
