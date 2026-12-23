@@ -6,6 +6,7 @@ using BepInEx;
 using BepInEx.Configuration;
 using FocusFollowedPlayer.Bootstrap;
 using KydlCore.Common;
+using KydlCore.Core;
 using UnityEngine;
 
 namespace FocusFollowedPlayer.Configuration;
@@ -147,7 +148,7 @@ internal static class ModSettings
     /// never cached.
     internal static bool FeatureOn(ConfigEntry<bool> ownEnable)
     {
-        bool on = On && (ownEnable == null || ownEnable.Value);
+        bool on = FeatureRules.IsOn(On, ownEnable == null || ownEnable.Value);
         if (RuleLog.IsOn())
         {
             ModLog.Every("ModSettings.FeatureOn", RuleLog.StatusSeconds,
