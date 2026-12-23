@@ -7,7 +7,6 @@ using BepInEx;
 using BepInEx.Configuration;
 using FocusFollowedPlayer.Arrow;
 using FocusFollowedPlayer.Configuration;
-using FocusFollowedPlayer.Core;
 using FocusFollowedPlayer.Glow;
 using FocusFollowedPlayer.Gui;
 using FocusFollowedPlayer.Portals;
@@ -45,7 +44,6 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
     /// </summary>
     internal const string ObjPrefix = "FFP_";
 
-    private ConfigReloader _cfgWatcher;
     private ModInstaller _installer;
 
     internal static Plugin Instance { get; private set; }
@@ -66,7 +64,6 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         RuleLog.Sink = ModLog.Verbose;
         // the pure code logs through ModLog (PROJECT_RULES 8, KydlCore D-103)
         RuleLog.DebugOn = () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value;
-        _cfgWatcher = new ConfigReloader(Config);
 
         gameObject.AddComponent<GlowManager>();
         gameObject.AddComponent<ArrowManager>();
@@ -78,18 +75,11 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         _installer = new ModInstaller(Config);
         bool installed = _installer.Install();
         // features + the mod's KY hub tabs (F6), started per their Enable switches
-        Config.SettingChanged += OnSettingChanged; // a player's config change switches features at once
-        ModLog.Verbose("Plugin: Awake finished (architecture " + Architecture.Tag + ", Harmony patches applied, " +
-                       "installer " + (installed ? "ok" : "had failures") + ")");
+        ModLog.Verbose("Plugin: Awake finished, installer " + (installed ? "ok" : "had failures"));
     }
 
     private void Update()
     {
-        if (_cfgWatcher != null)
-        {
-            _cfgWatcher.Tick();
-        }
-
         try
         {
             PublicPositionSync.Tick();
@@ -103,7 +93,7 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
             }
 
             bool listening = Player.m_localPlayer != null && !KyHub.IsOpen && !PlayerTyping.Now();
-            if (listening && (ModSettings.ToggleKey.Value.IsDown() || ModSettings.TogglePad.Down()))
+            if (listening && (ModSettings.ToggleKey.Pressed() || ModSettings.TogglePad.Down()))
             {
                 Toggle();
             }
@@ -142,7 +132,6 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
     /// <summary>Takes everything back: features, patches, the bundle and the file watcher.</summary>
     public void Dispose()
     {
-        Config.SettingChanged -= OnSettingChanged;
         try
         {
             KyPatches.Remove(new HarmonyLib.Harmony(ModGuid));
@@ -155,17 +144,6 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
 
         _installer?.Uninstall();
         _installer = null;
-        _cfgWatcher?.Dispose();
-        _cfgWatcher = null;
-        ModLog.Verbose($"Plugin.Dispose: watcher gone={_cfgWatcher == null}");
-    }
-
-    private void OnSettingChanged(object sender, SettingChangedEventArgs e)
-    {
-        ModLog.Verbose($"Plugin.OnSettingChanged: {e.ChangedSetting.Definition} = {e.ChangedSetting.BoxedValue}");
-        if (_installer != null)
-        {
-            _installer.Refresh();
-        }
+        ModLog.Verbose($"Plugin: destroyed, installer gone={_installer == null}");
     }
 }

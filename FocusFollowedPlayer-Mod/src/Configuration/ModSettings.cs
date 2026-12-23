@@ -54,7 +54,7 @@ internal static class ModSettings
     // off (default): only the followed player keeps a health bar
     internal static ConfigEntry<bool> ShowHealthOfAllPlayers { get; private set; }
     internal static ConfigEntry<string> FollowedPlayer { get; private set; } // an action: hidden in the hub
-    internal static ConfigEntry<KeyboardShortcut> ToggleKey { get; private set; }
+    internal static KyKey ToggleKey { get; private set; }
 
     /// Gamepad combo (KydlCore D-177) for the same switch as ToggleKey. "None" = off.
     internal static KyPadCombo TogglePad { get; private set; }
@@ -306,8 +306,8 @@ internal static class ModSettings
             new ConfigDescription("Name of the followed player. Empty = nobody followed, nothing hidden. Set it with " +
                                   "the Players tab of the KY hub.", null,
                 new ConfigurationManagerAttributes { Browsable = false }));
-        ToggleKey = c.Bind("General", "ToggleKey", new KeyboardShortcut(KeyCode.F8),
-            "Turn the mod on/off for you (same as EnableMod).");
+        ToggleKey = KyKey.Bind(c, "General", "ToggleKey", new KeyboardShortcut(KeyCode.F8),
+            "Turn the mod on/off for you (same as EnableMod)");
         TogglePad = KyPadCombo.Bind(c, "General", "TogglePad", "JoyLTrigger+JoyLBumper+JoyButtonX",
             "Turns the mod on/off for you (same as ToggleKey)");
         ForcePublicPosition = c.Bind("General", "ForcePublicPosition", true,
@@ -401,16 +401,16 @@ internal static class ModSettings
     /// Values of the earlier mod id's file that moved to another section or key.
     private static void MoveOldValues(ConfigFile c)
     {
-        ConfigMigration.Move(c, "General", "Enabled", Enabled);
-        ConfigMigration.Move(c, "Server", "ModEnabled", ModEnabled);
-        ConfigMigration.Move(c, "Hotkeys", "Toggle", ToggleKey);
-        ConfigMigration.Move(c, "Arrow", "ForcePublicPosition", ForcePublicPosition);
-        ConfigMigration.Move(c, "Privacy", "AllowFollowAndShare", AllowFollowAndShare);
-        ConfigMigration.Move(c, "Glow", "Enabled", GlowEnabled);
-        ConfigMigration.Move(c, "Range", "SyncActivationPoint", SyncRanges);
-        ConfigMigration.Move(c, "Arrow", "Enabled", ArrowEnabled);
-        ConfigMigration.Move(c, "Notifications", "PortalEnabled", NotifyPortals);
-        ConfigMigration.Move(c, "Logging", "Verbose", DebugLog);
+        KyMovedSettings.Move(c, "General", "Enabled", Enabled);
+        KyMovedSettings.Move(c, "Server", "ModEnabled", ModEnabled);
+        KyMovedSettings.Move(c, "Hotkeys", "Toggle", ToggleKey.Setting);
+        KyMovedSettings.Move(c, "Arrow", "ForcePublicPosition", ForcePublicPosition);
+        KyMovedSettings.Move(c, "Privacy", "AllowFollowAndShare", AllowFollowAndShare);
+        KyMovedSettings.Move(c, "Glow", "Enabled", GlowEnabled);
+        KyMovedSettings.Move(c, "Range", "SyncActivationPoint", SyncRanges);
+        KyMovedSettings.Move(c, "Arrow", "Enabled", ArrowEnabled);
+        KyMovedSettings.Move(c, "Notifications", "PortalEnabled", NotifyPortals);
+        KyMovedSettings.Move(c, "Logging", "Verbose", DebugLog);
         ModLog.Verbose($"ModSettings.MoveOldValues: file {c.ConfigFilePath}");
     }
 }
