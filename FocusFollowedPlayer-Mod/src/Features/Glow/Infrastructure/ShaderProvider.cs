@@ -2,8 +2,6 @@
 
 using System.IO;
 using System.Linq;
-using System.Reflection;
-using FocusFollowedPlayer.Core;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -14,8 +12,7 @@ namespace FocusFollowedPlayer.Glow;
 /// </summary>
 public static class ShaderProvider
 {
-    // the embedded resource (csproj: LogicalName) and the shader's file name in the bundle
-    private const string ResourceName = "focusfollowedplayer";
+    private const string BundleName = "focusfollowedplayer";
     private const string ShaderFile = "focusfollowedplayeroutline.shader";
 
     private static AssetBundle _bundle;
@@ -28,7 +25,7 @@ public static class ShaderProvider
         if (_shader == null && !_tried)
         {
             _tried = true;
-            _bundle = LoadBundle();
+            _bundle = KyBundles.Load(BundleName);
             _shader = _bundle != null ? Find(_bundle) : null;
             if (_shader == null)
             {
@@ -56,28 +53,6 @@ public static class ShaderProvider
         _bundle = null;
         _shader = null;
         _tried = false;
-    }
-
-    private static AssetBundle LoadBundle()
-    {
-        AssetBundle bundle = null;
-        long bytes = 0;
-        using (Stream resource = typeof(ShaderProvider).Assembly.GetManifestResourceStream(ResourceName))
-        {
-            if (resource != null)
-            {
-                // read into memory first: Unity keeps a stream open for as long as the bundle lives
-                using (var copy = new MemoryStream())
-                {
-                    resource.CopyTo(copy);
-                    bytes = copy.Length;
-                    bundle = AssetBundle.LoadFromMemory(copy.ToArray());
-                }
-            }
-        }
-
-        ModLog.Verbose($"ShaderProvider.LoadBundle: returns {bundle}, {bytes} bytes");
-        return bundle;
     }
 
     private static Shader Find(AssetBundle bundle)

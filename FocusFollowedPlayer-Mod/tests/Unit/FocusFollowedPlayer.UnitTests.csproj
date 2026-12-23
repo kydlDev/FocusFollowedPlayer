@@ -11,7 +11,6 @@
   <ItemGroup>
     <!-- shared 3D viewer (from WhipItUp, user 2026-10-27): its pure math is tested here -->
     <Compile Include="..\..\src\Configuration\ColorHex.cs" Link="Mod\ColorHex.cs" Condition="'$(KydlQuality)' != 'true'" />
-    <Compile Include="..\..\src\Core\RuleLog.cs" Link="Mod\RuleLog.cs" Condition="'$(KydlQuality)' != 'true'" />
   </ItemGroup>
   <ItemGroup>
     <!-- the mod's pure layers (Domain / Application / Execution): everything linked must compile without Unity (MIGRATION_PLAN B10) -->

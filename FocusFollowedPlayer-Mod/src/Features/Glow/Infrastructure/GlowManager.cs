@@ -2,7 +2,6 @@
 
 using System;
 using FocusFollowedPlayer.Configuration;
-using FocusFollowedPlayer.Core;
 using KydlCore.Common;
 using UnityEngine;
 

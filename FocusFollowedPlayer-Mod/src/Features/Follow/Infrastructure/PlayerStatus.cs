@@ -1,7 +1,6 @@
 // PlayerStatus.cs - Where the position of a player comes from
 
 using System.Globalization;
-using FocusFollowedPlayer.Core;
 using KydlCore.Common;
 using UnityEngine;
 

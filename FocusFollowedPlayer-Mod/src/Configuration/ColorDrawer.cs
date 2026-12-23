@@ -2,7 +2,6 @@
 
 using System.Collections.Generic;
 using BepInEx.Configuration;
-using FocusFollowedPlayer.Core;
 using KydlCore.Common;
 using UnityEngine;
 

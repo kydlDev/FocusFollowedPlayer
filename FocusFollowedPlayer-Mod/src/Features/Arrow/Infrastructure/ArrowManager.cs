@@ -3,7 +3,6 @@
 using System;
 using FocusFollowedPlayer.Bootstrap;
 using FocusFollowedPlayer.Configuration;
-using FocusFollowedPlayer.Core;
 using FocusFollowedPlayer.Glow;
 using KydlCore.Common;
 using UnityEngine;

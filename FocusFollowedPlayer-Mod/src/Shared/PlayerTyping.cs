@@ -1,6 +1,5 @@
 // PlayerTyping.cs - Is the player writing or in a menu, so that keys do not belong to the mod?
 
-using FocusFollowedPlayer.Core;
 using KydlCore.Common;
 
 namespace FocusFollowedPlayer;

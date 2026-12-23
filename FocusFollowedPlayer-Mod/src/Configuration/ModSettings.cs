@@ -5,7 +5,6 @@ using System.IO;
 using BepInEx;
 using BepInEx.Configuration;
 using FocusFollowedPlayer.Bootstrap;
-using FocusFollowedPlayer.Core;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -49,8 +48,6 @@ internal static class ModSettings
     private const float ShortestNotice = 3f;
     private const float DefaultNotice = 10f;
     private const float LongestNotice = 30f;
-    private const int PairLength = 2;
-
     // [General]
     internal static ConfigEntry<bool> Enabled { get; private set; } // the whole mod, for this player
 
@@ -264,26 +261,6 @@ internal static class ModSettings
         return range;
     }
 
-    /// The value the player had in an entry that moved (still in the file as an orphan before DropRemoved deletes it):
-    /// the first of the given (section, key, section, key, ...) pairs that holds a bool; true when there is none.
-    private static bool Old(ConfigFile c, params string[] sectionAndKey)
-    {
-        IDictionary orphans = ConfigMigration.Orphans(c);
-        bool old = true;
-        for (int i = 0; orphans != null && i + 1 < sectionAndKey.Length; i += PairLength)
-        {
-            var place = new ConfigDefinition(sectionAndKey[i], sectionAndKey[i + 1]);
-            if (orphans.Contains(place) && bool.TryParse((orphans[place] as string ?? "").Trim(), out bool value))
-            {
-                old = value;
-                break;
-            }
-        }
-
-        ModLog.Verbose($"ModSettings.Old: returns {old} for {string.Join(" ", sectionAndKey)}");
-        return old;
-    }
-
     /// Expected outcome: every player entry is bound (returns that check).
     internal static bool Bind(ConfigFile c)
     {
@@ -302,7 +279,7 @@ internal static class ModSettings
         ConfigTools.DropRemoved(c);
 
         // every player needs this exact version; the [Server] admin setting is decided by the server
-        int shared = ModSync.ShareAdminOnly(c);
+        int shared = KyNetwork.ShareAdminOnly(ModSync.Sync, c);
 
         // While both use one distance the stored arrow value follows it, so switching that off later does not bring
         // back an old distance.
@@ -317,7 +294,8 @@ internal static class ModSettings
 
     private static void BindGeneral(ConfigFile c)
     {
-        Enabled = c.Bind("General", "Enable Mod", Old(c, "General", "Enable mod", "General", "EnableAll"),
+        Enabled = c.Bind("General", "Enable Mod", KyMovedSettings.Old(c, true, "General", "Enable mod", "General",
+            "EnableAll"),
             ConfigOrder.First("Turns the whole mod on/off for you: no health bar hiding, no glow, no arrow, you " +
                               "cannot follow anybody and nobody can follow you (follow requests are answered with " +
                               "'does not allow being followed')."));
@@ -338,7 +316,7 @@ internal static class ModSettings
             "ON: other players can follow you and turn ON your map position sharing. OFF: nobody can follow you, " +
             "your map position is never forced.");
 
-        ModEnabled = c.Bind("Server", "Active for everyone", Old(c, "Server", "Enable"),
+        ModEnabled = c.Bind("Server", "Active for everyone", KyMovedSettings.Old(c, true, "Server", "Enable"),
             new ConfigDescription("Server admin setting: turns the whole mod off/on for every player on the server. " +
                                   "Only admins can change it; it is only saved on the server. [Synced with Server]",
                 null, new ConfigurationManagerAttributes { IsAdminOnly = true }));
@@ -348,8 +326,8 @@ internal static class ModSettings
 
     private static void BindGlow(ConfigFile c)
     {
-        GlowEnabled = c.Bind("General", "Enable Glow", Old(c, "General", "Enable Glow", "Glow", "Enable"), "Glowing " +
-            "outline around the followed player.");
+        GlowEnabled = c.Bind("General", "Enable Glow", KyMovedSettings.Old(c, true, "General", "Enable Glow", "Glow",
+            "Enable"), "Glowing outline around the followed player.");
         GlowColor = c.Bind("Glow", "Color", new Color(0f, 1f, 1f, 1f),
             new ConfigDescription("Outline color (any). In the config file: RGBA hex, e.g. 00FFFFFF. In the F1 menu: " +
                                   "a colour box, a hex box (#RRGGBB) and Red / Green / Blue sliders, synced both ways.",
@@ -375,8 +353,8 @@ internal static class ModSettings
 
     private static void BindArrow(ConfigFile c)
     {
-        ArrowEnabled = c.Bind("General", "Enable Arrow", Old(c, "General", "Enable Arrow", "Arrow", "Enable"), "Arrow" +
-            " pointing to the followed player when far away.");
+        ArrowEnabled = c.Bind("General", "Enable Arrow", KyMovedSettings.Old(c, true, "General", "Enable Arrow",
+            "Arrow", "Enable"), "Arrow pointing to the followed player when far away.");
         ArrowFollowGlowColor = c.Bind("Arrow", "UseGlowColor", true,
             "ON: the arrow uses the glow color. OFF: it uses Arrow > Color. The glow Intensity setting is applied to " +
             "the arrow in both cases.");
@@ -404,8 +382,8 @@ internal static class ModSettings
 
     private static void BindNotifications(ConfigFile c)
     {
-        NotifyPortals = c.Bind("General", "Enable Notifications", Old(c, "General", "Enable Notifications", "Notifica" +
-                "tions", "Enable"),
+        NotifyPortals = c.Bind("General", "Enable Notifications", KyMovedSettings.Old(c, true, "General",
+            "Enable Notifications", "Notifications", "Enable"),
             "Show a text on the right side of the screen when the followed player takes a portal (needs this mod on " +
             "their side).");
         NotifyOffsetX = c.Bind("Notifications", "DistanceFromRightEdge", DefaultFromRight,

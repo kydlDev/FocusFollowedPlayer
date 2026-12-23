@@ -3,7 +3,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using FocusFollowedPlayer.Configuration;
-using FocusFollowedPlayer.Core;
 using FocusFollowedPlayer.Portals;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;

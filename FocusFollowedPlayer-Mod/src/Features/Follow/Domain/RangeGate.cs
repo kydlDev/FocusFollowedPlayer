@@ -1,7 +1,6 @@
 // RangeGate.cs - "Is the target inside the range?" with a small dead zone around the limit. Glow and ...
 
 using System;
-using FocusFollowedPlayer.Core;
 
 namespace FocusFollowedPlayer;
 

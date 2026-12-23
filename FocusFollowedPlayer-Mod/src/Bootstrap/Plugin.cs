@@ -10,11 +10,11 @@ using FocusFollowedPlayer.Configuration;
 using FocusFollowedPlayer.Core;
 using FocusFollowedPlayer.Glow;
 using FocusFollowedPlayer.Gui;
-using FocusFollowedPlayer.Patches;
 using FocusFollowedPlayer.Portals;
 using FocusFollowedPlayer.Ui;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
+using KydlCore.Integrations.Harmony;
 
 namespace FocusFollowedPlayer.Bootstrap;
 
@@ -73,7 +73,8 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         gameObject.AddComponent<NotificationHud>();
 
         // Harmony patches live in src/Integrations/Harmony; each one asks the ModSettings whether its feature runs
-        PatchInstaller.Apply(ModGuid, typeof(Plugin).Assembly);
+        KyPatches.ApplyAll(new HarmonyLib.Harmony(ModGuid),
+            "the health bar hiding, portal alerts and follow pings may not work");
         _installer = new ModInstaller(Config);
         bool installed = _installer.Install();
         // features + the mod's KY hub tabs (F6), started per their Enable switches
@@ -144,7 +145,7 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         Config.SettingChanged -= OnSettingChanged;
         try
         {
-            PatchInstaller.Remove(ModGuid);
+            KyPatches.Remove(new HarmonyLib.Harmony(ModGuid));
             ShaderProvider.Unload();
         }
         catch (InvalidOperationException ex)

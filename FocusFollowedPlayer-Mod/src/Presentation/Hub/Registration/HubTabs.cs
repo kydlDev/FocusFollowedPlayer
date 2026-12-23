@@ -2,7 +2,6 @@
 
 using BepInEx.Configuration;
 using FocusFollowedPlayer.Bootstrap;
-using FocusFollowedPlayer.Core;
 using FocusFollowedPlayer.Presentation.Hub.ViewModels;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;

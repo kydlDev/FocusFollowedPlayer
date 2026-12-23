@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using FocusFollowedPlayer.Configuration;
-using FocusFollowedPlayer.Core;
 using FocusFollowedPlayer.Features.Notifications.Domain;
 using FocusFollowedPlayer.Gui;
 using KydlCore.Common;

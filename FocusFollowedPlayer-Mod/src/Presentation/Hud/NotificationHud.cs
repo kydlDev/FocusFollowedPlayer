@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Generic;
 using FocusFollowedPlayer.Configuration;
-using FocusFollowedPlayer.Core;
 using FocusFollowedPlayer.Portals;
 using FocusFollowedPlayer.Presentation.Hub.Registration;
 using KydlCore.Common;

@@ -1,7 +1,6 @@
 // EnemyHudPatch.cs - The health bars: EnemyHud takes a bar away when TestShow says no
 
 using System;
-using FocusFollowedPlayer.Core;
 using HarmonyLib;
 using KydlCore.Common;
 

@@ -1,6 +1,5 @@
 // FollowedPosition.cs - Where the followed player is: the loaded player object, else the map position the ...
 
-using FocusFollowedPlayer.Core;
 using KydlCore.Common;
 using UnityEngine;
 
