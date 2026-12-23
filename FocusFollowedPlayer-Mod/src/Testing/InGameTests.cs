@@ -1,3 +1,6 @@
+// InGameTests.cs - In-game tests run by the user's Kydl.GameProbe (dev tool, never a dependency: it finds ...
+
+using System.Globalization;
 using BepInEx.Bootstrap;
 using FocusFollowedPlayer.Bootstrap;
 using FocusFollowedPlayer.Configuration;
@@ -18,7 +21,7 @@ internal static class InGameTests
     private const string CoreGuid = "com.kydldev.KydlCore";
 
     /// The player config is bound and the mod is switched on.
-    private static string Startup_ConfigBound()
+    internal static string Startup_ConfigBound()
     {
         if (ModSettings.Enabled == null)
         {
@@ -29,7 +32,7 @@ internal static class InGameTests
     }
 
     /// The installer ran and the feature registry holds the mod's features (each started per its Enable switch).
-    private static string Startup_FeaturesInstalled()
+    internal static string Startup_FeaturesInstalled()
     {
         ModInstaller inst = ModInstaller.Current;
         if (inst == null)
@@ -54,7 +57,7 @@ internal static class InGameTests
     }
 
     /// KydlCore (hard dependency, T-070) is loaded: it owns the KY hub (F6) with this mod's tabs.
-    private static string Startup_CoreLoaded()
+    internal static string Startup_CoreLoaded()
     {
         bool loaded = Chainloader.PluginInfos.ContainsKey(CoreGuid);
         ModLog.Verbose("InGameTests: Startup_CoreLoaded " + loaded);
@@ -64,12 +67,12 @@ internal static class InGameTests
     }
 
     /// The local player exists once a world is loaded (example of a World_ test; replace with the mod's own checks).
-    private static string World_PlayerPresent()
+    internal static string World_PlayerPresent()
     {
         Player p = Player.m_localPlayer;
         ModLog.Verbose("InGameTests: World_PlayerPresent player " + (p != null ? p.GetPlayerName() : "null"));
         return p != null
-            ? "PASS: " + p.GetPlayerName() + " at " + p.transform.position.ToString("F1")
+            ? "PASS: " + p.GetPlayerName() + " at " + p.transform.position.ToString("F1", CultureInfo.InvariantCulture)
             : "FAIL: no local player 5 s after the world loaded";
     }
 }

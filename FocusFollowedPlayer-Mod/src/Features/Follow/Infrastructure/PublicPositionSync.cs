@@ -1,3 +1,5 @@
+// PublicPositionSync.cs - Asks the followed player's game (it needs this mod too) to turn map position sharing ...
+
 using System;
 using System.Linq;
 using FocusFollowedPlayer.Configuration;
@@ -77,8 +79,7 @@ public static class PublicPositionSync
     {
         try
         {
-            string name = ZNet.instance.GetPlayerList().Where(info => info.m_characterID.UserID == sender)
-                .Select(info => info.m_name).FirstOrDefault();
+            string name = FollowManager.NameOfSender(sender);
             ModLog.Verbose($"PublicPositionSync.RPC_Denied: from {sender} ('{name}')");
             FollowManager.MarkDenied(name);
         }
@@ -127,8 +128,8 @@ public static class PublicPositionSync
     public static void Tick()
     {
         string name = ModSettings.FollowedPlayer.Value;
-        bool ready = ModSettings.Active && !string.IsNullOrEmpty(name) && ZNet.instance != null &&
-                     ZRoutedRpc.instance != null && Player.m_localPlayer != null;
+        bool inWorld = ZNet.instance != null && ZRoutedRpc.instance != null && Player.m_localPlayer != null;
+        bool ready = inWorld && ModSettings.Active && !string.IsNullOrEmpty(name);
         if (ready && Time.time >= _nextPing)
         {
             _nextPing = Time.time + PingSeconds;

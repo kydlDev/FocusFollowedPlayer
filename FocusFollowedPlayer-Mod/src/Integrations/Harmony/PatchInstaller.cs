@@ -1,3 +1,5 @@
+// PatchInstaller.cs - Applies and removes the mod's Harmony patches (patching lives in Integrations/Harmony)
+
 using System.Reflection;
 using FocusFollowedPlayer.Core;
 using HarmonyLib;

@@ -1,3 +1,6 @@
+// PlayerStatus.cs - Where the position of a player comes from
+
+using System.Globalization;
 using FocusFollowedPlayer.Core;
 using KydlCore.Common;
 using UnityEngine;
@@ -60,7 +63,7 @@ public sealed class PlayerStatus
             string key = Source == PositionSource.Nearby
                 ? "focusfollowedplayer_status_nearby"
                 : "focusfollowedplayer_status_map";
-            text = Distance < 0f ? Loc.T(key) : Loc.T(key + "_m", Distance.ToString("0"));
+            text = Distance < 0f ? Loc.T(key) : Loc.T(key + "_m", Distance.ToString("0", CultureInfo.InvariantCulture));
         }
 
         ModLog.Verbose($"PlayerStatus.Describe: returns {text}");

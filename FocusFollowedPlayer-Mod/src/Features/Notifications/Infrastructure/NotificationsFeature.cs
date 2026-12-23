@@ -1,3 +1,5 @@
+// NotificationsFeature.cs - Portal notifications of the followed player. Gate: ...
+
 using FocusFollowedPlayer.Configuration;
 using KydlCore.Common;
 using KydlCore.Core;

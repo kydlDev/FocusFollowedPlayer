@@ -324,13 +324,13 @@ public class PatchTargetsTests
         {
             // __result, __state, __runOriginal, ...: always there
         }
-        else if (n.StartsWith("___"))
+        else if (n.StartsWith("___", StringComparison.Ordinal))
         {
             problem = HasField(original.DeclaringType, n.Substring(3))
                 ? null
                 : "field '" + n.Substring(3) + "' not found on " + original.DeclaringType.FullName;
         }
-        else if (n.StartsWith("__") && int.TryParse(n.Substring(2), out int index))
+        else if (n.StartsWith("__", StringComparison.Ordinal) && int.TryParse(n.Substring(2), out int index))
         {
             problem = index < original.Parameters.Count
                 ? null

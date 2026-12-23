@@ -1,3 +1,5 @@
+// HubTabs.cs - What this mod puts into the KY hub of KydlCore (F6) - the mod DECLARES its tabs here, ...
+
 using BepInEx.Configuration;
 using FocusFollowedPlayer.Bootstrap;
 using FocusFollowedPlayer.Core;
@@ -23,9 +25,14 @@ internal static class HubTabs
         ArrowId = "arrow",
         AlertsId = "alerts";
 
-    private const int PlayersOrder = 0, OptionsOrder = 10, GlowOrder = 20, ArrowOrder = 30, AlertsOrder = 40;
+    private const int PlayersOrder = 0;
+    private const int OptionsOrder = 10;
+    private const int GlowOrder = 20;
+    private const int ArrowOrder = 30;
+    private const int AlertsOrder = 40;
 
-    private static string _shownMod = "", _shownTab = "";
+    private static string _shownMod = "";
+    private static string _shownTab = "";
 
     /// <summary>
     ///     True while the hub is open on this mod's Alerts tab: the notification HUD then draws an example so the

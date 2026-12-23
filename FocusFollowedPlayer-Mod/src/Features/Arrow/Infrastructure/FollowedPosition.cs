@@ -1,3 +1,5 @@
+// FollowedPosition.cs - Where the followed player is: the loaded player object, else the map position the ...
+
 using FocusFollowedPlayer.Core;
 using KydlCore.Common;
 using UnityEngine;
@@ -24,15 +26,7 @@ internal sealed class FollowedPosition
     /// <summary>Expected outcome: true with the position when one is known.</summary>
     internal bool TryGet(string name, out Vector3 position)
     {
-        Player loaded = null;
-        foreach (Player player in Player.GetAllPlayers())
-        {
-            if (player != null && player != Player.m_localPlayer && player.GetPlayerName() == name)
-            {
-                loaded = player;
-            }
-        }
-
+        Player loaded = FollowManager.Loaded(name);
         Loaded = loaded != null;
         if (Loaded)
         {

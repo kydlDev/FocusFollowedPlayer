@@ -1,3 +1,5 @@
+// ModTestHooks.cs - DrakesTestLab hooks (spec 8.7) for the suite in ...
+
 using FocusFollowedPlayer.Bootstrap;
 using FocusFollowedPlayer.Configuration;
 using FocusFollowedPlayer.Presentation.Hub.Registration;

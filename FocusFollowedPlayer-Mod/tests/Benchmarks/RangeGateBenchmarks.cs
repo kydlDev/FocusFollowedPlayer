@@ -10,8 +10,11 @@ namespace FocusFollowedPlayer.Benchmarks;
 [MemoryDiagnoser]
 public class RangeGateBenchmarks
 {
-    private RangeGate _gate;
-    private float _range, _near, _far, _band;
+    private RangeGate _gate = new();
+    private float _range;
+    private float _near;
+    private float _far;
+    private float _band;
 
     [GlobalSetup]
     public void Setup()

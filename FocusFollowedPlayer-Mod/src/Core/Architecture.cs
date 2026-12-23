@@ -1,3 +1,5 @@
+// Architecture.cs - Which architecture this DLL is built with. The lab wrapper refuses a DLL without the tag
+
 namespace FocusFollowedPlayer.Core;
 
 /// <summary>

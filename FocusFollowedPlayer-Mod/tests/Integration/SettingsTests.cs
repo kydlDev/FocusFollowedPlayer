@@ -1,4 +1,6 @@
-﻿using System;
+// SettingsTests.cs - User rule: the player config holds only what a player should change, everything else ...
+
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
@@ -108,7 +110,7 @@ public class SettingsTests
                                                              "(PROJECT_RULES 11)");
             }
 
-            if (section == "General" && key.StartsWith("Enable ") && key != "Enable Mod")
+            if (section == "General" && key.StartsWith("Enable ", StringComparison.Ordinal) && key != "Enable Mod")
             {
                 Assert.That(Regex.IsMatch(key, @"^Enable [A-Z]"), Is.True, "[General] " + key + ": the category name " +
                                                                            "after 'Enable ' starts with a capital " +

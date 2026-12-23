@@ -1,3 +1,5 @@
+// NotificationHud.cs - Small text notifications on the right side of the screen, on the shared UI panel of ...
+
 using System;
 using System.Collections.Generic;
 using FocusFollowedPlayer.Configuration;
@@ -58,15 +60,7 @@ public class NotificationHud : MonoBehaviour
                     $"NotificationHud.Update: {Lines.Count} line(s), preview={preview}, built={_box != null}");
             }
         }
-        catch (InvalidOperationException ex)
-        {
-            if (RareErrors.IsDue("NotificationHud.Update"))
-            {
-                ModLog.Error($"NotificationHud.Update: caught {ex.GetType().FullName}: {ex.Message}, " +
-                             $"skipped this time {ex.StackTrace}");
-            }
-        }
-        catch (NullReferenceException ex)
+        catch (Exception ex)
         {
             if (RareErrors.IsDue("NotificationHud.Update"))
             {

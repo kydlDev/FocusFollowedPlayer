@@ -1,3 +1,5 @@
+// ArrowMesh.cs - The two shapes of the arrow, along +Z and centred: solid, and only its edges as thin ...
+
 using System.Collections.Generic;
 using FocusFollowedPlayer.Bootstrap;
 using FocusFollowedPlayer.Core;
@@ -18,6 +20,7 @@ internal static class ArrowMesh
     private const float ShaftWidth = 0.7f;
     private const float Half = 0.5f;
     private const float NearlyUpright = 0.9f;
+    private const int LastCorner = 3;
 
     // thickness of an edge beam in metres, before the Size setting; smaller = thinner borders
     private const float EdgeThickness = 0.03f;
@@ -115,8 +118,8 @@ internal static class ArrowMesh
             AddQuad(corners, start + ring[i], start + next, end + next, end + ring[i]);
         }
 
-        AddQuad(corners, start + ring[0], start + ring[3], start + ring[2], start + ring[1]);
-        AddQuad(corners, end + ring[0], end + ring[1], end + ring[2], end + ring[3]);
+        AddQuad(corners, start + ring[0], start + ring[LastCorner], start + ring[LastCorner - 1], start + ring[1]);
+        AddQuad(corners, end + ring[0], end + ring[1], end + ring[LastCorner - 1], end + ring[LastCorner]);
         if (RuleLog.IsOn())
         {
             ModLog.Every("ArrowMesh.AddBeam", RuleLog.StatusSeconds, $"ArrowMesh.AddBeam: {from} to {to}");

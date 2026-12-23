@@ -1,4 +1,7 @@
+// PlayersPage.cs - What the hub's Players tab shows (KydlCore draws it): who is followed, and a table of ...
+
 using System.Collections.Generic;
+using System.Linq;
 using FocusFollowedPlayer.Configuration;
 using FocusFollowedPlayer.Core;
 using FocusFollowedPlayer.Portals;
@@ -21,17 +24,28 @@ internal static class PlayersPage
     internal static KyPage Build()
     {
         string followed = ModSettings.FollowedPlayer.Value ?? "";
-        var names = new List<string>(FollowManager.GetOtherPlayerNames());
+        IReadOnlyList<string> names = FollowManager.GetOtherPlayerNames();
         var page = new KyPage();
+        AddFollowed(page, followed);
+        AddOnline(page, names, followed);
+        // the page is built anew when this text changes; the cells change in place without it
+        page.State = followed + "|" + string.Join(",", names);
+        ModLog.Verbose($"PlayersPage.Build: returns the page for '{page.State}'");
+        return page;
+    }
 
+    /// The upper part: who is followed, their portal, and the button that ends it.
+    private static void AddFollowed(KyPage page, string followed)
+    {
         KySection top = page.Section(Loc.T("focusfollowedplayer_following"));
-        string pending;
-        string shown = followed.Length == 0
-            ? Loc.T("focusfollowedplayer_nobody")
-            : Loc.T("focusfollowedplayer_followed_value", followed, FollowManager.GetStatus(followed).Describe());
-        if (followed.Length > 0 && ModSettings.Active && PortalTracker.TryGetPending(followed, out pending))
+        string shown = Loc.T("focusfollowedplayer_nobody");
+        if (followed.Length > 0)
         {
-            shown = Loc.T("focusfollowedplayer_followed_portal", shown, PortalTracker.Display(pending));
+            shown = Loc.T("focusfollowedplayer_followed_value", followed, FollowManager.GetStatus(followed).Describe());
+            if (ModSettings.Active && PortalTracker.TryGetPending(followed, out string portal))
+            {
+                shown = Loc.T("focusfollowedplayer_followed_portal", shown, PortalTracker.Display(portal));
+            }
         }
 
         top.Value(Loc.T("focusfollowedplayer_followed"), shown);
@@ -40,6 +54,11 @@ internal static class PlayersPage
             top.Button(Loc.T("focusfollowedplayer_stop"), () => FollowManager.SetFollowed(""));
         }
 
+        ModLog.Verbose($"PlayersPage.AddFollowed: {shown}");
+    }
+
+    private static void AddOnline(KyPage page, IReadOnlyList<string> names, string followed)
+    {
         KySection online = page.Section(Loc.T("focusfollowedplayer_online"));
         if (names.Count == 0)
         {
@@ -47,43 +66,33 @@ internal static class PlayersPage
         }
         else
         {
-            var rows = new List<KyCell[]>();
-            foreach (string name in names)
+            string[] titles =
             {
-                string n = name;
-                bool isFollowed = n == followed;
-                string portal;
-                string portalText = ModSettings.Active && PortalTracker.TryGetPending(n, out portal)
-                    ? Loc.T("focusfollowedplayer_portal", PortalTracker.Display(portal))
-                    : "";
-                rows.Add(new[]
-                {
-                    KyCell.Label(n),
-                    KyCell.Label(FollowManager.GetStatus(n).Describe()),
-                    KyCell.Label(portalText),
-                    KyCell.Button(isFollowed
-                        ? Loc.T("focusfollowedplayer_unfollow")
-                        : Loc.T("focusfollowedplayer_follow"), () => FollowManager.SetFollowed(isFollowed ? "" : n))
-                });
-            }
-
-            online.Table(new[]
-            {
-                Loc.T("focusfollowedplayer_col_player"), Loc.T("focusfollowedplayer_col_status"),
-                Loc.T("focusfollowedplayer_col_portal"), ""
-            }, rows);
+                Loc.T("focusfollowedplayer_col_player"),
+                Loc.T("focusfollowedplayer_col_status"),
+                Loc.T("focusfollowedplayer_col_portal"),
+                ""
+            };
+            online.Table(titles, names.Select(name => Row(name, name == followed)).ToList());
         }
 
         online.Note(Loc.T("focusfollowedplayer_online_note"));
+        ModLog.Verbose($"PlayersPage.AddOnline: {names.Count} player(s)");
+    }
 
-        // the page is rebuilt when this text changes (the status / portal cells update in place without it)
-        page.State = followed + "|" + string.Join(",", names.ToArray());
-        KyPage build = page;
-        if (RuleLog.IsOn())
+    private static KyCell[] Row(string name, bool isFollowed)
+    {
+        string portal = ModSettings.Active && PortalTracker.TryGetPending(name, out string taken)
+            ? Loc.T("focusfollowedplayer_portal", PortalTracker.Display(taken))
+            : "";
+        string action = Loc.T(isFollowed ? "focusfollowedplayer_unfollow" : "focusfollowedplayer_follow");
+        ModLog.Verbose($"PlayersPage.Row: returns '{name}', '{portal}', '{action}'");
+        return new[]
         {
-            ModLog.Verbose($"PlayersPage.Build: returns {build}");
-        }
-
-        return build;
+            KyCell.Label(name),
+            KyCell.Label(FollowManager.GetStatus(name).Describe()),
+            KyCell.Label(portal),
+            KyCell.Button(action, () => FollowManager.SetFollowed(isFollowed ? "" : name))
+        };
     }
 }

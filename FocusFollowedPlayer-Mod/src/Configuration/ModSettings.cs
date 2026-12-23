@@ -1,6 +1,7 @@
+// ModSettings.cs - All settings in one place (user rule, every mod). PLAYER CONFIG = the BepInEx entries ...
+
 using System.Collections;
 using System.IO;
-using System.Reflection;
 using BepInEx;
 using BepInEx.Configuration;
 using FocusFollowedPlayer.Bootstrap;
@@ -19,85 +20,104 @@ namespace FocusFollowedPlayer.Configuration;
 internal static class ModSettings
 {
     /// <summary>Glow intensity (HDR multiplier) hard limits. Default is 0.5.</summary>
-    public const float GlowIntensityMin = 0.1f;
+    internal const float GlowIntensityMin = 0.1f;
 
-    public const float GlowIntensityMax = 1f;
-    public const float GlowIntensityDefault = 0.5f;
+    internal const float GlowIntensityMax = 1f;
+    internal const float GlowIntensityDefault = 0.5f;
 
     /// <summary>Glow / arrow activation distance limits (m), default 100.</summary>
-    public const float RangeMin = 25f;
+    internal const float RangeMin = 25f;
 
-    public const float RangeMax = 200f;
-    public const float RangeDefault = 100f;
+    internal const float RangeMax = 200f;
+    internal const float RangeDefault = 100f;
+
+    private const float SmallestGlowWidth = 0.5f;
+    private const float DefaultGlowWidth = 2f;
+    private const float LargestGlowWidth = 12f;
+    private const float SmallestArrow = 0.5f;
+    private const float DefaultArrowHeight = 3f;
+    private const float LargestArrowHeight = 30f;
+    private const float DefaultArrowOffset = 5f;
+    private const float LargestArrowOffset = 50f;
+    private const float DefaultFromRight = 30f;
+    private const float LargestFromRight = 800f;
+    private const float DefaultFromTop = 30f;
+    private const float WholeScreen = 100f;
+    private const float SmallestText = 12f;
+    private const float DefaultText = 20f;
+    private const float LargestText = 40f;
+    private const float ShortestNotice = 3f;
+    private const float DefaultNotice = 10f;
+    private const float LongestNotice = 30f;
+    private const int PairLength = 2;
 
     // [General]
-    public static ConfigEntry<bool> Enabled;
+    internal static ConfigEntry<bool> Enabled { get; private set; } // the whole mod, for this player
 
-    // [General] EnableMod: the master switch of the mod for THIS player
-    public static ConfigEntry<bool> ShowHealthOfAllPlayers;
-
-    // OFF (default): only the followed player keeps a health bar
-    public static ConfigEntry<string> FollowedPlayer; // an action, not a setting: hidden in the hub
-    public static ConfigEntry<KeyboardShortcut> ToggleKey;
+    // off (default): only the followed player keeps a health bar
+    internal static ConfigEntry<bool> ShowHealthOfAllPlayers { get; private set; }
+    internal static ConfigEntry<string> FollowedPlayer { get; private set; } // an action: hidden in the hub
+    internal static ConfigEntry<KeyboardShortcut> ToggleKey { get; private set; }
 
     /// Gamepad combo (KydlCore D-177) for the same switch as ToggleKey. "None" = off.
-    public static KyPadCombo TogglePad;
+    internal static KyPadCombo TogglePad { get; private set; }
 
-    public static ConfigEntry<bool> ForcePublicPosition; // ask the followed player to share their map position
+    // ask the followed player to share their map position
+    internal static ConfigEntry<bool> ForcePublicPosition { get; private set; }
 
-    public static ConfigEntry<bool> AllowFollowAndShare; // let others follow me / force my map position on
+    // others may follow this player and turn map sharing on
+    internal static ConfigEntry<bool> AllowFollowAndShare { get; private set; }
 
-    // [Server]
-    public static ConfigEntry<bool> ModEnabled;
+    // [Server] the whole mod for everybody: only admins, decided by the server
+    internal static ConfigEntry<bool> ModEnabled { get; private set; }
 
-    // [Server] Enable: server admin, whole mod on/off for everybody (admin only, synced) [Glow]
-    public static ConfigEntry<bool> GlowEnabled;
-    public static ConfigEntry<Color> GlowColor;
-    public static ConfigEntry<float> GlowIntensity;
-    public static ConfigEntry<float> GlowWidth;
-    public static ConfigEntry<bool> GlowThroughWalls;
-    public static ConfigEntry<bool> AllowGlowAtAnyDistance;
-    public static ConfigEntry<float> GlowMaxDistance;
+    // [Glow]
+    internal static ConfigEntry<bool> GlowEnabled { get; private set; }
+    internal static ConfigEntry<Color> GlowColor { get; private set; }
+    internal static ConfigEntry<float> GlowIntensity { get; private set; }
+    internal static ConfigEntry<float> GlowWidth { get; private set; }
+    internal static ConfigEntry<bool> GlowThroughWalls { get; private set; }
+    internal static ConfigEntry<bool> AllowGlowAtAnyDistance { get; private set; }
+    internal static ConfigEntry<float> GlowMaxDistance { get; private set; }
 
-    public static ConfigEntry<bool> SyncRanges;
+    // the glow stops where the arrow starts
+    internal static ConfigEntry<bool> SyncRanges { get; private set; }
 
-    // [Glow] SyncWithArrow: the glow stops where the arrow starts [Arrow]
-    public static ConfigEntry<bool> ArrowEnabled;
-    public static ConfigEntry<bool> ArrowFollowGlowColor;
-    public static ConfigEntry<Color> ArrowColor;
-    public static ConfigEntry<float> ArrowMinDistance;
-    public static ConfigEntry<float> ArrowHeight;
-    public static ConfigEntry<float> ArrowSize;
-    public static ConfigEntry<bool> ArrowSeeThrough;
-    public static ConfigEntry<float> ArrowOffset;
-
-    public static ConfigEntry<bool> ArrowFollowVertical;
+    // [Arrow]
+    internal static ConfigEntry<bool> ArrowEnabled { get; private set; }
+    internal static ConfigEntry<bool> ArrowFollowGlowColor { get; private set; }
+    internal static ConfigEntry<Color> ArrowColor { get; private set; }
+    internal static ConfigEntry<float> ArrowMinDistance { get; private set; }
+    internal static ConfigEntry<float> ArrowHeight { get; private set; }
+    internal static ConfigEntry<float> ArrowSize { get; private set; }
+    internal static ConfigEntry<bool> ArrowSeeThrough { get; private set; }
+    internal static ConfigEntry<float> ArrowOffset { get; private set; }
+    internal static ConfigEntry<bool> ArrowFollowVertical { get; private set; }
 
     // [Notifications] (right side of the screen)
-    public static ConfigEntry<bool> NotifyPortals;
-    public static ConfigEntry<float> NotifyOffsetX; // px from the right screen edge
-    public static ConfigEntry<float> NotifyOffsetY; // % of the screen height from the top
-    public static ConfigEntry<float> NotifyFontSize;
-
-    public static ConfigEntry<float> NotifyDuration;
+    internal static ConfigEntry<bool> NotifyPortals { get; private set; }
+    internal static ConfigEntry<float> NotifyOffsetX { get; private set; } // pixels from the right edge
+    internal static ConfigEntry<float> NotifyOffsetY { get; private set; } // percent of the height, from the top
+    internal static ConfigEntry<float> NotifyFontSize { get; private set; }
+    internal static ConfigEntry<float> NotifyDuration { get; private set; }
 
     // [DebugLog]
-    public static ConfigEntry<bool> DebugLog;
+    internal static ConfigEntry<bool> DebugLog { get; private set; }
 
     /// Is the mod switched on ([General] EnableMod)? Off = inert: no effects.
-    public static bool On => Enabled == null || Enabled.Value;
+    internal static bool On => Enabled == null || Enabled.Value;
 
     /// <summary>False when the server admin switched the mod off.</summary>
-    public static bool ModActive => ModEnabled == null || ModEnabled.Value;
+    internal static bool ModActive => ModEnabled == null || ModEnabled.Value;
 
     /// <summary>
     ///     True when the mod works for THIS player: the server admin has not switched it off AND the player's own
     ///     EnableMod is on.
     /// </summary>
-    public static bool Active => ModActive && On;
+    internal static bool Active => ModActive && On;
 
     /// <summary>True for single-player / host / server admins (can change the server setting).</summary>
-    public static bool IsAdmin
+    internal static bool IsAdmin
     {
         get
         {
@@ -117,7 +137,7 @@ internal static class ModSettings
     ///     single-player world, or the main menu. False on a client connected to somebody else's server: its value
     ///     comes from that server and must not be saved here.
     /// </summary>
-    public static bool OwnsServerSettings
+    internal static bool OwnsServerSettings
     {
         get
         {
@@ -128,7 +148,7 @@ internal static class ModSettings
 
     /// The gate of one feature (IFeature.IsEnabled): EnableMod AND its own [&lt;Feature&gt;] Enable. Read at call time,
     /// never cached.
-    public static bool FeatureOn(ConfigEntry<bool> ownEnable)
+    internal static bool FeatureOn(ConfigEntry<bool> ownEnable)
     {
         bool on = On && (ownEnable == null || ownEnable.Value);
         if (RuleLog.IsOn())
@@ -142,7 +162,7 @@ internal static class ModSettings
 
     // ---- ranges (glow stops / arrow starts) ----
 
-    public static float GlowRange()
+    internal static float GlowRange()
     {
         float range = Mathf.Clamp(GlowMaxDistance.Value, RangeMin, RangeMax);
         if (RuleLog.IsOn())
@@ -153,32 +173,20 @@ internal static class ModSettings
         return range;
     }
 
-    public static float ArrowRange()
+    internal static float ArrowRange()
     {
-        if (SyncRanges.Value)
-        {
-            float arrowRange = GlowRange();
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ModSettings.ArrowRange:109", RuleLog.StatusSeconds, $"ModSettings.ArrowRange: returns " +
-                    $"{arrowRange} - when SyncRanges.Value: SyncRanges.Value={SyncRanges.Value}");
-            }
-
-            return arrowRange;
-        }
-
-        float arrowRangeResult = Mathf.Clamp(ArrowMinDistance.Value, RangeMin, RangeMax);
+        float range = SyncRanges.Value ? GlowRange() : Mathf.Clamp(ArrowMinDistance.Value, RangeMin, RangeMax);
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ModSettings.ArrowRange:110", RuleLog.StatusSeconds, $"ModSettings.ArrowRange: returns " +
-                                                                              $"{arrowRangeResult}");
+            ModLog.Every("ModSettings.ArrowRange", RuleLog.StatusSeconds,
+                $"ModSettings.ArrowRange: returns {range}, same as the glow={SyncRanges.Value}");
         }
 
-        return arrowRangeResult;
+        return range;
     }
 
     /// <summary>Glow intensity, always clamped to [GlowIntensityMin, GlowIntensityMax].</summary>
-    public static float GetGlowIntensity()
+    internal static float GetGlowIntensity()
     {
         float intensity = Mathf.Clamp(GlowIntensity.Value, GlowIntensityMin, GlowIntensityMax);
         if (RuleLog.IsOn())
@@ -194,7 +202,7 @@ internal static class ModSettings
     ///     Writes the config to disk now (the hub writes on every change; this is for code paths that set values
     ///     themselves).
     /// </summary>
-    public static void SaveAll()
+    internal static void SaveAll()
     {
         try
         {
@@ -209,26 +217,12 @@ internal static class ModSettings
 
     private static void SyncArrowRangeToGlow()
     {
-        if (RuleLog.IsOn())
+        if (SyncRanges.Value)
         {
-            ModLog.Verbose($"ModSettings.SyncArrowRangeToGlow() - sync={SyncRanges != null && SyncRanges.Value}, " +
-                           $"glow={(GlowMaxDistance == null ? "<none>" : GlowMaxDistance.Value.ToString())} m");
+            ArrowMinDistance.Value = Mathf.Round(GlowRange());
         }
 
-        if (SyncRanges == null || ArrowMinDistance == null || GlowMaxDistance == null || !SyncRanges.Value)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ModSettings.SyncArrowRangeToGlow: returns - when SyncRanges == null || " +
-                               $"ArrowMinDistance == null || GlowMaxDistance == null || !Sy: " +
-                               $"SyncRanges={SyncRanges}, ArrowMinDistance={ArrowMinDistance}, " +
-                               $"GlowMaxDistance={GlowMaxDistance}");
-            }
-
-            return;
-        }
-
-        ArrowMinDistance.Value = Mathf.Round(Mathf.Clamp(GlowMaxDistance.Value, RangeMin, RangeMax));
+        ModLog.Verbose($"ModSettings.SyncArrowRangeToGlow: same={SyncRanges.Value}, arrow {ArrowMinDistance.Value} m");
     }
 
     /// <summary>
@@ -263,9 +257,9 @@ internal static class ModSettings
         }
     }
 
-    private static ConfigDescription Range(string text, float min, float max)
+    private static ConfigDescription Range(string description, float min, float max)
     {
-        var range = new ConfigDescription(text, new AcceptableValueRange<float>(min, max));
+        var range = new ConfigDescription(description, new AcceptableValueRange<float>(min, max));
         ModLog.Verbose($"ModSettings.Range: returns {min} to {max}");
         return range;
     }
@@ -274,47 +268,55 @@ internal static class ModSettings
     /// the first of the given (section, key, section, key, ...) pairs that holds a bool; true when there is none.
     private static bool Old(ConfigFile c, params string[] sectionAndKey)
     {
-        if (RuleLog.IsOn())
+        IDictionary orphans = ConfigMigration.Orphans(c);
+        bool old = true;
+        for (int i = 0; orphans != null && i + 1 < sectionAndKey.Length; i += PairLength)
         {
-            ModLog.Verbose($"ModSettings.Old(c={c})");
-        }
-
-        // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same
-        // way)
-        PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries",
-            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-        IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
-        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += 2)
-        {
-            var def = new ConfigDefinition(sectionAndKey[i], sectionAndKey[i + 1]);
-            bool b;
-            if (dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out b))
+            var place = new ConfigDefinition(sectionAndKey[i], sectionAndKey[i + 1]);
+            if (orphans.Contains(place) && bool.TryParse((orphans[place] as string ?? "").Trim(), out bool value))
             {
-                bool oldResult = b;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"ModSettings.Old: returns {oldResult}");
-                }
-
-                return oldResult;
+                old = value;
+                break;
             }
         }
 
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"ModSettings.Old: returns true - inputs (c={c})");
-        }
-
-        return true;
+        ModLog.Verbose($"ModSettings.Old: returns {old} for {string.Join(" ", sectionAndKey)}");
+        return old;
     }
 
     /// Expected outcome: every player entry is bound (returns that check).
-    public static bool Bind(ConfigFile c)
+    internal static bool Bind(ConfigFile c)
     {
         ImportOldFile(c);
-        string[] savedLines = ConfigTools.Capture(c);
         // before the first Bind: every Bind saves the file with what BepInEx parsed
+        string[] savedLines = ConfigTools.Capture(c);
+        BindGeneral(c);
+        BindGlow(c);
+        BindArrow(c);
+        BindNotifications(c);
+        DebugLog = c.Bind("DebugLog", "Enable", false,
+            "Writes detailed lines about everything the mod does to the BepInEx log (for bug reports). Leave off " +
+            "while playing normally.");
+        MoveOldValues(c);
+        ConfigTools.ApplyCommaFix(c, savedLines); // after every Bind: "3,5" typed by hand means 3.5, not 35
+        ConfigTools.DropRemoved(c);
 
+        // every player needs this exact version; the [Server] admin setting is decided by the server
+        int shared = ModSync.ShareAdminOnly(c);
+
+        // While both use one distance the stored arrow value follows it, so switching that off later does not bring
+        // back an old distance.
+        SyncRanges.SettingChanged += (o, e) => SyncArrowRangeToGlow();
+        GlowMaxDistance.SettingChanged += (o, e) => SyncArrowRangeToGlow();
+        Enabled.SettingChanged += (s, e) => ModLog.Info($"Config: Enable Mod = {Enabled.Value} (off: no effects)");
+        bool bound = Enabled != null && DebugLog != null;
+        ModLog.Verbose($"ModSettings.Bind: returns {bound}, {shared} setting(s) decided by the server, " +
+                       $"everyone needs {Plugin.ModVersion}");
+        return bound;
+    }
+
+    private static void BindGeneral(ConfigFile c)
+    {
         Enabled = c.Bind("General", "Enable Mod", Old(c, "General", "Enable mod", "General", "EnableAll"),
             ConfigOrder.First("Turns the whole mod on/off for you: no health bar hiding, no glow, no arrow, you " +
                               "cannot follow anybody and nobody can follow you (follow requests are answered with " +
@@ -341,6 +343,11 @@ internal static class ModSettings
                                   "Only admins can change it; it is only saved on the server. [Synced with Server]",
                 null, new ConfigurationManagerAttributes { IsAdminOnly = true }));
 
+        ModLog.Verbose($"ModSettings.BindGeneral: on={Enabled.Value}, for everyone={ModEnabled.Value}");
+    }
+
+    private static void BindGlow(ConfigFile c)
+    {
         GlowEnabled = c.Bind("General", "Enable Glow", Old(c, "General", "Enable Glow", "Glow", "Enable"), "Glowing " +
             "outline around the followed player.");
         GlowColor = c.Bind("Glow", "Color", new Color(0f, 1f, 1f, 1f),
@@ -349,7 +356,8 @@ internal static class ModSettings
                 null, new ConfigurationManagerAttributes { CustomDrawer = ColorDrawer.Draw }));
         GlowIntensity = c.Bind("Glow", "Intensity", GlowIntensityDefault, Range("Brightness multiplier of the glow " +
             "and arrow (0.1 - 1, default 0.5).", GlowIntensityMin, GlowIntensityMax));
-        GlowWidth = c.Bind("Glow", "WidthPixels", 2f, Range("Outline thickness in screen pixels.", 0.5f, 12f));
+        GlowWidth = c.Bind("Glow", "WidthPixels", DefaultGlowWidth,
+            Range("Outline thickness in screen pixels.", SmallestGlowWidth, LargestGlowWidth));
         GlowThroughWalls = c.Bind("Glow", "ThroughWalls", true, "Visible through terrain and objects.");
         AllowGlowAtAnyDistance = c.Bind("Glow", "AllowGlowAtAnyDistance", false,
             "ON: the followed player glows at any distance (ignores MaxDistance and the sync setting). The arrow " +
@@ -362,6 +370,11 @@ internal static class ModSettings
             "ON: the glow stops exactly where the arrow starts (one shared distance). OFF: glow and arrow each use " +
             "their own distance.");
 
+        ModLog.Verbose($"ModSettings.BindGlow: on={GlowEnabled.Value}, up to {GlowMaxDistance.Value} m");
+    }
+
+    private static void BindArrow(ConfigFile c)
+    {
         ArrowEnabled = c.Bind("General", "Enable Arrow", Old(c, "General", "Enable Arrow", "Arrow", "Enable"), "Arrow" +
             " pointing to the followed player when far away.");
         ArrowFollowGlowColor = c.Bind("Arrow", "UseGlowColor", true,
@@ -374,36 +387,42 @@ internal static class ModSettings
                 null, new ConfigurationManagerAttributes { CustomDrawer = ColorDrawer.Draw }));
         ArrowMinDistance = c.Bind("Arrow", "MinDistance", RangeDefault, Range("Arrow only shows beyond this distance " +
                                                                               "(m). 25 - 200.", RangeMin, RangeMax));
-        ArrowSize = c.Bind("Arrow", "Size", 1f, Range("Arrow size. 1 = full (default) size, 0.5 = half " +
-                                                      "size.", 0.5f, 1f));
+        ArrowSize = c.Bind("Arrow", "Size", 1f,
+            Range("Arrow size. 1 = full (default) size, 0.5 = half size.", SmallestArrow, 1f));
         ArrowSeeThrough = c.Bind("Arrow", "ArrowSeeThrough", false, "ON: only a thin border of the arrow is drawn, " +
                                                                     "the inside is see-through. Color and intensity " +
                                                                     "are unchanged.");
-        ArrowHeight = c.Bind("Arrow", "HeightAboveGround", 3f, Range("Hover height above ground (m).", 0f, 30f));
+        ArrowHeight = c.Bind("Arrow", "HeightAboveGround", DefaultArrowHeight,
+            Range("Hover height above ground (m).", 0f, LargestArrowHeight));
         ArrowFollowVertical = c.Bind("Arrow", "FollowVertical", true, "Tilt the arrow up/down toward the target " +
                                                                       "(e.g. target high in the air or far below).");
-        ArrowOffset = c.Bind("Arrow", "DistanceFromPlayer", 5f, Range("How far from you, toward the target " +
-                                                                      "(m).", 0f, 50f));
+        ArrowOffset = c.Bind("Arrow", "DistanceFromPlayer", DefaultArrowOffset,
+            Range("How far from you, toward the target (m).", 0f, LargestArrowOffset));
 
+        ModLog.Verbose($"ModSettings.BindArrow: on={ArrowEnabled.Value}, from {ArrowMinDistance.Value} m");
+    }
+
+    private static void BindNotifications(ConfigFile c)
+    {
         NotifyPortals = c.Bind("General", "Enable Notifications", Old(c, "General", "Enable Notifications", "Notifica" +
                 "tions", "Enable"),
             "Show a text on the right side of the screen when the followed player takes a portal (needs this mod on " +
             "their side).");
-        NotifyOffsetX = c.Bind("Notifications", "DistanceFromRightEdge", 30f, Range("Distance of the notification " +
-            "text from the right screen edge, in pixels.", 0f, 800f));
-        NotifyOffsetY = c.Bind("Notifications", "HeightOnScreen", 30f, Range("Vertical position of the notification " +
-                                                                             "text, in % of the screen height from " +
-                                                                             "the top.",
-            0f, 100f));
-        NotifyFontSize = c.Bind("Notifications", "TextSize", 20f, Range("Notification text size.", 12f, 40f));
-        NotifyDuration = c.Bind("Notifications", "ShowSeconds", 10f, Range("How long a notification stays on screen " +
-                                                                           "(seconds).", 3f, 30f));
+        NotifyOffsetX = c.Bind("Notifications", "DistanceFromRightEdge", DefaultFromRight,
+            Range("Distance of the notification text from the right screen edge, in pixels.", 0f, LargestFromRight));
+        NotifyOffsetY = c.Bind("Notifications", "HeightOnScreen", DefaultFromTop,
+            Range("Vertical position of the notification text, in % of the screen height from the top.", 0f,
+                WholeScreen));
+        NotifyFontSize = c.Bind("Notifications", "TextSize", DefaultText,
+            Range("Notification text size.", SmallestText, LargestText));
+        NotifyDuration = c.Bind("Notifications", "ShowSeconds", DefaultNotice,
+            Range("How long a notification stays on screen (seconds).", ShortestNotice, LongestNotice));
+        ModLog.Verbose($"ModSettings.BindNotifications: on={NotifyPortals.Value}, {NotifyDuration.Value} s");
+    }
 
-        DebugLog = c.Bind("DebugLog", "Enable", false,
-            "Writes detailed lines about everything the mod does to the BepInEx log (for bug reports). Leave off " +
-            "while playing normally.");
-
-        // values of the earlier mod id's file that moved to another section / key
+    /// Values of the earlier mod id's file that moved to another section or key.
+    private static void MoveOldValues(ConfigFile c)
+    {
         ConfigMigration.Move(c, "General", "Enabled", Enabled);
         ConfigMigration.Move(c, "Server", "ModEnabled", ModEnabled);
         ConfigMigration.Move(c, "Hotkeys", "Toggle", ToggleKey);
@@ -414,24 +433,6 @@ internal static class ModSettings
         ConfigMigration.Move(c, "Arrow", "Enabled", ArrowEnabled);
         ConfigMigration.Move(c, "Notifications", "PortalEnabled", NotifyPortals);
         ConfigMigration.Move(c, "Logging", "Verbose", DebugLog);
-
-        ConfigTools.ApplyCommaFix(c, savedLines); // after every Bind: "3,5" typed by hand means 3.5, not 35
-        ConfigTools.DropRemoved(c);
-
-        // Network (KydlCore 1.2.0): every player needs this exact version; the [Server] admin setting is decided by the
-        // server.
-        int shared = ModSync.ShareAdminOnly(c);
-        ModLog.Verbose($"ModSettings.Bind: network check registered (everyone {Plugin.ModVersion}), {shared} " +
-                       $"admin-only setting(s) decided by the server");
-
-        // While sync is ON the arrow range is the glow range; the stored arrow value follows it, so switching sync OFF
-        // later does not bring back an old distance.
-        SyncRanges.SettingChanged += (o, e) => SyncArrowRangeToGlow();
-        GlowMaxDistance.SettingChanged += (o, e) => SyncArrowRangeToGlow();
-        Enabled.SettingChanged += (s, e) => ModLog.Info("Config: EnableMod = " + Enabled.Value + (Enabled.Value
-            ? ", the mod is on"
-            : ", the mod is inert (no effects)"));
-        ModLog.Verbose("Config: bound (EnableMod " + Enabled.Value + ", debug log " + DebugLog.Value + ")");
-        return Enabled != null && DebugLog != null;
+        ModLog.Verbose($"ModSettings.MoveOldValues: file {c.ConfigFilePath}");
     }
 }

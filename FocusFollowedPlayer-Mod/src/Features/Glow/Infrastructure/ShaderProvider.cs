@@ -1,3 +1,5 @@
+// ShaderProvider.cs - The shader of the arrow from the mod's asset bundle (embedded in the DLL). Loaded ...
+
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -60,7 +62,7 @@ public static class ShaderProvider
     {
         AssetBundle bundle = null;
         long bytes = 0;
-        using (Stream resource = Assembly.GetExecutingAssembly().GetManifestResourceStream(ResourceName))
+        using (Stream resource = typeof(ShaderProvider).Assembly.GetManifestResourceStream(ResourceName))
         {
             if (resource != null)
             {

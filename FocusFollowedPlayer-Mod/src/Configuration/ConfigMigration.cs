@@ -1,7 +1,10 @@
+// ConfigMigration.cs - Keeps a player's value when a setting moves to another section or key (settings are ...
+
 using System;
 using System.Collections;
 using System.Reflection;
 using BepInEx.Configuration;
+using HarmonyLib;
 using KydlCore.Common;
 
 namespace FocusFollowedPlayer.Configuration;
@@ -14,14 +17,21 @@ namespace FocusFollowedPlayer.Configuration;
 /// </summary>
 internal static class ConfigMigration
 {
+    /// The entries of the file that nothing is bound to (a hidden member of BepInEx). Expected outcome: null when this
+    /// BepInEx has none.
+    internal static IDictionary Orphans(ConfigFile c)
+    {
+        var orphans = AccessTools.Property(typeof(ConfigFile), "OrphanedEntries")?.GetValue(c, null) as IDictionary;
+        ModLog.Verbose($"ConfigMigration.Orphans: returns {orphans?.Count} entries");
+        return orphans;
+    }
+
     /// Expected outcome: true when the value of [oldSection] oldKey was copied into `entry`.
     internal static bool Move<T>(ConfigFile c, string oldSection, string oldKey, ConfigEntry<T> entry)
     {
         try
         {
-            PropertyInfo prop = typeof(ConfigFile).GetProperty("OrphanedEntries",
-                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-            IDictionary dict = prop != null ? prop.GetValue(c, null) as IDictionary : null;
+            IDictionary dict = Orphans(c);
             var def = new ConfigDefinition(oldSection, oldKey);
             if (dict == null || !dict.Contains(def))
             {

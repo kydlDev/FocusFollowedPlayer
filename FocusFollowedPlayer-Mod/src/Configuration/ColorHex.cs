@@ -1,3 +1,5 @@
+// ColorHex.cs - The hex text of a colour for the F1 config menu (PROJECT_RULES 12, user 2026-11-16: ...
+
 using System;
 using System.Globalization;
 using FocusFollowedPlayer.Core;
@@ -11,8 +13,15 @@ namespace FocusFollowedPlayer;
 /// </summary>
 internal static class ColorHex
 {
+    /// The highest value of a channel.
+    internal const int Full = 255;
+
+    private const int HexDigits = 6;
+    private const int RedShift = 16;
+    private const int GreenShift = 8;
+
     /// "#RRGGBB" (upper case) of three channels; each is clamped to 0 - 255.
-    public static string Format(int r, int g, int b)
+    internal static string Format(int r, int g, int b)
     {
         if (RuleLog.IsOn())
         {
@@ -31,79 +40,39 @@ internal static class ColorHex
 
     /// Reads "#RRGGBB" or "RRGGBB" (any case, spaces around are ignored). Expected outcome: false for anything else,
     /// with the channels 0.
-    public static bool TryParse(string text, out int r, out int g, out int b)
+    internal static bool TryParse(string text, out int r, out int g, out int b)
     {
+        string digits = (text ?? "").Trim();
+        if (digits.StartsWith("#", StringComparison.Ordinal))
+        {
+            digits = digits.Substring(1);
+        }
+
+        int all = 0;
+        bool valid = digits.Length == HexDigits &&
+                     int.TryParse(digits, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out all);
+        // Stryker disable once Bitwise : the mask makes >> and >>> give the same byte (equivalent mutant)
+        r = (all >> RedShift) & Full;
+        // Stryker disable once Bitwise : the mask makes >> and >>> give the same byte (equivalent mutant)
+        g = (all >> GreenShift) & Full;
+        b = all & Full;
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"ColorHex.TryParse(text={text})");
+            RuleLog.Every("ColorHex.TryParse", RuleLog.StatusSeconds,
+                $"ColorHex.TryParse: returns {valid} for '{text}': {r}, {g}, {b}");
         }
 
-        r = g = b = 0;
-        if (text == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"ColorHex.TryParse: returns false - inputs (text={text})");
-            }
-
-            return false;
-        }
-
-        string t = text.Trim();
-        if (t.StartsWith("#", StringComparison.Ordinal))
-        {
-            t = t.Substring(1);
-        }
-
-        if (t.Length != 6)
-        {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"ColorHex.TryParse: returns false - inputs (text={text})");
-            }
-
-            return false;
-        }
-
-        int v;
-        if (!int.TryParse(t, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out v))
-        {
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"ColorHex.TryParse: returns false - inputs (text={text})");
-            }
-
-            return false;
-        }
-
-        // Stryker disable once Bitwise : the & 0xFF mask makes >> and >>> give the same byte (equivalent mutant)
-        r = (v >> 16) & 0xFF;
-        // Stryker disable once Bitwise : the & 0xFF mask makes >> and >>> give the same byte (equivalent mutant)
-        g = (v >> 8) & 0xFF;
-        b = v & 0xFF;
-        if (RuleLog.IsOn())
-        {
-            RuleLog.Verbose($"ColorHex.TryParse: returns true - inputs (text={text})");
-        }
-
-        return true;
+        return valid;
     }
 
     private static int Clamp(int v)
     {
+        int clamped = Math.Max(0, Math.Min(Full, v));
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("ColorHex.Clamp", RuleLog.StatusSeconds, $"ColorHex.Clamp(v={v})");
+            RuleLog.Every("ColorHex.Clamp", RuleLog.StatusSeconds, $"ColorHex.Clamp: returns {clamped} for {v}");
         }
 
-        // Stryker disable once Equality : at exactly 0 and exactly 255 both branches return the same number (equivalent
-        // mutant)
-        int clamp = v < 0 ? 0 : v > 255 ? 255 : v;
-        if (RuleLog.IsOn())
-        {
-            RuleLog.Every("ColorHex.Clamp:60", RuleLog.StatusSeconds, $"ColorHex.Clamp: returns {clamp}");
-        }
-
-        return clamp;
+        return clamped;
     }
 }

@@ -1,3 +1,5 @@
+// FollowFeature.cs - Following a player: health bar hiding, follow requests, map position sharing, the hub ...
+
 using FocusFollowedPlayer.Configuration;
 using FocusFollowedPlayer.Presentation.Hub.Registration;
 using KydlCore.Common;

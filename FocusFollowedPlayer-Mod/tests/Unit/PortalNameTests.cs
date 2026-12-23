@@ -1,3 +1,5 @@
+// PortalNameTests.cs - Portal names from other players: no tags, no control characters, never too long
+
 using FocusFollowedPlayer.Features.Notifications.Domain;
 using FsCheck;
 
@@ -51,9 +53,10 @@ public class PortalNameTests
         {
             string name = PortalName.Clean(raw);
             int open = name.IndexOf('<');
-            return name.Length <= PortalName.MaxLength && name == name.Trim() &&
-                   name.IndexOfAny(new[] { '\n', '\t', '\u0001' }) < 0 &&
-                   (open < 0 || name.IndexOf('>', open) < 0) && PortalName.Clean(name) == name;
+            bool noTag = open < 0 || name.IndexOf('>', open) < 0;
+            bool noControl = name.IndexOfAny(new[] { '\n', '\t', '\u0001' }) < 0;
+            bool stable = name == name.Trim() && PortalName.Clean(name) == name;
+            return name.Length <= PortalName.MaxLength && noTag && noControl && stable;
         }));
     }
 

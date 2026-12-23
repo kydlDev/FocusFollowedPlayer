@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
+using System;
 
 namespace FocusFollowedPlayer.Tests.Integration;
 
@@ -105,8 +106,8 @@ public class ArchitectureRulesTests
     {
         string harmonyDir = Path.Combine(Src, "Integrations", "Harmony") + Path.DirectorySeparatorChar;
         var outside = Directory.GetFiles(Src, "*.cs", SearchOption.AllDirectories)
-            .Where(f => !f.StartsWith(harmonyDir) && Regex.IsMatch(LineComment.Replace(File.ReadAllText(f), ""),
-                @"\[HarmonyPatch\b|\.Patch\("))
+            .Where(f => !f.StartsWith(harmonyDir, StringComparison.Ordinal))
+            .Where(f => Regex.IsMatch(LineComment.Replace(File.ReadAllText(f), ""), @"\[HarmonyPatch\b|\.Patch\("))
             .Select(Path.GetFileName).ToList();
         Assert.That(outside, Is.Empty, "MIGRATION_PLAN A5: Harmony patches go into src/Integrations/Harmony");
     }
@@ -153,7 +154,7 @@ public class ArchitectureRulesTests
         }
 
         var other = refs.Where(r =>
-            !allowed.Any(a => r == a || r.StartsWith(a.EndsWith(".") || a.EndsWith("_") ? a : a + ".")) &&
+            !allowed.Any(a => r == a || r.StartsWith(Beginning(a), StringComparison.Ordinal)) &&
             !KydlDevMod(r)).ToList();
         Assert.That(other, Is.Empty,
             "references outside the allowed list: " + string.Join(", ", other) + " (all: " + string.Join(", ", refs) +
@@ -178,5 +179,12 @@ public class ArchitectureRulesTests
     {
         Assert.That(File.ReadAllText(Path.Combine(Src, "Core", "Architecture.cs")),
             Does.Contain("Tag = \"FocusFollowedPlayer-KYDL-SPEC-V1\""));
+    }
+
+    /// The text a reference has to begin with: a name that ends with "." or "_" is a beginning already.
+    private static string Beginning(string name)
+    {
+        bool open = name.EndsWith(".", StringComparison.Ordinal) || name.EndsWith("_", StringComparison.Ordinal);
+        return open ? name : name + ".";
     }
 }

@@ -1,3 +1,5 @@
+// PortalPatch.cs - Did this player really go through a portal? TeleportWorld.Teleport gives up for ...
+
 using System;
 using FocusFollowedPlayer.Portals;
 using HarmonyLib;
@@ -12,13 +14,13 @@ namespace FocusFollowedPlayer.Patches;
 [HarmonyPatch(typeof(TeleportWorld), nameof(TeleportWorld.Teleport))]
 internal static class TeleportWorld_Teleport_Patch
 {
-    private static void Prefix(Player __0, out bool __state)
+    internal static void Prefix(Player __0, out bool __state)
     {
         __state = __0 != null && __0.IsTeleporting();
         ModLog.Verbose($"TeleportWorld_Teleport_Patch.Prefix: {__0}, already teleporting={__state}");
     }
 
-    private static void Postfix(TeleportWorld __instance, Player __0, bool __state)
+    internal static void Postfix(TeleportWorld __instance, Player __0, bool __state)
     {
         try
         {

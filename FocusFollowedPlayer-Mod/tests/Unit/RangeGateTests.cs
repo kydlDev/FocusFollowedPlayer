@@ -1,3 +1,5 @@
+// RangeGateTests.cs - RangeGate: inside / outside the range with a dead zone (5 % of the range, 1 - 5 m) so ...
+
 namespace FocusFollowedPlayer.Tests.Unit;
 
 /// <summary>

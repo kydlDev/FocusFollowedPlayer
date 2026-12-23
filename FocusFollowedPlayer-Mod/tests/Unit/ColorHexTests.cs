@@ -1,3 +1,5 @@
+// ColorHexTests.cs - ColorHex: the text of the F1 colour editor ("#RRGGBB" in, "#RRGGBB" out; wrong text is ...
+
 namespace FocusFollowedPlayer.Tests.Unit;
 
 /// <summary>ColorHex: the text of the F1 colour editor ("#RRGGBB" in, "#RRGGBB" out; wrong text is refused).</summary>
@@ -25,7 +27,9 @@ public class ColorHexTests
     [TestCase("#0a0B0c", 10, 11, 12)]
     public void TryParse_ReadsHexWithOrWithoutHash(string text, int er, int eg, int eb)
     {
-        int r, g, b;
+        int r;
+        int g;
+        int b;
 
         Assert.That(ColorHex.TryParse(text, out r, out g, out b), Is.True);
         Assert.That(new[] { r, g, b }, Is.EqualTo(new[] { er, eg, eb }));
@@ -41,7 +45,9 @@ public class ColorHexTests
     [TestCase("#-12345")]
     public void TryParse_RefusesEverythingElse(string text)
     {
-        int r, g, b;
+        int r;
+        int g;
+        int b;
 
         Assert.That(ColorHex.TryParse(text, out r, out g, out b), Is.False);
         Assert.That(r + g + b, Is.EqualTo(0));
@@ -52,7 +58,9 @@ public class ColorHexTests
     {
         for (int v = 0; v < 256; v += 17)
         {
-            int r, g, b;
+            int r;
+            int g;
+            int b;
 
             Assert.That(ColorHex.TryParse(ColorHex.Format(v, 255 - v, v / 2), out r, out g, out b), Is.True);
             Assert.That(new[] { r, g, b }, Is.EqualTo(new[] { v, 255 - v, v / 2 }));

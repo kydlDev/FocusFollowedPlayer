@@ -1,3 +1,5 @@
+// EnemyHudPatch.cs - The health bars: EnemyHud takes a bar away when TestShow says no
+
 using System;
 using FocusFollowedPlayer.Core;
 using HarmonyLib;
@@ -12,7 +14,7 @@ namespace FocusFollowedPlayer.Patches;
 [HarmonyPatch(typeof(EnemyHud), "TestShow")]
 internal static class EnemyHud_TestShow_Patch
 {
-    private static void Postfix(Character c, ref bool __result)
+    internal static void Postfix(Character c, ref bool __result)
     {
         try
         {

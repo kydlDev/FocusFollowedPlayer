@@ -1,3 +1,5 @@
+// GlowFeature.cs - Glowing outline around the followed player. Gate: ...
+
 using FocusFollowedPlayer.Configuration;
 using KydlCore.Common;
 using KydlCore.Core;

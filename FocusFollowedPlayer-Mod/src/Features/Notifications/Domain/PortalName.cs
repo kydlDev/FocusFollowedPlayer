@@ -1,3 +1,5 @@
+// PortalName.cs - The rules for portal names. A name can come from another player's game, so it is never ...
+
 using System;
 using System.Linq;
 using System.Text.RegularExpressions;

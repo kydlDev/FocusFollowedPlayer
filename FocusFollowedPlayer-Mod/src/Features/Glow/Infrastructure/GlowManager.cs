@@ -1,3 +1,5 @@
+// GlowManager.cs - Thin glowing outline around the followed player. The outline itself (the three ...
+
 using System;
 using FocusFollowedPlayer.Configuration;
 using FocusFollowedPlayer.Core;
@@ -15,20 +17,20 @@ public class GlowManager : MonoBehaviour
 {
     private const float FindInterval = 0.25f;
     private const float LookSeconds = 1f;
+    private readonly RangeGate _rangeGate = new(); // same dead zone as the arrow
     private (Color Color, float Width, bool ThroughWalls) _look;
     private float _nextFind;
     private float _nextLook;
     private KyOutline _outline;
-    private RangeGate _rangeGate; // same dead-zone logic as the arrow (see RangeGate)
 
-    private Component _target; // the followed Player
+    private Player _target; // the followed Player
     private bool _wasInRange = true;
 
     private void Update()
     {
         try
         {
-            Component wanted = ModSettings.Active && ModSettings.GlowEnabled.Value ? FindTarget() : null;
+            Player wanted = ModSettings.Active && ModSettings.GlowEnabled.Value ? FindTarget() : null;
             if (wanted != _target)
             {
                 // not every frame
@@ -94,7 +96,7 @@ public class GlowManager : MonoBehaviour
         }
     }
 
-    private bool InGlowRange(Component target)
+    private bool InGlowRange(Player target)
     {
         Player local = Player.m_localPlayer;
         bool inRange;
@@ -125,10 +127,9 @@ public class GlowManager : MonoBehaviour
         return inRange;
     }
 
-    private static string NameOf(Component c)
+    private static string NameOf(Player c)
     {
-        var p = c as Player;
-        string nameOf = c == null ? "<none>" : p != null ? p.GetPlayerName() : c.name;
+        string nameOf = c == null ? "<none>" : c.GetPlayerName();
         if (RuleLog.IsOn())
         {
             ModLog.Every("GlowManager.NameOf", RuleLog.StatusSeconds, $"GlowManager.NameOf: returns {nameOf}");
@@ -137,30 +138,20 @@ public class GlowManager : MonoBehaviour
         return nameOf;
     }
 
-    private Component FindTarget()
+    private Player FindTarget()
     {
         string name = ModSettings.FollowedPlayer.Value;
-        Component found = null;
+        Player found = null;
         if (!string.IsNullOrEmpty(name))
         {
             // cached target only while it is still the followed player (else the old glow lingers after switching)
-            var cached = _target as Player;
-            if (cached != null && Time.time < _nextFind && cached.GetPlayerName() == name)
-            {
-                found = cached;
-            }
-            else
+            bool keep = _target != null && Time.time < _nextFind && _target.GetPlayerName() == name;
+            if (!keep)
             {
                 _nextFind = Time.time + FindInterval;
-                foreach (Player p in Player.GetAllPlayers())
-                {
-                    if (p != null && p != Player.m_localPlayer && p.GetPlayerName() == name)
-                    {
-                        found = p;
-                        break;
-                    }
-                }
             }
+
+            found = keep ? _target : FollowManager.Loaded(name);
         }
 
         if (RuleLog.IsOn())

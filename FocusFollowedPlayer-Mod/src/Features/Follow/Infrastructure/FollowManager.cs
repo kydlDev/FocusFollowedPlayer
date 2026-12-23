@@ -1,3 +1,5 @@
+// FollowManager.cs - Who is followed, what is known about the other players, and whose health bar is hidden
+
 using System.Collections.Generic;
 using System.Linq;
 using FocusFollowedPlayer.Configuration;
@@ -34,8 +36,9 @@ public static class FollowManager
         {
             string followed = ModSettings.FollowedPlayer.Value;
             var player = c as Player;
-            hide = !string.IsNullOrEmpty(followed) && player != null && player != Player.m_localPlayer &&
-                   IsFollowedOnline(followed) && player.GetPlayerName() != followed;
+            bool other = player != null && player != Player.m_localPlayer;
+            hide = other && !string.IsNullOrEmpty(followed) && IsFollowedOnline(followed) &&
+                   player.GetPlayerName() != followed;
         }
 
         if (RuleLog.IsOn())
@@ -69,7 +72,7 @@ public static class FollowManager
     /// <summary>
     ///     Every other player on the server (its list), or the ones loaded nearby when the list is empty.
     /// </summary>
-    public static List<string> GetOtherPlayerNames()
+    internal static IReadOnlyList<string> GetOtherPlayerNames()
     {
         string me = Player.m_localPlayer != null ? Player.m_localPlayer.GetPlayerName() : "";
         ZNet net = ZNet.instance;
@@ -127,13 +130,44 @@ public static class FollowManager
         return denied;
     }
 
+    /// <summary>The other player of that name whose object is loaded here, or null.</summary>
+    internal static Player Loaded(string name)
+    {
+        Player loaded = null;
+        foreach (Player player in Player.GetAllPlayers())
+        {
+            if (player != null && player != Player.m_localPlayer && player.GetPlayerName() == name)
+            {
+                loaded = player;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("FollowManager.Loaded", RuleLog.StatusSeconds,
+                $"FollowManager.Loaded: returns {loaded != null} for '{name}'");
+        }
+
+        return loaded;
+    }
+
+    /// <summary>The name of the player who sent a message; null when nobody on the server has that id.</summary>
+    internal static string NameOfSender(long sender)
+    {
+        // 0 would be every player without a character
+        string name = ZNet.instance == null || sender == 0L
+            ? null
+            : ZNet.instance.GetPlayerList().Where(info => info.m_characterID.UserID == sender)
+                .Select(info => info.m_name).FirstOrDefault();
+        ModLog.Verbose($"FollowManager.NameOfSender: returns '{name}' for {sender}");
+        return name;
+    }
+
     /// <summary>Online or not, and the best known position: the loaded player first, then the map position.</summary>
     public static PlayerStatus GetStatus(string name)
     {
         var status = new PlayerStatus { Denied = IsDenied(name) };
-        Player local = Player.m_localPlayer;
-        Player loaded = Player.GetAllPlayers()
-            .FirstOrDefault(p => p != null && p != local && p.GetPlayerName() == name);
+        Player loaded = Loaded(name);
         if (loaded != null)
         {
             status.Online = true;

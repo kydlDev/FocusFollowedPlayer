@@ -1,3 +1,5 @@
+// Plugin.cs - FocusFollowedPlayer: follow one player: hide other players' health bars, focus glow ...
+
 using System;
 using System.IO;
 using System.Reflection;
@@ -27,21 +29,21 @@ namespace FocusFollowedPlayer.Bootstrap;
 [BepInDependency("com.kydldev.KydlCore", "1.3.0")]
 // Following changes what other players see (health bars, map position, follow requests): everybody needs the same
 // version - KyNetwork EveryoneMustHave in ModSettings.Bind (KydlCore 1.2.0, MIGRATION_PLAN part 0).
-public class Plugin : BaseUnityPlugin
+public sealed class Plugin : BaseUnityPlugin, IDisposable
 {
     /// <summary>
     ///     Never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG heading
     ///     (tests check it).
     /// </summary>
-    public const string ModGuid = "com.kydldev.FocusFollowedPlayer";
+    internal const string ModGuid = "com.kydldev.FocusFollowedPlayer";
 
-    public const string ModName = "FocusFollowedPlayer";
-    public const string ModVersion = "2.0.3";
+    internal const string ModName = "FocusFollowedPlayer";
+    internal const string ModVersion = "2.0.3";
 
     /// <summary>
     ///     Name prefix for every GameObject / Material / Mesh this mod creates (so we never touch our own clones).
     /// </summary>
-    public const string ObjPrefix = "FFP_";
+    internal const string ObjPrefix = "FFP_";
 
     private ConfigReloader _cfgWatcher;
     private ModInstaller _installer;
@@ -53,7 +55,7 @@ public class Plugin : BaseUnityPlugin
         Instance = this;
         ModLog.Init(Logger, ModName, () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value);
         ModLog.Info(ModName + " " + ModVersion + " loaded (dll " +
-                    "built " + File.GetLastWriteTime(Assembly.GetExecutingAssembly().Location).ToString("yyyy-MM-dd " +
+                    "built " + File.GetLastWriteTime(typeof(Plugin).Assembly.Location).ToString("yyyy-MM-dd " +
                         "HH:mm:ss") + ")");
 
         // the UI kit, its log, the input lock and the F6 hub belong to KydlCore: this mod sets no log sink / owner /
@@ -71,7 +73,7 @@ public class Plugin : BaseUnityPlugin
         gameObject.AddComponent<NotificationHud>();
 
         // Harmony patches live in src/Integrations/Harmony; each one asks the ModSettings whether its feature runs
-        PatchInstaller.Apply(ModGuid, Assembly.GetExecutingAssembly());
+        PatchInstaller.Apply(ModGuid, typeof(Plugin).Assembly);
         _installer = new ModInstaller(Config);
         bool installed = _installer.Install();
         // features + the mod's KY hub tabs (F6), started per their Enable switches
@@ -99,7 +101,7 @@ public class Plugin : BaseUnityPlugin
                 PortalTracker.Clear();
             }
 
-            bool listening = Player.m_localPlayer != null && !KyHub.IsOpen && !IsTyping();
+            bool listening = Player.m_localPlayer != null && !KyHub.IsOpen && !PlayerTyping.Now();
             if (listening && (ModSettings.ToggleKey.Value.IsDown() || ModSettings.TogglePad.Down()))
             {
                 Toggle();
@@ -110,15 +112,7 @@ public class Plugin : BaseUnityPlugin
                 ModLog.Every("Plugin.Update", RuleLog.StatusSeconds, $"Plugin.Update: keys read={listening}");
             }
         }
-        catch (InvalidOperationException ex)
-        {
-            if (RareErrors.IsDue("Plugin.Update"))
-            {
-                ModLog.Error($"Plugin.Update: caught {ex.GetType().FullName}: {ex.Message}, " +
-                             $"skipped this time {ex.StackTrace}");
-            }
-        }
-        catch (NullReferenceException ex)
+        catch (Exception ex)
         {
             if (RareErrors.IsDue("Plugin.Update"))
             {
@@ -140,8 +134,14 @@ public class Plugin : BaseUnityPlugin
 
     private void OnDestroy()
     {
+        ModLog.Verbose($"Plugin.OnDestroy: features and patches are taken back, instance={Instance != null}");
+        Dispose();
+    }
+
+    /// <summary>Takes everything back: features, patches, the bundle and the file watcher.</summary>
+    public void Dispose()
+    {
         Config.SettingChanged -= OnSettingChanged;
-        ModLog.Verbose($"Plugin: unpatching ({ModGuid}) and unloading the bundle - instance={Instance != null}");
         try
         {
             PatchInstaller.Remove(ModGuid);
@@ -149,24 +149,14 @@ public class Plugin : BaseUnityPlugin
         }
         catch (InvalidOperationException ex)
         {
-            if (RareErrors.IsDue("Plugin.OnDestroy"))
-            {
-                ModLog.Error($"Plugin.OnDestroy: caught {ex.GetType().FullName}: {ex.Message}, " +
-                             $"skipped this time {ex.StackTrace}");
-            }
+            ModLog.Error($"Plugin.Dispose: caught {ex.GetType().FullName}: {ex.Message}, the rest goes on");
         }
 
-        if (_installer != null)
-        {
-            _installer.Uninstall();
-            _installer = null;
-        }
-
-        if (_cfgWatcher != null)
-        {
-            _cfgWatcher.Dispose();
-            _cfgWatcher = null;
-        }
+        _installer?.Uninstall();
+        _installer = null;
+        _cfgWatcher?.Dispose();
+        _cfgWatcher = null;
+        ModLog.Verbose($"Plugin.Dispose: watcher gone={_cfgWatcher == null}");
     }
 
     private void OnSettingChanged(object sender, SettingChangedEventArgs e)
@@ -176,18 +166,5 @@ public class Plugin : BaseUnityPlugin
         {
             _installer.Refresh();
         }
-    }
-
-    private static bool IsTyping()
-    {
-        bool chat = Chat.instance != null && Chat.instance.HasFocus();
-        bool typing = chat || Console.IsVisible() || TextInput.IsVisible() || Menu.IsVisible();
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("Plugin.IsTyping", RuleLog.StatusSeconds,
-                $"Plugin.IsTyping: returns {typing}, chat={chat}, menu={Menu.IsVisible()}");
-        }
-
-        return typing;
     }
 }

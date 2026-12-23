@@ -1,3 +1,5 @@
+// PortalTracker.cs - Tells the other players (who have this mod) which portal I took, and remembers which ...
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -85,11 +87,7 @@ public static class PortalTracker
     {
         try
         {
-            // a sender 0 would be every player without a character
-            string player = ZNet.instance == null || sender == 0L
-                ? null
-                : ZNet.instance.GetPlayerList().Where(info => info.m_characterID.UserID == sender)
-                    .Select(info => info.m_name).FirstOrDefault();
+            string player = FollowManager.NameOfSender(sender);
             Player me = Player.m_localPlayer;
             bool other = ModSettings.Active && !string.IsNullOrEmpty(player) && me != null &&
                          player != me.GetPlayerName();

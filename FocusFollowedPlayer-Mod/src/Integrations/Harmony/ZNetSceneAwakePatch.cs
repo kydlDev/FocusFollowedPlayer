@@ -1,3 +1,5 @@
+// ZNetSceneAwakePatch.cs - Registers the mod's messages once the game can send them (ZNetScene.Awake)
+
 using System;
 using HarmonyLib;
 using KydlCore.Common;
@@ -8,7 +10,7 @@ namespace FocusFollowedPlayer.Patches;
 [HarmonyPatch(typeof(ZNetScene), "Awake")]
 internal static class ZNetScene_Awake_Patch
 {
-    private static void Postfix()
+    internal static void Postfix()
     {
         try
         {

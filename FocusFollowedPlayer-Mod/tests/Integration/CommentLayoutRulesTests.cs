@@ -93,13 +93,15 @@ public class CommentLayoutRulesTests
     /// <summary>True when the next line continues the phrase but starts deeper, or its first word fits here.</summary>
     private static bool TornAfter(Match line, Match next, bool doc)
     {
-        string text = line.Groups["text"].Value, following = next.Groups["text"].Value;
+        string text = line.Groups["text"].Value;
+        string following = next.Groups["text"].Value;
         if (EndsPhrase(text, doc) || StartsPhrase(following))
         {
             return false;
         }
 
-        int lead = line.Groups["lead"].Length, nextLead = next.Groups["lead"].Length;
+        int lead = line.Groups["lead"].Length;
+        int nextLead = next.Groups["lead"].Length;
         if (lead != nextLead)
         {
             return doc && nextLead > lead;

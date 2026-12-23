@@ -35,14 +35,18 @@ public class ColorHexBenchmarks
     [Benchmark]
     public int Parse()
     {
-        int r, g, b;
+        int r;
+        int g;
+        int b;
         return ColorHex.TryParse(_text, out r, out g, out b) ? r + g + b : -1;
     }
 
     [Benchmark]
     public bool ParseWrongText()
     {
-        int r, g, b;
+        int r;
+        int g;
+        int b;
         return ColorHex.TryParse(_bad, out r, out g, out b);
     }
 }

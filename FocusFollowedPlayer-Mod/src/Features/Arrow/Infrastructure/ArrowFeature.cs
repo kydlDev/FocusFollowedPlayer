@@ -1,3 +1,5 @@
+// ArrowFeature.cs - Arrow pointing to the followed player when far away. Gate: ...
+
 using FocusFollowedPlayer.Configuration;
 using KydlCore.Common;
 using KydlCore.Core;

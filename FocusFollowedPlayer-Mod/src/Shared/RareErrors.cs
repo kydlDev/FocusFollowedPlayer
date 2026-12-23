@@ -1,3 +1,5 @@
+// RareErrors.cs - Errors of code that runs very often: written at most once in ten seconds per place, ...
+
 using System.Collections.Generic;
 using KydlCore.Common;
 using UnityEngine;

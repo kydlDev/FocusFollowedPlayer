@@ -1,3 +1,5 @@
+// ArrowManager.cs - Flat 3D arrow hovering above ground near the local player, pointing at the followed ...
+
 using System;
 using FocusFollowedPlayer.Bootstrap;
 using FocusFollowedPlayer.Configuration;
@@ -25,13 +27,13 @@ public class ArrowManager : MonoBehaviour
 
     private static readonly int ColorId = Shader.PropertyToID("_Color");
     private readonly FollowedPosition _followed = new();
+    private readonly RangeGate _rangeGate = new(); // same dead zone as the glow
 
     private Mesh _edges; // ArrowSeeThrough
     private bool _failed;
     private MeshFilter _filter;
     private GameObject _go;
     private Material _material;
-    private RangeGate _rangeGate; // same dead zone as the glow
     private string _smoothedFor;
     private Vector3 _smoothed;
     private Mesh _solid;
