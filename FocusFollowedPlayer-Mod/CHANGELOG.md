@@ -3,6 +3,7 @@
 ## 2.0.3
 
 ### Changed
+- The code that starts the mod, adds its F6 page and reads the settings of older versions comes from KydlCore 1.3.0 instead of an own copy. Nothing changes while you play.
 - Needs KydlCore 1.3.0 or newer.
 - The glow around the followed player is the shared outline of KydlCore now (`KyOutline`). Colour, width, strength and "through walls" work as before.
 - The portal notification uses the font and the colours of the KY menus and grows with the height of the screen.
