@@ -62,7 +62,8 @@ public class SuiteRulesTests
         Dictionary<string, object> manifest =
             Json.Deserialize<Dictionary<string, object>>(
                 File.ReadAllText(Path.Combine(TestPaths.ModDir, "manifest.json")));
-        Dictionary<string, object> self = mods.SingleOrDefault(m => (string)m["guid"] == "com.kydldev.FocusFollowedPlayer");
+        Dictionary<string, object> self = mods.SingleOrDefault(m => (string)m["guid"] == "com.kydldev.FocusFollowedPl" +
+            "ayer");
         Assert.That(self, Is.Not.Null, "requireMods: com.kydldev.FocusFollowedPlayer");
         Assert.That(self["minVersion"], Is.EqualTo(manifest["version_number"]), "the suite tests exactly this version");
         Dictionary<string, object> core = mods.SingleOrDefault(m => (string)m["guid"] == "com.kydldev.KydlCore");
@@ -98,11 +99,12 @@ public class SuiteRulesTests
                 ? ((ArrayList)test["steps"]).Cast<object>().ToList()
                 : new List<object>();
             Dictionary<string, object> first = steps.Count > 0 ? steps[0] as Dictionary<string, object> : null;
-            Assert.That(first != null && Equals(first["do"], "hook") && Equals(first["name"], "FocusFollowedPlayer.arena"),
+            Assert.That(first != null && Equals(first["do"], "hook") && Equals(first["name"], "FocusFollowedPlayer.ar" +
+                    "ena"),
                 Is.True,
                 Path.GetFileName(f) +
-                ": the first step must be the FocusFollowedPlayer.arena hook (MIGRATION_PLAN C26: every test starts on " +
-                "the arena spot, away from the lab start)");
+                ": the first step must be the FocusFollowedPlayer.arena hook (MIGRATION_PLAN C26: every test starts " +
+                "on the arena spot, away from the lab start)");
         }
     }
 
@@ -126,7 +128,8 @@ public class SuiteRulesTests
                     .Select(m => m.Groups["n"].Value)));
         foreach (string f in TestFiles())
         {
-            foreach (Match m in Regex.Matches(File.ReadAllText(f), @"""name""\s*:\s*""(?<n>FocusFollowedPlayer\.[^""]+)"""))
+            foreach (Match m in Regex.Matches(File.ReadAllText(f), @"""name""\s*:\s*""(?<n>FocusFollowedPlayer\.[^""]" +
+                                                                   @"+)"""))
             {
                 Assert.That(declared, Does.Contain(m.Groups["n"].Value),
                     Path.GetFileName(f) + " calls a hook that does not exist");

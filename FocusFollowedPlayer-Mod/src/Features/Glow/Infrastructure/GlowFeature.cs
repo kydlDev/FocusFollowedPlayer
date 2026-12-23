@@ -9,14 +9,22 @@ internal sealed class GlowFeature : IFeature
 {
     internal const string FeatureId = "glow";
     internal static bool Running { get; private set; }
-    public string Id { get { return FeatureId; } }
-    public bool IsEnabled() { return ModSettings.FeatureOn(ModSettings.GlowEnabled); }
+    public string Id => FeatureId;
+
+    public bool IsEnabled()
+    {
+        bool enabled = ModSettings.FeatureOn(ModSettings.GlowEnabled);
+        ModLog.Verbose($"GlowFeature.IsEnabled: returns {enabled}");
+        return enabled;
+    }
+
     public bool Start()
     {
         Running = true;
         ModLog.Verbose($"GlowFeature: started - running={Running}");
         return Running;
     }
+
     public bool Stop()
     {
         Running = false;

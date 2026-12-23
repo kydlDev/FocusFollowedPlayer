@@ -66,14 +66,15 @@ public static class FollowManager
         return _online;
     }
 
-    /// <summary>Every other player on the server (its list), or the ones loaded nearby when the list is
-    /// empty.</summary>
+    /// <summary>
+    ///     Every other player on the server (its list), or the ones loaded nearby when the list is empty.
+    /// </summary>
     public static List<string> GetOtherPlayerNames()
     {
         string me = Player.m_localPlayer != null ? Player.m_localPlayer.GetPlayerName() : "";
         ZNet net = ZNet.instance;
         IEnumerable<string> listed = net != null ? net.GetPlayerList().Select(info => info.m_name) : new string[0];
-        List<string> names = listed.Where(name => !string.IsNullOrEmpty(name) && name != me).ToList();
+        var names = listed.Where(name => !string.IsNullOrEmpty(name) && name != me).ToList();
         bool nearby = names.Count == 0;
         if (nearby)
         {
@@ -81,7 +82,7 @@ public static class FollowManager
                 .Select(p => p.GetPlayerName()).ToList();
         }
 
-        List<string> sorted = names.Distinct().OrderBy(name => name).ToList();
+        var sorted = names.Distinct().OrderBy(name => name).ToList();
         if (RuleLog.IsOn())
         {
             ModLog.Every("FollowManager.GetOtherPlayerNames", RuleLog.StatusSeconds,
@@ -103,7 +104,7 @@ public static class FollowManager
                 SetFollowed("");
             }
 
-            ModSettings.SaveIfMenuClosed();
+            ModSettings.SaveAll();
             Notify(Loc.T("focusfollowedplayer_denied", name));
         }
     }
@@ -163,8 +164,9 @@ public static class FollowManager
         return status;
     }
 
-    /// <summary>Follows that player ("" = nobody). Refused with a message while the mod is off for this
-    /// player.</summary>
+    /// <summary>
+    ///     Follows that player ("" = nobody). Refused with a message while the mod is off for this player.
+    /// </summary>
     public static void SetFollowed(string name)
     {
         // stopping is always allowed

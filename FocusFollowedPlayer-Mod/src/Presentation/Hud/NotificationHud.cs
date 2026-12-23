@@ -109,7 +109,7 @@ public class NotificationHud : MonoBehaviour
         {
             ModLog.Every("NotificationHud.Place", RuleLog.StatusSeconds,
                 $"NotificationHud.Place: right {ModSettings.NotifyOffsetX.Value}, top " +
-                    $"{ModSettings.NotifyOffsetY.Value} %");
+                $"{ModSettings.NotifyOffsetY.Value} %");
         }
     }
 

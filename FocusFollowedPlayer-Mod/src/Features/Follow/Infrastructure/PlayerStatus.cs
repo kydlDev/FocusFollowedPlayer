@@ -57,8 +57,9 @@ public sealed class PlayerStatus
         }
         else
         {
-            string key = Source == PositionSource.Nearby ? "focusfollowedplayer_status_nearby" : "focusfollowedplayer" +
-                "_status_map";
+            string key = Source == PositionSource.Nearby
+                ? "focusfollowedplayer_status_nearby"
+                : "focusfollowedplayer_status_map";
             text = Distance < 0f ? Loc.T(key) : Loc.T(key + "_m", Distance.ToString("0"));
         }
 

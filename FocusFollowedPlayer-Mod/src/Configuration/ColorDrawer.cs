@@ -1,30 +1,38 @@
 using System.Collections.Generic;
 using BepInEx.Configuration;
-using UnityEngine;
 using FocusFollowedPlayer.Core;
 using KydlCore.Common;
+using UnityEngine;
 
 namespace FocusFollowedPlayer;
 
 /// <summary>
-/// The F1 (config manager) editor of a colour setting: a colour preview, a hex box ("#RRGGBB") and Red / Green / Blue
-/// sliders, synced both ways (PROJECT_RULES 12, user 2026-11-16). Typing a valid hex moves the sliders; moving a slider
-/// rewrites the hex. The alpha value of the setting is kept.
+///     The F1 (config manager) editor of a colour setting: a colour preview, a hex box ("#RRGGBB") and Red / Green /
+///     Blue sliders, synced both ways (PROJECT_RULES 12, user 2026-11-16). Typing a valid hex moves the sliders; moving
+///     a slider rewrites the hex. The alpha value of the setting is kept.
 /// </summary>
 internal static class ColorDrawer
 {
     // What the player is typing in a hex box while it has the focus (a half-typed "#12" must not be overwritten by the
     // old colour)
-    private static readonly Dictionary<string, string> Typing = new Dictionary<string, string>();
+    private static readonly Dictionary<string, string> Typing = new();
 
     /// ConfigurationManagerAttributes.CustomDrawer of a ConfigEntry of Color.
     public static void Draw(ConfigEntryBase entryBase)
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"ColorDrawer.Draw(entryBase={entryBase})");
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"ColorDrawer.Draw(entryBase={entryBase})");
+        }
+
         var entry = entryBase as ConfigEntry<Color>;
         if (entry == null)
         {
-            if (RuleLog.IsOn()) ModLog.Verbose($"ColorDrawer.Draw: returns - inputs (entryBase={entryBase})");
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"ColorDrawer.Draw: returns - inputs (entryBase={entryBase})");
+            }
+
             return;
         }
 
@@ -52,7 +60,9 @@ internal static class ColorDrawer
             int hr, hg, hb;
             if (ColorHex.TryParse(now, out hr, out hg, out hb))
             {
-                r = hr; g = hg; b = hb;
+                r = hr;
+                g = hg;
+                b = hb;
             }
         }
 
@@ -63,8 +73,10 @@ internal static class ColorDrawer
 
         if (sr != r || sg != g || sb != b)
         {
-            r = sr; g = sg; b = sb;
-            Typing.Remove(control);      // a slider moved: the hex box shows the new colour again
+            r = sr;
+            g = sg;
+            b = sb;
+            Typing.Remove(control); // a slider moved: the hex box shows the new colour again
         }
 
         var next = new Color(r / 255f, g / 255f, b / 255f, c.a);

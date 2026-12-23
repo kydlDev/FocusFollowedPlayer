@@ -67,7 +67,7 @@ internal static class LargeCrowdTestHooks
     [TestHook("FocusFollowedPlayer.largeGlow")]
     private static string Glow()
     {
-        List<KyOutline> outlines = Built.Where(p => p != null).Select(p => p.GetComponent<KyOutline>())
+        var outlines = Built.Where(p => p != null).Select(p => p.GetComponent<KyOutline>())
             .Where(o => o != null).ToList();
         string text = $"{outlines.Count} outline, visible {outlines.Any(o => o.Visible)}";
         ModLog.Info("LargeCrowd: " + text);
@@ -78,7 +78,7 @@ internal static class LargeCrowdTestHooks
     [TestHook("FocusFollowedPlayer.largeClear")]
     private static string Clear()
     {
-        List<Player> left = Built.Where(p => p != null).ToList();
+        var left = Built.Where(p => p != null).ToList();
         foreach (Player other in left)
         {
             other.GetComponent<ZNetView>().ClaimOwnership();

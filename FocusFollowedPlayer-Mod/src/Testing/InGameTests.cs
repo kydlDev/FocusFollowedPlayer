@@ -1,6 +1,8 @@
+using BepInEx.Bootstrap;
 using FocusFollowedPlayer.Bootstrap;
 using FocusFollowedPlayer.Configuration;
 using KydlCore.Common;
+using KydlCore.Core;
 
 namespace FocusFollowedPlayer.Testing;
 
@@ -13,43 +15,61 @@ namespace FocusFollowedPlayer.Testing;
 /// </summary>
 internal static class InGameTests
 {
+    private const string CoreGuid = "com.kydldev.KydlCore";
+
     /// The player config is bound and the mod is switched on.
-    static string Startup_ConfigBound()
+    private static string Startup_ConfigBound()
     {
-        if (ModSettings.Enabled == null) return "FAIL: ModSettings.Bind did not run (Enabled is null)";
+        if (ModSettings.Enabled == null)
+        {
+            return "FAIL: ModSettings.Bind did not run (Enabled is null)";
+        }
+
         return ModSettings.On ? "PASS: EnableMod on" : "SKIP: EnableMod is off in the config";
     }
 
     /// The installer ran and the feature registry holds the mod's features (each started per its Enable switch).
-    static string Startup_FeaturesInstalled()
+    private static string Startup_FeaturesInstalled()
     {
-        var inst = ModInstaller.Current;
-        if (inst == null) return "FAIL: ModInstaller.Install did not run";
+        ModInstaller inst = ModInstaller.Current;
+        if (inst == null)
+        {
+            return "FAIL: ModInstaller.Install did not run";
+        }
+
         int running = 0;
-        foreach (var f in inst.Features.All) if (inst.Features.IsRunning(f.Id)) running++;
+        foreach (IFeature f in inst.Features.All)
+        {
+            if (inst.Features.IsRunning(f.Id))
+            {
+                running++;
+            }
+        }
+
         ModLog.Verbose("InGameTests: Startup_FeaturesInstalled " + inst.Features.Count + " " +
-            "feature(s), " + running + " running");
-        return inst.Features.Count > 0 ? "PASS: " + inst.Features.Count + " feature(s), " + running + " " +
-            "running" : "FAIL: no feature registered";
+                       "feature(s), " + running + " running");
+        return inst.Features.Count > 0
+            ? "PASS: " + inst.Features.Count + " feature(s), " + running + " running"
+            : "FAIL: no feature registered";
     }
 
-    private const string CoreGuid = "com.kydldev.KydlCore";
-
     /// KydlCore (hard dependency, T-070) is loaded: it owns the KY hub (F6) with this mod's tabs.
-    static string Startup_CoreLoaded()
+    private static string Startup_CoreLoaded()
     {
-        bool loaded = BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey(CoreGuid);
+        bool loaded = Chainloader.PluginInfos.ContainsKey(CoreGuid);
         ModLog.Verbose("InGameTests: Startup_CoreLoaded " + loaded);
-        return loaded ? "PASS: " + CoreGuid + " is loaded" : "FAIL: " + CoreGuid + " is not loaded (this mod " +
-            "requires it)";
+        return loaded
+            ? "PASS: " + CoreGuid + " is loaded"
+            : "FAIL: " + CoreGuid + " is not loaded (this mod requires it)";
     }
 
     /// The local player exists once a world is loaded (example of a World_ test; replace with the mod's own checks).
-    static string World_PlayerPresent()
+    private static string World_PlayerPresent()
     {
-        var p = Player.m_localPlayer;
+        Player p = Player.m_localPlayer;
         ModLog.Verbose("InGameTests: World_PlayerPresent player " + (p != null ? p.GetPlayerName() : "null"));
-        return p != null ? "PASS: " + p.GetPlayerName() + " at " + p.transform.position.ToString("F1") : "FAIL: no " +
-            "local player 5 s after the world loaded";
+        return p != null
+            ? "PASS: " + p.GetPlayerName() + " at " + p.transform.position.ToString("F1")
+            : "FAIL: no local player 5 s after the world loaded";
     }
 }

@@ -15,14 +15,14 @@ public class GlowManager : MonoBehaviour
 {
     private const float FindInterval = 0.25f;
     private const float LookSeconds = 1f;
-
-    private Component _target; // the followed Player
-    private KyOutline _outline;
+    private (Color Color, float Width, bool ThroughWalls) _look;
     private float _nextFind;
     private float _nextLook;
-    private (Color Color, float Width, bool ThroughWalls) _look;
-    private bool _wasInRange = true;
+    private KyOutline _outline;
     private RangeGate _rangeGate; // same dead-zone logic as the arrow (see RangeGate)
+
+    private Component _target; // the followed Player
+    private bool _wasInRange = true;
 
     private void Update()
     {
@@ -31,7 +31,8 @@ public class GlowManager : MonoBehaviour
             Component wanted = ModSettings.Active && ModSettings.GlowEnabled.Value ? FindTarget() : null;
             if (wanted != _target)
             {
-                FFLog.Verbose("Glow: target changed '" + NameOf(_target) + "' -> '" + NameOf(wanted) + "'");
+                // not every frame
+                ModLog.Verbose($"GlowManager.Update: target '{NameOf(_target)}' -> '{NameOf(wanted)}'");
                 ClearOutline();
                 _target = wanted;
                 _nextLook = 0f;
@@ -59,13 +60,18 @@ public class GlowManager : MonoBehaviour
         }
         catch (Exception ex)
         {
-            if (RuleLog.IsOn())
+            if (RareErrors.IsDue("GlowManager.Update"))
             {
-                ModLog.Every("GlowManager.catch", RuleLog.StatusSeconds, $"GlowManager: caught " +
-                    $"{ex.GetType().FullName}: {ex.Message}");
+                ModLog.Error($"GlowManager.Update: caught {ex.GetType().FullName}: {ex.Message}, " +
+                             $"skipped this time {ex.StackTrace}");
             }
-            FFLog.ErrorThrottled("Glow.Update", "Glow update failed", ex);
         }
+    }
+
+    private void OnDestroy()
+    {
+        ModLog.Verbose($"GlowManager.OnDestroy: target={NameOf(_target)}");
+        ClearOutline();
     }
 
     /// Gives the settings to the outline: at once when one of them changed, else once a second (nothing to do then).
@@ -73,7 +79,7 @@ public class GlowManager : MonoBehaviour
     {
         Color c = ModSettings.GlowColor.Value;
         float i = ModSettings.GetGlowIntensity();
-        var look = (new Color(c.r * i, c.g * i, c.b * i, 1f), ModSettings.GlowWidth.Value,
+        (Color, float, bool) look = (new Color(c.r * i, c.g * i, c.b * i, 1f), ModSettings.GlowWidth.Value,
             ModSettings.GlowThroughWalls.Value);
         if (!look.Equals(_look) || Time.time >= _nextLook)
         {
@@ -113,8 +119,9 @@ public class GlowManager : MonoBehaviour
         if (RuleLog.IsOn())
         {
             ModLog.Every("GlowManager.InGlowRange", RuleLog.StatusSeconds, $"GlowManager.InGlowRange: returns " +
-                $"{inRange}");
+                                                                           $"{inRange}");
         }
+
         return inRange;
     }
 
@@ -126,6 +133,7 @@ public class GlowManager : MonoBehaviour
         {
             ModLog.Every("GlowManager.NameOf", RuleLog.StatusSeconds, $"GlowManager.NameOf: returns {nameOf}");
         }
+
         return nameOf;
     }
 
@@ -152,20 +160,15 @@ public class GlowManager : MonoBehaviour
                         break;
                     }
                 }
-
-                if (found == null && FFLog.IsVerbose)
-                {
-                    FFLog.Every("glow-notloaded", 15f,
-                        "Glow: followed player '" + name + "' is not loaded nearby, no glow");
-                }
             }
         }
 
         if (RuleLog.IsOn())
         {
             ModLog.Every("GlowManager.FindTarget", RuleLog.StatusSeconds, $"GlowManager.FindTarget: returns " +
-                $"{NameOf(found)}");
+                                                                          $"{NameOf(found)}");
         }
+
         return found;
     }
 
@@ -180,13 +183,7 @@ public class GlowManager : MonoBehaviour
         if (RuleLog.IsOn())
         {
             ModLog.Every("GlowManager.ClearOutline", RuleLog.StatusSeconds, $"GlowManager.ClearOutline: " +
-                $"target={NameOf(_target)}");
+                                                                            $"target={NameOf(_target)}");
         }
-    }
-
-    private void OnDestroy()
-    {
-        ModLog.Verbose($"GlowManager.OnDestroy: target={NameOf(_target)}");
-        ClearOutline();
     }
 }

@@ -1,6 +1,3 @@
-using FocusFollowedPlayer;
-using NUnit.Framework;
-
 namespace FocusFollowedPlayer.Tests.Unit;
 
 /// <summary>ColorHex: the text of the F1 colour editor ("#RRGGBB" in, "#RRGGBB" out; wrong text is refused).</summary>
