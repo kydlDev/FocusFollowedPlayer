@@ -1,8 +1,6 @@
 // LargeCrowdTestHooks.cs - TEST ONLY: many other players near, what does a frame cost?
 
-using System.Collections;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using FocusFollowedPlayer.Configuration;
 using KydlCore.Common;
@@ -20,10 +18,11 @@ internal static class LargeCrowdTestHooks
     private const int Columns = 5;
     private const long OtherClient = 4711L; // the game removes a player object of this client that is not "me"
     private const float SpacingMetres = 2.5f;
-    private const float MillisecondsPerSecond = 1000f;
 
     private static readonly List<Player> Built = new();
-    private static readonly List<float> Frames = new();
+
+    // only measures: the players are built here, because they need an owner and a name
+    private static readonly TestCrowd Clock = new(Columns, SpacingMetres, 0f);
 
     /// Puts `count` other players ("Tester 0", "Tester 1", ...) in front of the player. Expected outcome: "built N".
     [TestHook("FocusFollowedPlayer.largeBuild")]
@@ -95,33 +94,15 @@ internal static class LargeCrowdTestHooks
     [TestHook("FocusFollowedPlayer.largeWatch")]
     private static string Watch(int seconds)
     {
-        Player.m_localPlayer.StartCoroutine(WatchFrames(seconds));
         ModLog.Verbose($"LargeCrowd.Watch: {seconds} s");
-        return "watching";
+        return Clock.Watch(seconds);
     }
 
     /// The mean and the longest frame of the last watch, with the name of the phase for the log.
     [TestHook("FocusFollowedPlayer.largeFrame")]
     private static string Frame(string phase)
     {
-        string text = Frames.Count == 0
-            ? "no frames"
-            : string.Format(CultureInfo.InvariantCulture, "{0}: {1:0.00} ms per frame, longest {2:0.0} ms", phase,
-                Frames.Average(), Frames.Max());
-        ModLog.Info("LargeCrowd result, " + text);
-        return text;
-    }
-
-    private static IEnumerator WatchFrames(int seconds)
-    {
-        Frames.Clear();
-        float end = Time.unscaledTime + seconds;
-        while (Time.unscaledTime < end)
-        {
-            yield return null;
-            Frames.Add(Time.unscaledDeltaTime * MillisecondsPerSecond);
-        }
-
-        ModLog.Verbose($"LargeCrowd.WatchFrames: {Frames.Count} frames");
+        ModLog.Verbose($"LargeCrowd.Frame: {phase}");
+        return Clock.Frames(phase);
     }
 }
