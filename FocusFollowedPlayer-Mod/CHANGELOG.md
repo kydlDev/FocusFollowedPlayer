@@ -2,17 +2,18 @@
 
 ## 2.0.3
 
+### New
+- **Play it in your language:** every text, the settings page included, can be translated. Copy `config/FocusFollowedPlayer/translation/English.json` to `German.json`, `French.json` and so on and translate the right-hand side of each line.
+
 ### Changed
-- The code that starts the mod, adds its F6 page and reads the settings of older versions comes from KydlCore 1.3.0 instead of an own copy. Nothing changes while you play.
-- Needs KydlCore 1.3.0 or newer.
-- The glow around the followed player is the shared outline of KydlCore now (`KyOutline`). Colour, width, strength and "through walls" work as before.
-- The portal notification uses the font and the colours of the KY menus and grows with the height of the screen.
-- Every text of the mod (menu, messages, settings) can be translated: KydlCore writes `config/FocusFollowedPlayer/translation/English.json` when the game starts; copy it to `German.json`, `French.json` and so on and translate the right-hand side of each line.
-- A small amount of garbage per frame is gone: no text is built for the hidden arrow any more.
+- Needs KydlCore 1.3.0 or newer. It now does the start-up, the F6 page and the settings for every KydlDev mod; nothing changes while you play.
+- The glow around the followed player is drawn by KydlCore now. Colour, width, strength and "through walls" work as before.
+- The portal message uses the font and the colours of the KY menus and grows with the height of the screen.
+- A little less work per frame while the arrow is hidden.
+- README: much shorter.
 
 ### Testing
-- Unit tests: 36 passed.
-- Integration tests: 59 passed.
+- Checks of this build are still running
 
 ## 2.0.2
 

@@ -1,86 +1,32 @@
 # FocusFollowedPlayer
 
-Version 2.0.0
+Follow one player: the health bars of everybody else are hidden, the followed player glows, an arrow shows the way when they are far off, and you get a message when they take a portal.
 
-Valheim BepInEx mod: follow one player, hide the other players' health bars, show a glow on the followed player and an arrow pointing at them when they are far away, and get a notification when the followed player takes a portal.
+## How to use
+Press **F6**, pick FocusFollowedPlayer and press **Follow** next to a player on the **Players** tab. **F8** switches the mod on and off (gamepad: LT + LB + X, not tested with a real controller yet).
 
-## Requirements
-
-* BepInExPack_Valheim 5.4.2351
-* **KydlCore 1.2.0** (the KY hub with the menu, the shared look, the network check; the mod manager installs it for you).
-* **Everybody needs the mod** (server and every client, exactly the same version).
-
-## In-game menu (KY hub, F6)
-
-Press F6 and pick **FocusFollowedPlayer** in the KY hub. There is no menu key of its own any more.
-
-* **Players** - live list of the other players online with their status (nearby / map position, distance) and the portal they took. Press **Follow** next to a player, **Unfollow** (or *Stop following*) to stop.
-* **Options** - Enable Mod, show health of all players, follow hotkey, map position sharing, privacy, the server switch (admins only) and the debug log.
-* **Glow** and **Arrow** - look and feel.
-* **Alerts** - portal notification settings. While this tab is open an example notification is drawn on the screen, so you can place it.
-
-Every change in a tab is applied and saved at once (live). The mouse wheel only scrolls the hub while it is open; it never zooms the game camera.
+## Features
+- **Focus:** only the health bar of the player you follow stays. You can show all of them again.
+- **Glow** in your colour, width and strength, through walls if you like, up to 100 m.
+- **Arrow** beyond that distance, tilting up and down toward the player.
+- **Portal messages:** which portal the followed player took. It also shows on the Players tab until you take one with the same name.
+- **Map position:** the followed player's position is shared while you follow, and goes back to how it was about 20 seconds after you stop.
+- **Your choice:** turn off **AllowFollowAndShare** and nobody can follow you or force your map position.
 
 ## Settings
+All in F6, or in `BepInEx/config/com.kydldev.FocusFollowedPlayer.cfg`. Changes apply at once.
 
-Everything is in `com.kydldev.FocusFollowedPlayer.cfg` and in the tabs above. Every functionality has its own `Enable`; `[General] Enable Mod` switches the whole mod. A feature that is switched off stops at once (no restart) and a switched-off Follow feature has no Players tab.
+| Tab | What you find there |
+|---|---|
+| Options | Enable Mod, ShowHealthOfAllPlayers, the key and button, map position sharing, privacy |
+| Glow | Colour, intensity, width, through walls, distance |
+| Arrow | Colour, size, distance, height, see-through |
+| Alerts | Place, size and time of the portal message, with an example on the screen |
 
-If you used version 1.0.0 your settings are taken over from `kydldev.FocusFollowedPlayer.cfg` the first time this version starts (moved keys keep their value).
+SyncWithArrow keeps one distance for both: the arrow starts where the glow ends. An admin can switch the mod off for everybody with **Active for everyone**.
 
-### [General]
-
-* **Enable Mod** (default ON, the toggle key switches it) - master switch of the mod **for you**. OFF = no health bar hiding, no glow, no arrow, you cannot start following anybody, no follow pings are sent, and nobody can follow you: a follow request is answered with "does not allow being followed" and your map position is not forced on. Portal alerts are neither sent nor shown. The followed name stays saved and works again when you switch it back ON.
-* **ShowHealthOfAllPlayers** (default OFF) - OFF: while you follow somebody (and they are online) the health bars of all other players are hidden. ON: every health bar is shown as usual. With nobody followed nothing is hidden either way.
-* **FollowedPlayer** (default empty) - name of the followed player. Set it with the Players tab; empty = nobody.
-* **ToggleKey** (default F8) - turns the mod on / off for you (same as Enable Mod). It is ignored while typing, in the menus or in the KY hub.
-* **TogglePad** (default LT + LB + X) - the same on a gamepad: hold LT and LB, press X. `None` = no gamepad way. Controller support is offered, but it has not been tested with a real controller yet (only with simulated button presses in the test lab).
-* **ForcePublicPosition** (default ON) - ask the followed player (must have this mod) to turn their map position sharing ON. Their mod turns it OFF again about 20 seconds after the last follower stopped (or as soon as they set AllowFollowAndShare to OFF). Sharing that a player switched on or off themselves is never touched.
-* **AllowFollowAndShare** (default ON) - ON: other players can follow you and turn your map position sharing on. OFF: nobody can follow you, your map position is never forced, your portal alerts are not sent.
-
-### [Server]
-
-* **Active for everyone** (in `[Server]`, default ON) - server admin setting: OFF = no hiding, no glow, no arrow, no follow requests for anybody on the server. Admin-only and synced to all clients; admins (and the host / the player in single-player) can change it in the Options tab or the config manager (F1), everybody else sees it locked. Only the machine that owns it (dedicated server, host, single-player) writes it to disk.
-
-### [Glow]
-
-* **Enable Glow** (in `[General]`, default ON) - glowing outline around the followed player.
-* **Color** (default `#00FFFFFF`) - outline colour, RGBA hex.
-* **Intensity** (0.1 - 1, default 0.5) - brightness of the glow; it also applies to the arrow, whichever arrow colour is used.
-* **WidthPixels** (0.5 - 12, default 2) - outline thickness in screen pixels.
-* **ThroughWalls** (default ON) - visible through terrain and objects.
-* **MaxDistance** (25 - 200 m, default 100) - the glow is shown up to this distance; further away the arrow takes over.
-* **AllowGlowAtAnyDistance** (default OFF) - ON: the followed player glows at any distance, ignoring MaxDistance and SyncWithArrow. The arrow keeps its own distance. The glow can only be drawn while the player is loaded in your game (Valheim only loads nearby players).
-* **SyncWithArrow** (default ON) - one shared distance: the glow stops exactly where the arrow starts. OFF: glow and arrow each use their own distance. With sync ON, changing either distance changes both.
-
-### [Arrow]
-
-* **Enable Arrow** (in `[General]`, default ON) - arrow pointing to the followed player when far away.
-* **UseGlowColor** (default ON) - the arrow uses the glow colour; OFF: it uses Arrow Color.
-* **Color** (default `#FF8000FF`) - arrow colour when UseGlowColor is OFF, RGBA hex.
-* **MinDistance** (25 - 200 m, default 100) - the arrow only shows beyond this distance.
-* **Size** (0.5 - 1, default 1) - arrow size, 1 = full size.
-* **ArrowSeeThrough** (default OFF) - ON: only a thin border of the arrow is drawn, the inside is see-through.
-* **HeightAboveGround** (0 - 30 m, default 3) - hover height above the ground.
-* **FollowVertical** (default ON) - the arrow tilts up / down toward the target (a target high in the air or far below).
-* **DistanceFromPlayer** (0 - 50 m, default 5) - how far from you, toward the target, the arrow hovers.
-
-### [Notifications]
-
-When a player takes a portal, their mod broadcasts the portal's name ("(unnamed portal)" if empty).
-
-* **Enable Notifications** (in `[General]`, default ON) - show a text on the right side of the screen when the followed player takes a portal (needs this mod on their side). The portal also appears on the player's row in the Players tab until **you** take a portal with the same name; it is cleared when you leave the world.
-* **DistanceFromRightEdge** (0 - 800 px, default 30) - distance from the right screen edge, in 1920x1080 reference pixels (scales with the screen).
-* **HeightOnScreen** (0 - 100 %, default 30) - vertical position, % of the screen height from the top.
-* **TextSize** (12 - 40, default 20) - notification text size.
-* **ShowSeconds** (3 - 30, default 10) - how long a notification stays.
-
-### [DebugLog]
-
-* **Enable** (default OFF) - writes detailed lines about everything the mod does (and the glow diagnostics every 10 seconds) to the BepInEx log, for bug reports. Can be switched at runtime.
-
-## Questions
-
-Multiplayer, troubleshooting and "why" answers are in the FAQ files (`faq/`, shown on Hexium).
+## Multiplayer
+Every player and the server need the mod and KydlCore, in exactly the same version.
 
 ---
 
