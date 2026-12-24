@@ -13,7 +13,12 @@
 - README: much shorter.
 
 ### Testing
-- Checks of this build are still running
+- Unit tests: 42 (1 of them check a rule with random values, FsCheck)
+- Integration tests: 66
+- Coverage of the testable code: 100%. Mutation testing (Stryker): 91.7% of the changes to the code are noticed by the tests, in every file at least 85%
+- Benchmarks: 6, all inside their time limits
+- TestLab tests: 7 in the suite; the runs in the game on this build are still to come
+- Visual tests: 1 (the F6 pages)
 
 ## 2.0.2
 
