@@ -25,6 +25,8 @@ All in F6, or in `BepInEx/config/com.kydldev.FocusFollowedPlayer.cfg`. Changes a
 
 SyncWithArrow keeps one distance for both: the arrow starts where the glow ends. An admin can switch the mod off for everybody with **Active for everyone**.
 
+The FAQ on the mod page explains every setting and answers the how-to and troubleshooting questions.
+
 ## Multiplayer
 Every player and the server need the mod and KydlCore, in exactly the same version.
 
